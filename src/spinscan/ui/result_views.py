@@ -7,7 +7,7 @@ import pyqtgraph as pg
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFormLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from spinscan import theme
+from spinscan import smoothing, theme
 from spinscan.core.angles import PLANE_LABELS, H, Point, V
 from spinscan.measure.process import Processed
 from spinscan.ui.editing import rich, status_line
@@ -138,6 +138,9 @@ class PolarMap(Panel):
     """Level against frequency (across) and angle (up), relative to on axis: the directivity at a glance."""
 
     RANGE_DB = (-30.0, 3.0)
+    BAND_DB = 3.0  # filled contours, one color per 3 dB, as in published polar maps
+    SMOOTHING = 12  # 1/12 octave across frequency, so single wiggles do not break the bands up
+    ANGLE_STEP = 0.5  # degrees between interpolated rows
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -203,22 +206,39 @@ class PolarMap(Panel):
         data = np.array([levels[a] - ref for a in angles])
         return r.freq, angles, data
 
-    def refresh(self) -> None:
+    def smooth_matrix(self) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+        """The map as drawn: smoothed across frequency, interpolated across angle, put into 3 dB bands."""
         m = self.matrix()
+        if m is None:
+            return None
+        freq, angles, data = m
+        data = np.array([smoothing.smooth(freq, row, self.SMOOTHING) for row in data])
+        fine = np.arange(angles[0], angles[-1] + self.ANGLE_STEP / 2, self.ANGLE_STEP)
+        smooth = np.empty((fine.size, freq.size))
+        for j in range(freq.size):
+            smooth[:, j] = np.interp(fine, angles, data[:, j])
+        smooth = np.clip(smooth, *self.RANGE_DB)
+        banded = (np.floor(smooth / self.BAND_DB) + 0.5) * self.BAND_DB
+        return freq, fine, np.clip(banded, *self.RANGE_DB)
+
+    def refresh(self) -> None:
+        m = self.smooth_matrix()
         if m is None:
             self.image.clear()
             self.legend.setText("No results yet.")
             return
         freq, angles, data = m
         x = np.log10(freq)
-        step = float(np.median(np.diff(angles))) if len(angles) > 1 else 10.0
-        # one image row per angle, columns on the log frequency grid
-        self.image.setImage(np.clip(data, *self.RANGE_DB).T, autoLevels=False, levels=self.RANGE_DB)
-        self.image.setRect(float(x[0]), float(angles[0] - step / 2), float(x[-1] - x[0]),
+        dx = float(x[1] - x[0])
+        step = self.ANGLE_STEP
+        # one image row per angle, columns on the log frequency grid, each pixel centred on its value
+        self.image.setImage(data.T, autoLevels=False, levels=self.RANGE_DB)
+        self.image.setRect(float(x[0] - dx / 2), float(angles[0] - step / 2), float(x[-1] - x[0] + dx),
                            float(angles[-1] - angles[0] + step))
         self.plot.setXRange(float(x[0]), float(x[-1]), padding=0)
-        self.plot.setYRange(float(angles[0] - step / 2), float(angles[-1] + step / 2), padding=0)
-        self.legend.setText(f"Level against on axis, {self.RANGE_DB[0]:.0f} to {self.RANGE_DB[1]:+.0f} dB. "
+        self.plot.setYRange(float(angles[0]), float(angles[-1]), padding=0)
+        self.legend.setText(f"Level against on axis in {self.BAND_DB:.0f} dB steps, {self.RANGE_DB[0]:.0f} to "
+                            f"{self.RANGE_DB[1]:+.0f} dB, smoothed 1/{self.SMOOTHING} octave. "
                             "0 degrees is straight at the speaker.")
 
 

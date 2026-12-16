@@ -22,6 +22,7 @@ from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from spinscan import theme  # noqa: E402
 from spinscan.measure.run import LAY_STEP  # noqa: E402
+from spinscan.ui import gc_guard  # noqa: E402
 from spinscan.ui.main_window import MainWindow  # noqa: E402
 
 
@@ -40,6 +41,7 @@ def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     app = QApplication.instance() or QApplication([])
     theme.setup(app, "dark")
+    gc_guard.install()  # as in the app: Python clean-up only on the UI thread
     tmp = Path(tempfile.mkdtemp())
     w = MainWindow(QSettings(str(tmp / "s.ini"), QSettings.Format.IniFormat))
     w.runs_folder = tmp / "runs"

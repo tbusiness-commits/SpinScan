@@ -61,6 +61,30 @@ def own_until_finished(thread: QThread, worker: QObject) -> None:
     thread.finished.connect(_Reaper(thread).reap)
 
 
+class _Relay(QObject):
+    """Lives on the UI thread and passes a worker's result on there.
+
+    A plain function or closure connected straight to a worker's signal has no receiver object,
+    so Qt calls it on the worker's thread. Calls through this object's slots are queued to the
+    UI thread instead.
+    """
+
+    def __init__(self, parent: QObject, on_done: Callable[[object], None], on_failed: Callable[[str], None]) -> None:
+        super().__init__(parent)
+        self._on_done = on_done
+        self._on_failed = on_failed
+
+    @Slot(object)
+    def done(self, result: object) -> None:
+        self.deleteLater()
+        self._on_done(result)
+
+    @Slot(str)
+    def failed(self, message: str) -> None:
+        self.deleteLater()
+        self._on_failed(message)
+
+
 def run_in_background(
     parent: QObject,
     fn: Callable[[], object],
@@ -71,8 +95,9 @@ def run_in_background(
     thread = QThread(parent)
     worker = CallWorker(fn)
     worker.moveToThread(thread)
-    worker.done.connect(on_done)
-    worker.failed.connect(on_failed)
+    relay = _Relay(parent, on_done, on_failed)
+    worker.done.connect(relay.done)
+    worker.failed.connect(relay.failed)
     thread.started.connect(worker.run)
     own_until_finished(thread, worker)
     thread.finished.connect(thread.deleteLater)
