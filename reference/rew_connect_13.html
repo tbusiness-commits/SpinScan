@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpinScan</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:     #0b0d10;
+    --card:   #13161b;
+    --card2:  #1a1e25;
+    --border: #242930;
+    --accent: #05ACFF;
+    --blue:   #05ACFF;
+    --warn:   #FF052F;
+    --danger: #FF052F;
+    --text:   #ff8700;
+    --muted:  #7a4a2a;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    min-height: 100vh;
+    padding: 36px 20px 80px;
+  }
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,.035) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events: none;
+  }
+
+  .page {
+    position: relative;
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* ── Page header ── */
+  .page-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2px;
+  }
+  .page-title {
+    font-family: var(--sans);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    line-height: 1;
+  }
+  .page-title em { color: var(--accent); font-style: normal; }
+  .page-sub {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-top: 5px;
+  }
+  .conn-badge {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 6px 14px;
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    transition: all .3s;
+  }
+  .conn-badge.connected  { color: var(--accent); border-color: rgba(0,229,160,.3); background: rgba(0,229,160,.06); }
+  .conn-badge.connecting { color: var(--blue);   border-color: rgba(59,130,246,.3); background: rgba(59,130,246,.06); }
+  .conn-badge.error      { color: var(--danger); border-color: rgba(239,68,68,.3);  background: rgba(239,68,68,.06); }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+  .connecting .badge-dot { animation: blink 1s ease-in-out infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+  /* ── Top row: connection + status side by side ── */
+  .top-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    background: var(--card2);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-icon  { font-size: 13px; line-height: 1; }
+  .card-title {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .card-actions { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .card-body  { padding: 14px; }
+
+  /* ── Compact info rows ── */
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: 11px;
+  }
+  .info-row:last-child { border-bottom: none; }
+  .info-k { color: var(--muted); flex-shrink: 0; }
+  .info-v { color: var(--text); text-align: right; word-break: break-word; }
+  .info-v.ok     { color: var(--accent); }
+  .info-v.muted  { color: var(--muted); font-style: italic; }
+  .info-v.warn   { color: var(--warn); }
+
+  /* Device pills */
+  .device-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .device-pill {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    transition: border-color .3s;
+  }
+  .device-pill.active { border-color: rgba(0,229,160,.2); }
+  .device-pill-type {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .device-pill-name {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.3;
+    min-height: 14px;
+  }
+  .device-pill-name.placeholder { color: var(--muted); font-style: italic; }
+
+  /* ── Form fields ── */
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #a0aab4;
+  }
+  .field input,
+  .field select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: #ffb347;
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 9px 11px;
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field input:focus,
+  .field select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,.07);
+  }
+  .field input:disabled,
+  .field select:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+  }
+  /* custom select arrow */
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+    font-size: 11px;
+  }
+  .select-wrap select { padding-right: 28px; }
+
+  /* ── Buttons ── */
+  .btn {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    font-size: 12px;
+  }
+  .btn:hover:not(:disabled) {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border-color: #ffffff !important;
+    box-shadow: none !important;
+    transform: scale(.98);
+  }
+  .btn:active:not(:disabled) {
+    background: #dddddd !important;
+    color: #000000 !important;
+    border-color: #dddddd !important;
+    transform: scale(.95);
+  }
+  .btn-primary { background: var(--accent); color: #000; font-size: 12px; }
+  .btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-danger-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+  .btn-big { padding: 13px 24px; font-size: 13px; width: 100%; }
+  .btn:disabled { opacity: .35; cursor: not-allowed; }
+
+  /* ── Measurement config grid ── */
+  .meas-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+  }
+  .meas-grid-wide {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  /* Section label */
+  .section-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    color: #ffffff;
+    margin-bottom: 8px;
+    margin-top: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-label:first-child { margin-top: 0; }
+
+  /* ── Turntable buttons ── */
+  .tt-rot {
+    background: #049AE5;
+    color: #000;
+    border: none;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    width: 100%;
+    font-family: var(--mono);
+  }
+  .tt-rot:hover { background: #ffffff !important; color: #000 !important; transform: scale(.98); }
+  .tt-rot:active { background: #dddddd !important; color: #000 !important; transform: scale(.95); }
+
+  .tt-ctrl-green {
+    background: #E67A00;
+    color: #000;
+    border: none;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    width: 100%;
+    font-family: var(--mono);
+  }
+  .tt-ctrl-green:hover { background: #ffffff !important; color: #000 !important; transform: scale(.98); }
+  .tt-ctrl-green:active { background: #dddddd !important; color: #000 !important; transform: scale(.95); }
+
+  .tt-ctrl-dark {
+    background: var(--card2);
+    color: #a0aab4;
+    border: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    width: 100%;
+    font-family: var(--mono);
+  }
+  .tt-ctrl-dark:hover { background: #ffffff !important; color: #000 !important; transform: scale(.98); }
+  .tt-ctrl-dark:active { background: #dddddd !important; color: #000 !important; transform: scale(.95); }
+
+  /* ── Progress / status banner ── */
+  .status-banner {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 12px;
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .status-banner.show { display: flex; }
+  .status-banner.running { border-color: rgba(59,130,246,.3); color: var(--blue); }
+  .status-banner.ok      { border-color: rgba(0,229,160,.3);  color: var(--accent); }
+  .status-banner.error   { border-color: rgba(239,68,68,.3);  color: var(--danger); }
+
+  .spin {
+    width: 14px; height: 14px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .prog-bar-bg {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%;
+    background: currentColor;
+    border-radius: 2px;
+    width: 35%;
+    animation: sweep 1.5s ease-in-out infinite;
+  }
+  @keyframes sweep { 0%{transform:translateX(-150%)} 100%{transform:translateX(350%)} }
+
+  /* ── Error box ── */
+  .error-box {
+    display: none;
+    background: rgba(239,68,68,.07);
+    border: 1px solid rgba(239,68,68,.2);
+    border-radius: 7px;
+    padding: 10px 13px;
+    font-size: 11px;
+    color: var(--danger);
+    line-height: 1.6;
+    white-space: pre-line;
+    margin-top: 10px;
+  }
+  .error-box.show { display: block; }
+
+  /* ── Divider ── */
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  /* ── Conn row ── */
+  .conn-fields {
+    display: grid;
+    grid-template-columns: 1fr 80px auto auto;
+    gap: 8px;
+    align-items: flex-end;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  @media (max-width: 680px) {
+    .top-row { grid-template-columns: 1fr; }
+    .meas-grid { grid-template-columns: 1fr 1fr; }
+    .meas-grid-wide { grid-template-columns: 1fr; }
+    .conn-fields { grid-template-columns: 1fr 80px; }
+    .conn-fields .btn-danger-ghost { display: none; }
+  }
+  @media (max-width: 440px) {
+    .meas-grid { grid-template-columns: 1fr; }
+    .device-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ══ Page header ══ -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Spin<em>Scan</em></div>
+      <div class="page-sub">Automated Polar Measurement System</div>
+    </div>
+    <div style="font-family:var(--sans); font-size:14px; font-weight:700; color:#ffffff; opacity:0.7; letter-spacing:.08em; text-transform:uppercase;">Simple Home Cinema</div>
+  </div>
+
+  <!-- ══ Two-column layout ══ -->
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start;">
+
+  <!-- ══ LEFT COLUMN ══ -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+
+  <!-- ══ Top row: Connection + Status/Devices ══ -->
+  <div class="top-row">
+
+    <!-- Connection -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🔌</span>
+        <span class="card-title">REW Connection</span>
+        <div class="card-actions">
+          <div class="conn-badge" id="conn-badge"><div class="badge-dot"></div><span id="conn-badge-label">Disconnected</span></div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="conn-fields">
+          <div class="field">
+            <label>Host</label>
+            <input id="in-host" value="localhost" spellcheck="false">
+          </div>
+          <div class="field">
+            <label>Port</label>
+            <input id="in-port" value="4735">
+          </div>
+          <button class="btn btn-primary" id="btn-connect" onclick="connect()" style="margin-top:auto;">Connect</button>
+          <button class="btn btn-danger-ghost" id="btn-disconnect" onclick="disconnect()" disabled style="margin-top:auto;">✕</button>
+        </div>
+        <div class="error-box" id="conn-error"></div>
+      </div>
+    </div>
+
+    <!-- Status + Devices (compact) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">ℹ️</span>
+        <span class="card-title">REW Status</span>
+        <div class="card-actions">
+          <button class="btn btn-ghost" id="btn-refresh-status" onclick="loadStatus()" disabled style="padding:4px 10px; font-size:10px;">↺</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="info-row"><span class="info-k">Version</span>    <span class="info-v muted" id="sv-version">—</span></div>
+        <div class="info-row"><span class="info-k">Driver</span>     <span class="info-v muted" id="sv-driver">—</span></div>
+        <div class="info-row"><span class="info-k">Sample rate</span><span class="info-v muted" id="sv-sr">—</span></div>
+        <div class="divider" style="margin:8px 0;"></div>
+        <div class="device-row">
+          <div class="device-pill" id="dp-in">
+            <div class="device-pill-type">🎤 Input</div>
+            <div class="device-pill-name placeholder" id="dp-in-name">—</div>
+          </div>
+          <div class="device-pill" id="dp-out">
+            <div class="device-pill-type">🔊 Output</div>
+            <div class="device-pill-name placeholder" id="dp-out-name">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /top-row -->
+
+  <!-- ══ Measurement Configuration ══ -->
+  <div class="card" id="card-meas-config">
+    <div class="card-header">
+      <span class="card-icon">⚙️</span>
+      <span class="card-title">Measurement Configuration</span>
+      <div class="card-actions">
+        <button class="btn btn-ghost" id="btn-reload-config" onclick="loadMeasConfig()" disabled style="padding:4px 10px; font-size:10px;">↺ Reload</button>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <!-- ─ Sweep ─ -->
+      <div class="section-label">Sweep</div>
+      <div class="meas-grid">
+        <div class="field">
+          <label>Start Freq (Hz)</label>
+          <input id="cf-start" type="number" min="1" max="40000" placeholder="20" disabled>
+        </div>
+        <div class="field">
+          <label>End Freq (Hz)</label>
+          <input id="cf-end" type="number" min="1" max="40000" placeholder="20000" disabled>
+        </div>
+        <div class="field">
+          <label>Sweep Length</label>
+          <div class="select-wrap">
+            <select id="cf-length" disabled><option value="">— connect first —</option></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─ Output ─ -->
+      <div class="section-label">Output</div>
+      <div class="meas-grid">
+        <div class="field">
+          <label>Output Level (dBFS)</label>
+          <input id="cf-level" type="number" min="-100" max="0" step="0.5" placeholder="-12" disabled>
+        </div>
+        <div class="field">
+          <label>Measurement Mode</label>
+          <div class="select-wrap">
+            <select id="cf-mode" disabled><option value="">— connect first —</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Repetitions</label>
+          <input id="cf-reps" type="number" min="1" max="99" placeholder="1" disabled>
+        </div>
+      </div>
+
+      <!-- ─ Naming ─ -->
+      <div class="section-label">Naming & Notes</div>
+      <div style="display:grid; grid-template-columns:1fr 90px 80px 80px 80px; gap:10px;">
+        <div class="field">
+          <label>Base Name</label>
+          <input id="cf-name" type="text" placeholder="e.g. Speaker"
+                 oninput="updateNamePreview()" disabled>
+        </div>
+        <div class="field">
+          <label>Plane</label>
+          <div class="select-wrap">
+            <select id="cf-plane" oninput="updateNamePreview()" disabled>
+              <option value="H">H (Horizontal)</option>
+              <option value="V">V (Vertical)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Start Angle</label>
+          <input id="cf-angle-start" type="number" min="-90" max="90" step="5" value="-90"
+                 oninput="updateNamePreview()" disabled>
+        </div>
+        <div class="field">
+          <label>End Angle</label>
+          <input id="cf-angle-end" type="number" min="-90" max="90" step="5" value="90"
+                 oninput="updateNamePreview()" disabled>
+        </div>
+        <div class="field">
+          <label>Resolution (&deg;)</label>
+          <input id="cf-angle-step" type="number" min="5" max="90" step="5" value="5"
+                 oninput="updateNamePreview()" disabled>
+        </div>
+      </div>
+      <div class="field" style="margin-top:10px;">
+        <label>Notes</label>
+        <input id="cf-notes" type="text" placeholder="Optional notes" disabled>
+      </div>
+      <div style="margin-top:7px; font-size:10px; color:var(--muted); line-height:1.8;">
+        Will measure as: <span id="name-preview" style="color:var(--accent);">—</span>
+        <span id="meas-count-display" style="margin-left:10px; color:var(--muted);"></span>
+      </div>
+
+      <!-- ─ Timing ─ -->
+      <div class="section-label">Timing</div>
+      <div class="meas-grid">
+        <div class="field">
+          <label>Timing Reference</label>
+          <div class="select-wrap">
+            <select id="cf-timing" disabled><option value="">— connect first —</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Playback Mode</label>
+          <div class="select-wrap">
+            <select id="cf-playback" disabled><option value="">— connect first —</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Measurement Type</label>
+          <div class="select-wrap">
+            <select id="cf-meas-type" disabled><option value="">— connect first —</option></select>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card-meas-config -->
+
+  </div><!-- /left-column -->
+
+  <!-- ══ RIGHT COLUMN ══ -->
+  <div style="display:flex; flex-direction:column; gap:14px;">
+
+    <!-- Turntable Control Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">💿</span>
+        <span class="card-title">Turntable Control</span>
+        <div class="card-actions">
+          <div id="tt-conn-badge" style="font-size:9px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); padding:3px 8px; border:1px solid var(--border); border-radius:20px; display:flex; align-items:center; gap:5px;">
+            <div id="tt-badge-dot" style="width:7px; height:7px; border-radius:50%; background:var(--muted);"></div>
+            <span id="tt-badge-label">Disconnected</span>
+          </div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Serial connection row -->
+        <div style="display:grid; grid-template-columns:1fr auto auto; gap:8px; align-items:flex-end; margin-bottom:14px;">
+          <div class="field">
+            <label>Baud Rate</label>
+            <div class="select-wrap">
+              <select id="tt-baud">
+                <option value="115200" selected>115200</option>
+                <option value="9600">9600</option>
+                <option value="57600">57600</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-big" id="tt-btn-connect" onclick="ttConnect()"
+            style="background:#049AE5; color:#000; border:none; font-weight:700; white-space:nowrap;">
+            📡 Connect
+          </button>
+          <button class="btn btn-big" id="tt-btn-disconnect" onclick="ttDisconnect()" disabled
+            style="background:var(--card2); color:var(--muted); border:1px solid var(--border); white-space:nowrap;">
+            ✕ Disconnect
+          </button>
+        </div>
+
+        <!-- Status line -->
+        <div style="display:flex; justify-content:space-between; margin-bottom:14px; font-size:11px; color:#a0aab4;">
+          <span>Last command: <span id="tt-last-cmd" style="color:var(--accent);">None</span></span>
+          <span>Direction: <span id="tt-direction" style="color:var(--accent);">—</span></span>
+        </div>
+
+        <!-- Two column: Rotation | Controls -->
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+
+          <!-- Rotation column -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div class="section-label" style="margin-top:0;">Rotation</div>
+            <button class="btn tt-rot" onclick="ttRotate(1)">1°</button>
+            <button class="btn tt-rot" onclick="ttRotate(5)">5°</button>
+            <button class="btn tt-rot" onclick="ttRotate(10)">10°</button>
+            <button class="btn tt-rot" onclick="ttRotate(15)">15°</button>
+            <button class="btn tt-rot" onclick="ttRotate(45)">45°</button>
+            <button class="btn tt-rot" onclick="ttRotate(90)">90°</button>
+            <button class="btn tt-rot" onclick="ttRotate(180)">180°</button>
+            <button class="btn tt-rot" onclick="ttRotate(360)">360°</button>
+          </div>
+
+          <!-- Controls column -->
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <div class="section-label" style="margin-top:0;">Controls</div>
+            <button class="btn tt-ctrl-green" onclick="ttCommand('CW')">CW</button>
+            <button class="btn tt-ctrl-green" onclick="ttCommand('CCW')">CCW</button>
+            <button class="btn tt-ctrl-green" onclick="ttCommand('speed_up')">Speed +</button>
+            <button class="btn tt-ctrl-green" onclick="ttCommand('speed_down')">Speed -</button>
+            <button class="btn tt-ctrl-green" onclick="ttCommand('play_stop')">Play / Stop</button>
+            <button class="btn tt-ctrl-dark" onclick="ttCommand('set_origin')">Set Origin</button>
+            <button class="btn tt-ctrl-dark" onclick="ttCommand('goto_origin')">Go to Origin</button>
+          </div>
+
+        </div>
+
+        <!-- Emergency STOP -->
+        <button class="btn btn-big" onclick="ttStop()" id="tt-btn-stop"
+          style="width:100%; margin-top:10px; background:#FF052F; color:#fff; border:none; font-weight:700; font-size:15px; letter-spacing:.1em;">
+          ⏹ STOP
+        </button>
+
+        <!-- Current angle display -->
+        <div style="margin-top:14px; padding:10px 14px; background:var(--bg); border:1px solid var(--border); border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:10px; color:#a0aab4; text-transform:uppercase; letter-spacing:.08em;">Current Angle</span>
+          <span id="tt-angle" style="font-size:20px; font-weight:700; color:var(--accent); font-family:var(--mono);">—</span>
+        </div>
+
+      </div>
+
+      <!-- Serial monitor -->
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:9px; color:#a0aab4; text-transform:uppercase; letter-spacing:.08em;">Serial Monitor</span>
+          <button onclick="ttClearLog()" style="font-size:9px; background:none; border:1px solid var(--border); color:var(--muted); border-radius:4px; padding:2px 8px; cursor:pointer; font-family:var(--mono);">Clear</button>
+        </div>
+        <div id="tt-serial-log" style="background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:8px 10px; height:100px; overflow-y:auto; font-size:10px; font-family:var(--mono); color:#a0aab4; line-height:1.8;"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🎯</span>
+      <span class="card-title">Measurement Controls</span>
+    </div>
+    <div class="card-body">
+
+      <!-- Mode selector -->
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <button id="mode-auto" onclick="setMode('auto')"
+          class="btn btn-big" style="flex:1; background:#05ACFF; color:#000; border:none; font-weight:700;">
+          ⚡ Automatic
+        </button>
+        <button id="mode-semi" onclick="setMode('semi')"
+          class="btn btn-big" style="flex:1; background:var(--card2); color:var(--muted); border:1px solid var(--border);">
+          ⏸ Semi-Automatic
+        </button>
+      </div>
+      <div style="margin-bottom:10px; font-size:10px; color:var(--muted); text-align:center;" id="mode-desc">
+        Measurements run one after another automatically.
+      </div>
+
+      <!-- Action buttons -->
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; align-items:flex-end;">
+        <button class="btn btn-ghost" id="btn-save-config" onclick="saveConfig()" disabled>
+          💾 Save Config
+        </button>
+        <button class="btn btn-big" id="btn-measure" onclick="startMeasurement()" disabled
+          style="background:#00c853; color:#000; font-weight:700; border:none;">
+          ▶ Start
+        </button>
+      </div>
+
+      <!-- Warning inspector -->
+      <div id="warn-inspect" style="display:none; margin-top:10px; background:var(--bg); border:1px solid var(--warn); border-radius:6px; padding:10px 12px; font-size:10px; color:var(--warn); line-height:1.8; white-space:pre-wrap; word-break:break-all;"></div>
+      <button id="btn-check-warn" onclick="checkWarningsNow()"
+        style="margin-top:8px; font-size:10px; background:none; border:1px solid var(--border); color:var(--muted); border-radius:5px; padding:4px 10px; cursor:pointer; font-family:var(--mono);">
+        🔍 Inspect warnings &amp; errors
+      </button>
+
+      <!-- Status banner -->
+      <div class="status-banner" id="meas-banner">
+        <div class="spin" id="banner-spin"></div>
+        <div style="display:flex; flex-direction:column; gap:3px; flex:1; min-width:0;">
+          <span id="banner-text">Starting…</span>
+          <span id="banner-sub" style="font-size:10px; opacity:0.7;"></span>
+        </div>
+        <div class="prog-bar-bg" id="banner-prog-wrap" style="width:80px; flex:none;">
+          <div class="prog-bar-fill" id="banner-prog"></div>
+        </div>
+        <button class="btn btn-ghost" id="btn-stop-poll" onclick="stopPolling()" style="padding:4px 10px;font-size:10px;flex-shrink:0;">Stop</button>
+      </div>
+
+      <!-- Overall progress bar -->
+      <div id="overall-progress-wrap" style="display:none; margin-top:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+          <span style="font-size:10px; color:#a0aab4; letter-spacing:.08em; text-transform:uppercase;">Overall Progress</span>
+          <span id="overall-progress-label" style="font-size:10px; color:var(--accent); font-weight:700;"></span>
+        </div>
+        <div style="background:var(--bg); border:1px solid var(--border); border-radius:6px; height:10px; overflow:hidden;">
+          <div id="overall-progress-bar" style="height:100%; width:0%; background:var(--accent); border-radius:6px; transition:width .4s ease;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; margin-top:4px;">
+          <span id="overall-progress-names" style="font-size:9px; color:var(--muted);"></span>
+          <span id="overall-progress-eta" style="font-size:9px; color:var(--muted);"></span>
+        </div>
+      </div>
+
+      <!-- Warning / error dialog -->
+      <div id="warn-dialog" style="display:none; margin-top:12px; background:rgba(245,158,11,.06); border:1px solid rgba(245,158,11,.4); border-radius:8px; padding:14px 16px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:16px;">⚠️</span>
+          <span id="warn-dialog-title" style="font-size:12px; font-weight:700; color:var(--warn); letter-spacing:.04em;"></span>
+        </div>
+        <div id="warn-dialog-msg" style="font-size:11px; color:var(--text); line-height:1.7; white-space:pre-wrap; margin-bottom:10px;"></div>
+        <div style="font-size:10px; color:var(--warn); opacity:0.8; margin-bottom:14px; padding:6px 8px; border:1px solid rgba(245,158,11,.25); border-radius:4px;">
+          ⚠ Dismiss the error or warning in REW before continuing.
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" onclick="dismissWarningAndStop()"
+            style="flex:1; border-color:rgba(239,68,68,.4); color:var(--danger);">
+            ✕ Stop measurements
+          </button>
+          <button class="btn btn-primary" onclick="dismissWarningAndContinue()"
+            style="flex:1;">
+            ▶ Continue anyway
+          </button>
+        </div>
+      </div>
+
+      <!-- Semi-auto continue dialog -->
+      <div id="semi-dialog" style="display:none; margin-top:12px; background:rgba(5,172,255,.06); border:1px solid rgba(5,172,255,.35); border-radius:8px; padding:14px 16px;">
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+          <span style="font-size:16px;">⏸</span>
+          <span style="font-size:12px; font-weight:700; color:var(--accent); letter-spacing:.04em;">Measurement Complete</span>
+        </div>
+        <div id="semi-dialog-msg" style="font-size:13px; color:#a0aab4; line-height:1.7; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost" onclick="semiStop()"
+            style="flex:1; border-color:rgba(239,68,68,.4); color:var(--warn);">
+            ✕ Stop
+          </button>
+          <button class="btn btn-primary" onclick="semiContinue()"
+            style="flex:1;">
+            ▶ Next Measurement
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /measurement-controls -->
+
+  </div><!-- /right-column -->
+
+  </div><!-- /two-column -->
+
+
+
+</div><!-- /page -->
+
+<script>
+// ─── State ────────────────────────────────────────────────────
+let BASE = '';
+let connected = false;
+let pollTimer = null;
+let pollStart = 0;
+let measCountBefore = 0;
+let measType_current = '';
+const POLL_MS = 1200;
+const TIMEOUT = 120000;
+
+// ─── HTTP helpers ─────────────────────────────────────────────
+async function apiReq(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }
+  };
+  if (body !== undefined) opts.body = JSON.stringify(body);
+  const r = await fetch(BASE + path, opts);
+  if (!r.ok) { const t = await r.text().catch(() => ''); throw new Error(`HTTP ${r.status}: ${t}`); }
+  const t = await r.text(); return t ? JSON.parse(t) : null;
+}
+const GET  = p     => apiReq('GET',  p);
+const POST = (p,b) => apiReq('POST', p, b);
+const PUT  = (p,b) => apiReq('PUT',  p, b);
+
+// safe fetch — returns null on failure, no throw
+const safe = async (p) => { try { return await GET(p); } catch { return null; } };
+
+// ─── UI helpers ───────────────────────────────────────────────
+function setBadge(label, cls) {
+  const el = document.getElementById('conn-badge');
+  el.className = 'conn-badge ' + cls;
+  document.getElementById('conn-badge-label').textContent = label;
+}
+
+function setInfo(id, val, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = val || '—';
+  el.className = 'info-v ' + (val ? (cls || '') : 'muted');
+}
+
+function setDevice(side, name) {
+  const nameEl = document.getElementById('dp-' + side + '-name');
+  const pill   = document.getElementById('dp-' + side);
+  if (name) {
+    nameEl.textContent = name;
+    nameEl.className = 'device-pill-name';
+    pill.classList.add('active');
+  } else {
+    nameEl.textContent = '—';
+    nameEl.className = 'device-pill-name placeholder';
+    pill.classList.remove('active');
+  }
+}
+
+function showConnError(msg) {
+  const el = document.getElementById('conn-error');
+  el.textContent = msg; el.classList.add('show');
+}
+function hideConnError() {
+  document.getElementById('conn-error').classList.remove('show');
+}
+
+function setFieldsDisabled(disabled) {
+  ['cf-start','cf-end','cf-length','cf-level','cf-mode','cf-reps',
+   'cf-name','cf-plane','cf-angle-start','cf-angle-end','cf-angle-step','cf-notes','cf-timing','cf-playback','cf-meas-type'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+  ['btn-save-config','btn-measure','btn-reload-config','btn-refresh-status'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = disabled;
+  });
+}
+
+function populateSelect(id, options, current) {
+  const sel = document.getElementById(id);
+  sel.innerHTML = '';
+  (options || []).forEach(o => {
+    const opt = document.createElement('option');
+    const val = typeof o === 'string' ? o : (o.value ?? o.name ?? JSON.stringify(o));
+    opt.value = val; opt.textContent = val;
+    if (val === String(current)) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  if (current != null) sel.value = String(current);
+}
+
+function showBanner(cls, text, showProgress = true) {
+  const b = document.getElementById('meas-banner');
+  b.className = 'status-banner show ' + cls;
+  document.getElementById('banner-text').textContent = text;
+  document.getElementById('banner-spin').style.display    = cls === 'running' ? '' : 'none';
+  document.getElementById('banner-prog-wrap').style.display = showProgress && cls === 'running' ? '' : 'none';
+  document.getElementById('btn-stop-poll').style.display  = cls === 'running' ? '' : 'none';
+}
+function hideBanner() {
+  document.getElementById('meas-banner').className = 'status-banner';
+}
+
+// ─── Connect ──────────────────────────────────────────────────
+async function connect() {
+  const host = document.getElementById('in-host').value.trim() || 'localhost';
+  const port = document.getElementById('in-port').value.trim() || '4735';
+  BASE = `http://${host}:${port}`;
+  hideConnError();
+  setBadge('Connecting…', 'connecting');
+  document.getElementById('btn-connect').disabled = true;
+  document.getElementById('btn-disconnect').disabled = true;
+
+  try {
+    const ver = await GET('/version');
+    connected = true;
+    setBadge('Connected', 'connected');
+    document.getElementById('btn-connect').disabled    = false;
+    document.getElementById('btn-connect').textContent = 'Reconnect';
+    document.getElementById('btn-disconnect').disabled = false;
+    await loadStatus(ver);
+    await loadMeasConfig();
+  } catch(e) {
+    connected = false;
+    setBadge('Failed', 'error');
+    document.getElementById('btn-connect').disabled = false;
+    showConnError(
+      `Cannot reach REW at ${BASE}\n` +
+      `• Is REW open?\n• Is the API enabled? (REW → Preferences → API)\n• Correct host/port?\n\n${e.message}`
+    );
+    setFieldsDisabled(true);
+  }
+}
+
+function disconnect() {
+  connected = false; BASE = '';
+  stopPolling();
+  setBadge('Disconnected', '');
+  setInfo('sv-version','—'); setInfo('sv-driver','—'); setInfo('sv-sr','—');
+  setDevice('in', null); setDevice('out', null);
+  setFieldsDisabled(true);
+  document.getElementById('btn-connect').textContent = 'Connect';
+  document.getElementById('btn-connect').disabled    = false;
+  document.getElementById('btn-disconnect').disabled = true;
+  hideBanner();
+}
+
+// ─── Status / Devices ─────────────────────────────────────────────
+async function loadStatus(cachedVersion) {
+  // Fetch driver first to decide whether to call ASIO or Java device endpoints.
+  // Never call /audio/asio/device on Java audio — it causes a CORS error.
+  const [ver, drv, sr, cfg] = await Promise.all([
+    cachedVersion ? Promise.resolve(cachedVersion) : safe('/version'),
+    safe('/audio/driver'),
+    safe('/audio/samplerate'),
+    safe('/audio/configuration'),
+  ]);
+
+  // REW wraps many values in {"message":"..."} — extract that first
+  function rewStr(v) {
+    if (v === null || v === undefined) return null;
+    if (typeof v === 'string') return v;
+    if (typeof v === 'number') return String(v);
+    return v?.message ?? v?.device ?? v?.version ?? v?.value ?? v?.driver ?? v?.type ?? v?.name ?? JSON.stringify(v);
+  }
+  function rewNum(v) {
+    if (typeof v === 'number') return v;
+    const s = rewStr(v);
+    const n = parseFloat(s);
+    return isNaN(n) ? null : n;
+  }
+
+  const verStr = rewStr(ver) ?? '—';
+  const drvStr = rewStr(drv) ?? '—';
+  const srVal  = rewNum(sr);
+  const srStr  = srVal ? srVal + ' Hz' : '—';
+
+  setInfo('sv-version', verStr, 'ok');
+  setInfo('sv-driver',  drvStr || '—');
+  setInfo('sv-sr',      srStr);
+
+  const isASIO = (drvStr || '').toLowerCase().includes('asio');
+
+  let inputName = null, outputName = null;
+
+  if (isASIO) {
+    const asio = await safe('/audio/asio/device');
+    if (asio) {
+      const n = typeof asio === 'string' ? asio : (asio?.name ?? asio?.device ?? null);
+      inputName = outputName = n;
+    }
+  } else {
+    const [jIn, jOut] = await Promise.all([
+      safe('/audio/java/input-device'),
+      safe('/audio/java/output-device'),
+    ]);
+    if (jIn)  inputName  = jIn  ? (rewStr(jIn)  ?? null) : null;
+    if (jOut) outputName = jOut ? (rewStr(jOut) ?? null) : null;
+  }
+
+  if (!inputName  && cfg) inputName  = cfg?.inputDevice  ?? cfg?.input  ?? null;
+  if (!outputName && cfg) outputName = cfg?.outputDevice ?? cfg?.output ?? null;
+
+  setDevice('in',  inputName);
+  setDevice('out', outputName);
+}
+
+// ─── Load measurement config from REW ─────────────────────────
+async function loadMeasConfig() {
+  if (!connected) return;
+  setFieldsDisabled(false);
+
+  const [sweep, lengths, mode, modeChoices, reps, timing, timingChoices,
+         playback, playbackChoices, notes, measCommands] = await Promise.all([
+    safe('/measure/sweep/configuration'),
+    safe('/measure/sweep/configuration/sweep-lengths'),
+    safe('/measure/measurement-mode'),
+    safe('/measure/measurement-mode/choices'),
+    safe('/measure/sweep/repetitions'),
+    safe('/measure/timing/reference'),
+    safe('/measure/timing/reference/choices'),
+    safe('/measure/playback-mode'),
+    safe('/measure/playback-mode/choices'),
+    safe('/measure/notes'),
+    safe('/measure/commands'),
+  ]);
+
+  // Sweep fields
+  if (sweep) {
+    const startF = sweep.startFrequency ?? sweep.startFreq ?? '';
+    const endF   = sweep.endFrequency   ?? sweep.endFreq   ?? '';
+    if (startF) document.getElementById('cf-start').value = startF;
+    if (endF)   document.getElementById('cf-end').value   = endF;
+
+    const curLen = String(sweep.length ?? sweep.sweepLength ?? '');
+    const lenOpts = Array.isArray(lengths) && lengths.length ? lengths : (curLen ? [curLen] : []);
+    populateSelect('cf-length', lenOpts, curLen);
+  }
+
+  // Output level
+  const level = sweep?.level ?? null;
+  if (level != null) document.getElementById('cf-level').value = level;
+
+  // Mode
+  const modeStr  = typeof mode === 'string' ? mode : (mode?.value ?? mode?.mode ?? '');
+  const modeOpts = Array.isArray(modeChoices) ? modeChoices
+                 : (modeStr ? [modeStr] : []);
+  populateSelect('cf-mode', modeOpts, modeStr);
+
+  // Repetitions
+  const repsVal = typeof reps === 'number' ? reps : (reps?.value ?? reps?.repetitions ?? null);
+  if (repsVal != null) document.getElementById('cf-reps').value = repsVal;
+
+  // Timing reference
+  const timingStr  = typeof timing === 'string' ? timing : (timing?.value ?? timing?.reference ?? '');
+  const timingOpts = Array.isArray(timingChoices) ? timingChoices
+                   : (timingStr ? [timingStr] : []);
+  populateSelect('cf-timing', timingOpts, timingStr);
+
+  // Playback mode
+  const pbStr  = typeof playback === 'string' ? playback : (playback?.value ?? playback?.mode ?? '');
+  const pbOpts = Array.isArray(playbackChoices) ? playbackChoices
+               : (pbStr ? [pbStr] : []);
+  populateSelect('cf-playback', pbOpts, pbStr);
+
+  // Notes
+  const notesStr = typeof notes === 'string' ? notes : (notes?.notes ?? notes?.value ?? '');
+  document.getElementById('cf-notes').value = notesStr || '';
+
+  // Measurement type commands — from GET /measure/commands
+  // Filter out non-measurement commands like Cancel
+  const allCmds = Array.isArray(measCommands) ? measCommands : [];
+  const skipCmds = ['cancel'];
+  const measCmds = allCmds.filter(c => !skipCmds.includes(String(c).toLowerCase()));
+  populateSelect('cf-meas-type', measCmds.length ? measCmds : ['SPL', 'Filtered SPL'], measCmds[0] ?? 'SPL');
+}
+
+// ─── Save config to REW ───────────────────────────────────────
+// Each REW endpoint expects a different body shape — we send them
+// individually so we can report exactly which ones succeed or fail.
+async function saveConfig() {
+  if (!connected) return;
+
+  const startF = parseFloat(document.getElementById('cf-start').value);
+  const endF   = parseFloat(document.getElementById('cf-end').value);
+  const level  = parseFloat(document.getElementById('cf-level').value);
+  const length = document.getElementById('cf-length').value;
+  const mode   = document.getElementById('cf-mode').value;
+  const reps   = parseInt(document.getElementById('cf-reps').value);
+  const notes  = document.getElementById('cf-notes').value.trim();
+  const timing = document.getElementById('cf-timing').value;
+  const pbMode = document.getElementById('cf-playback').value;
+
+  if (!isNaN(startF) && !isNaN(endF) && startF >= endF) {
+    showBanner('error', '⚠ Start frequency must be less than end frequency', false);
+    return;
+  }
+
+  document.getElementById('btn-save-config').disabled = true;
+  showBanner('running', 'Saving…', false);
+
+  const results = [];   // { label, ok, err }
+
+  // Helper — try a call, record pass/fail
+  async function attempt(label, fn) {
+    try { await fn(); results.push({ label, ok: true }); }
+    catch(e) { results.push({ label, ok: false, err: e.message }); }
+  }
+
+  // 1. Sweep configuration (PUT preferred, POST fallback)
+  //    Body is a MeasSweepConfiguration object.
+  //    Field names come straight from what GET /measure/sweep/configuration returns.
+  if (!isNaN(startF) || !isNaN(endF) || length) {
+    await attempt('sweep config', async () => {
+      // First read current config so we send a complete valid object back
+      const cur = await GET('/measure/sweep/configuration');
+      const body = Object.assign({}, cur);           // start from current values
+      if (!isNaN(startF)) body.startFrequency = startF;
+      if (!isNaN(endF))   body.endFrequency   = endF;
+      if (length)         body.length         = length;
+      // Try PUT first, fall back to POST
+      try       { await PUT('/measure/sweep/configuration',  body); }
+      catch(_)  { await POST('/measure/sweep/configuration', body); }
+    });
+  }
+
+  // 2. Output level — separate endpoint, body is just the numeric value
+  //    POST /measure/level  body: { value: <number> }
+  if (!isNaN(level)) {
+    await attempt('output level', () =>
+      POST('/measure/level', level)   // REW expects the raw number as body
+        .catch(() => POST('/measure/level', { value: level }))
+    );
+  }
+
+  // 3. Measurement mode — body is just the string
+  //    POST /measure/measurement-mode  body: "<string>"
+  if (mode) {
+    await attempt('measurement mode', () =>
+      POST('/measure/measurement-mode', mode)
+        .catch(() => POST('/measure/measurement-mode', { value: mode }))
+    );
+  }
+
+  // 4. Repetitions — body is just the raw integer (not JSON)
+  if (!isNaN(reps) && reps > 0) {
+    await attempt('repetitions', () =>
+      fetch(BASE + '/measure/sweep/repetitions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain', 'Accept': 'application/json' },
+        body: String(reps)
+      }).then(r => { if (!r.ok) return r.text().then(t => { throw new Error(`HTTP ${r.status}: ${t}`); }); })
+    );
+  }
+
+  // 5. Timing reference — body is just the string
+  if (timing) {
+    await attempt('timing reference', () =>
+      POST('/measure/timing/reference', timing)
+        .catch(() => POST('/measure/timing/reference', { value: timing }))
+    );
+  }
+
+  // 6. Playback mode — body is just the string
+  if (pbMode) {
+    await attempt('playback mode', () =>
+      POST('/measure/playback-mode', pbMode)
+        .catch(() => POST('/measure/playback-mode', { value: pbMode }))
+    );
+  }
+
+  // 7. Notes — body is just the string
+  if (notes) {
+    await attempt('notes', () =>
+      POST('/measure/notes', notes)
+        .catch(() => POST('/measure/notes', { value: notes }))
+    );
+  }
+
+  // 8. Measurement name — POST /measure/naming with a MeasurementNaming object.
+  //    GET the current naming object first, patch just the title, send it back.
+  //    Same pattern that worked for sweep config.
+  const nameVal = document.getElementById('cf-name').value.trim();
+  if (nameVal) {
+    await attempt('measurement name', async () => {
+      const curNaming = await GET('/measure/naming').catch(() => ({}));
+      console.log('[naming] current:', JSON.stringify(curNaming));
+      console.log('Current naming object:', JSON.stringify(curNaming));
+      // Try known field names for the measurement title
+      const body = Object.assign({}, curNaming);
+      // Set whichever title field REW uses
+      if ('title'           in curNaming) body.title           = nameVal;
+      else if ('name'       in curNaming) body.name            = nameVal;
+      else if ('prefix'     in curNaming) body.prefix          = nameVal;
+      else {
+        // Unknown schema — set all plausible fields and let REW pick
+        body.title  = nameVal;
+        body.name   = nameVal;
+        body.prefix = nameVal;
+      }
+      console.log('Sending naming body:', JSON.stringify(body));
+      try      { await POST('/measure/naming', body); }
+      catch(_) { await PUT('/measure/naming',  body); }
+    });
+  }
+
+  document.getElementById('btn-save-config').disabled = false;
+
+  const failed  = results.filter(r => !r.ok);
+  const ok      = results.filter(r =>  r.ok);
+
+  if (failed.length === 0) {
+    const labels = ok.map(r => r.label).join(', ');
+    showBanner('ok', `✓ Saved: ${labels}`, false);
+    // Don't auto-hide — the measurement loop will replace this banner
+  } else {
+    const errDetail = failed.map(r => `${r.label}: ${r.err}`).join(' | ');
+    showBanner('error', `⚠ ${failed.length} setting(s) failed — ${errDetail}`, false);
+  }
+}
+
+// ─── Multi-measurement sequencer ────────────────────────────────────────────
+// POST /measure/command fires immediately with 202 (accepted, not blocking).
+// To know when REW is done we poll GET /measure/commands:
+//   - While measuring: only "Cancel" is in the list
+//   - When done: the full command list (SPL, Filtered SPL, etc.) returns
+//
+// Sequence per measurement:
+//   1. Set name via POST /measure/naming
+//   2. POST /measure/command  (returns 202 immediately)
+//   3. Poll GET /measure/commands until measuring commands return
+//   4. Move to next measurement
+
+let stopRequested = false;
+
+// Wait until REW's command list shows measurement commands again (not just Cancel)
+// Poll /measure/commands. While REW is sweeping only "Cancel" appears.
+// Returns: 'done', 'timeout', or 'stopped'
+async function waitForMeasurementComplete(measName, timeoutMs = 180000) {
+  const start = Date.now();
+
+  // First wait up to 3s for REW to enter measuring state (Cancel appears)
+  // — skip this wait if REW never goes into Cancel-only mode (fast measurements)
+  let enteredMeasuring = false;
+  const enterDeadline = Date.now() + 3000;
+  while (Date.now() < enterDeadline) {
+    try {
+      const cmds = await GET('/measure/commands');
+      const available = Array.isArray(cmds) ? cmds : [];
+      const onlyCancel = available.length > 0 && available.every(c => c.toLowerCase() === 'cancel');
+      if (onlyCancel) { enteredMeasuring = true; break; }
+    } catch(e) {}
+    await new Promise(r => setTimeout(r, 300));
+  }
+  setBannerSub(enteredMeasuring ? 'Sweep running…' : 'Waiting for REW…');
+
+  // Now poll until non-Cancel commands come back
+  while (Date.now() - start < timeoutMs) {
+    if (stopRequested) return 'stopped';
+    try {
+      const cmds = await GET('/measure/commands');
+      const available = Array.isArray(cmds) ? cmds : [];
+      const nonCancel = available.filter(c => c.toLowerCase() !== 'cancel');
+      // If we entered measuring state, wait for it to leave
+      // If we never saw Cancel, just wait a fixed sweep length + buffer
+      if (enteredMeasuring && nonCancel.length > 0) return 'done';
+      if (!enteredMeasuring && (Date.now() - start) > 5000 && nonCancel.length > 0) return 'done';
+    } catch(e) {}
+    const sec = ((Date.now() - start) / 1000).toFixed(0);
+    document.getElementById('banner-text').textContent = `Running: ${measName}… ${sec}s`;
+    await new Promise(r => setTimeout(r, 500));
+  }
+  return 'timeout';
+}
+
+async function startMeasurement() {
+  if (!connected) return;
+
+  const measType = document.getElementById('cf-meas-type').value;
+  if (!measType) { showBanner('error', '⚠ Select a measurement type first', false); return; }
+
+  const sequence = buildAngleSequence();
+  if (sequence.length === 0) { showBanner('error', '⚠ No measurements in sequence — check angle settings', false); return; }
+  const total = sequence.length;
+
+  // Save sweep/level/mode config once before the loop
+  await saveConfig();
+  await new Promise(r => setTimeout(r, 600));
+
+  stopRequested = false;
+  document.getElementById('btn-measure').disabled = true;
+  document.getElementById('btn-stop-poll').style.display = '';
+
+  // Show overall progress bar
+  const progWrap = document.getElementById('overall-progress-wrap');
+  const progBar  = document.getElementById('overall-progress-bar');
+  const progLabel = document.getElementById('overall-progress-label');
+  const progNames = document.getElementById('overall-progress-names');
+  const progEta   = document.getElementById('overall-progress-eta');
+  progWrap.style.display = '';
+  progBar.style.width = '0%';
+  progLabel.textContent = '0 / ' + total;
+  progNames.textContent = '';
+  progEta.textContent = '';
+  const seqStartTime = Date.now();
+
+  let completedOk = 0;
+
+  // ── Pre-sequence: home turntable then rotate to start angle ──────────
+  if (ttWriter) {
+    const startAngle = parseFloat(document.getElementById('cf-angle-start').value) || 0;
+
+    // Step 1: Return to origin
+    // First nudge 1° to ensure turntable is not already at origin
+    // (if already at origin, TOZERO won't move and TB_END never fires)
+    showBanner('running', '💿 Nudging turntable before homing…');
+    setBannerSub('Homing before sequence start');
+    await ttRotate(1, 0);
+    try { await waitForTurntableStop(15000); } catch(e) {}
+    await new Promise(r => setTimeout(r, 500));
+
+    showBanner('running', '💿 Returning turntable to origin…');
+    setBannerSub('Homing before sequence start');
+    await ttSend('CT+TOZERO();');
+    try {
+      await waitForTurntableStop(60000);
+    } catch(e) {
+      showBanner('error', '⚠ Turntable did not reach origin — ' + e.message, false);
+      setBannerSub('');
+      document.getElementById('btn-measure').disabled = false;
+      document.getElementById('btn-stop-poll').style.display = 'none';
+      return;
+    }
+    await new Promise(r => setTimeout(r, 1000));
+    if (stopRequested) {
+      document.getElementById('btn-measure').disabled = false;
+      document.getElementById('btn-stop-poll').style.display = 'none';
+      return;
+    }
+
+    // Step 2: Rotate to start angle (negative = CCW/1, positive = CW/0)
+    if (startAngle !== 0) {
+      const dir = startAngle < 0 ? 1 : 0;
+      const absAngle = Math.abs(startAngle);
+      showBanner('running', `💿 Rotating to start angle ${startAngle}°…`);
+      setBannerSub('Moving to first measurement position');
+      await ttRotate(absAngle, dir);
+      try {
+        await waitForTurntableStop(60000);
+      } catch(e) {
+        showBanner('error', '⚠ Turntable did not reach start angle — ' + e.message, false);
+        setBannerSub('');
+        document.getElementById('btn-measure').disabled = false;
+        document.getElementById('btn-stop-poll').style.display = 'none';
+        return;
+      }
+      await new Promise(r => setTimeout(r, 1000));
+      if (stopRequested) {
+        document.getElementById('btn-measure').disabled = false;
+        document.getElementById('btn-stop-poll').style.display = 'none';
+        return;
+      }
+    }
+
+    showBanner('running', '✓ In position — starting sequence…');
+    await new Promise(r => setTimeout(r, 500));
+  }
+  // ─────────────────────────────────────────────────────────────────────
+
+  for (let i = 0; i < total; i++) {
+    if (stopRequested) break;
+
+    const measName = sequence[i];
+    setBannerSub(`Measurement ${i+1} of ${total}: ${measName}`);
+    showBanner('running', `Starting: ${measName}…`);
+
+    // 1. Set name in REW, with "Use as entered" mode and prefix-with-output unchecked
+    try {
+      const curNaming = await GET('/measure/naming').catch(() => ({}));
+      const body = Object.assign({}, curNaming);
+      // Set the measurement name
+      if      ('title'  in curNaming) body.title  = measName;
+      else if ('name'   in curNaming) body.name   = measName;
+      else if ('prefix' in curNaming) body.prefix = measName;
+      else { body.title = measName; body.name = measName; }
+      // Force "Use as entered" naming mode and disable "Prefix with output"
+      body.namingOption             = 'Use as entered';
+      body.prefixMeasNameWithOutput = false;
+      await POST('/measure/naming', body).catch(() => PUT('/measure/naming', body));
+    } catch(e) {}
+
+    // 2. Record start time and snapshot last-error before firing
+    const measStartTime = Date.now();
+    let errorBefore = null;
+    try {
+      const e = await GET('/application/last-error');
+      errorBefore = e ? JSON.stringify(e) : null;
+    } catch(e) {}
+
+    // 3. Clear any lingering REW dialog before firing
+    try {
+      const appCmds = await GET('/application/commands');
+      if (Array.isArray(appCmds)) {
+        const dismiss = appCmds.find(c => /clear command in progress/i.test(c));
+        if (dismiss) await POST('/application/command', { command: dismiss }).catch(() => {});
+      }
+    } catch(e) {}
+
+    // 4. Fire the measurement (202 — returns immediately)
+    try {
+      await POST('/measure/command', { command: measType });
+    } catch(e) {
+      showBanner('error', `⚠ Could not start measurement ${i+1}: ${e.message}`, false);
+      setBannerSub(''); break;
+    }
+
+    // 4. Wait for completion
+    showBanner('running', `Running: ${measName}… 0s`);
+    const result = await waitForMeasurementComplete(measName);
+
+    if (result === 'stopped') { setBannerSub(''); break; }
+    if (result === 'timeout') {
+      showBanner('error', `⚠ Measurement ${i+1} timed out`, false);
+      setBannerSub(''); break;
+    }
+
+    // 5. Check for warnings/errors whose timestamp is within 60s of measurement start.
+    //    REW uses "YYYY-Mon-DD HH:MM:SS" e.g. "2026-Mar-06 10:53:01"
+    const newIssues = [];
+    const MONTH = { Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11 };
+    function parseREWTime(t) {
+      if (!t) return null;
+      const m = t.match(/(\d{4})-(\w{3})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+      if (!m) return null;
+      return new Date(+m[1], MONTH[m[2]], +m[3], +m[4], +m[5], +m[6]).getTime();
+    }
+
+    try {
+      const warningsAfter = await GET('/application/warnings');
+      if (Array.isArray(warningsAfter)) {
+        warningsAfter.forEach(w => {
+          const wt = parseREWTime(w.time);
+          if (wt !== null && Math.abs(wt - measStartTime) <= 60000) {
+            newIssues.push({ title: w.title ?? 'Warning', message: w.message ?? JSON.stringify(w) });
+          }
+        });
+      }
+    } catch(e) {}
+
+    try {
+      const errorAfter = await GET('/application/last-error');
+      const afterStr = errorAfter ? JSON.stringify(errorAfter) : null;
+      if (afterStr && afterStr !== errorBefore && errorAfter?.message) {
+        newIssues.push({ title: errorAfter.title ?? 'Error', message: errorAfter.message });
+      }
+    } catch(e) {}
+
+    if (newIssues.length > 0) {
+      // Dismiss any open REW dialog (OK/Dismiss/Continue) before showing our popup.
+      // GET /application/commands returns what's currently available — if REW has a
+      // dialog open it will list an OK-style command we can POST to close it.
+      try {
+        const appCmds = await GET('/application/commands');
+        console.log('[app/commands]', JSON.stringify(appCmds));
+        if (Array.isArray(appCmds)) {
+          const dismiss = appCmds.find(c => /^(ok|dismiss|continue|close|yes|clear command in progress)$/i.test(c));
+          console.log('[app/commands] dismiss candidate:', dismiss);
+          if (dismiss) {
+            const r = await POST('/application/command', { command: dismiss });
+            console.log('[app/commands] dismiss result:', JSON.stringify(r));
+          }
+        }
+      } catch(e) { console.log('[app/commands] error:', e.message); }
+
+      hideBanner();
+      const shouldContinue = await showWarningDialog(i+1, newIssues);
+      if (!shouldContinue) break;
+    }
+
+    completedOk++;
+
+    // Update overall progress bar
+    const pct = Math.round((completedOk / total) * 100);
+    progBar.style.width = pct + '%';
+    progLabel.textContent = completedOk + ' / ' + total;
+    progNames.textContent = 'Last: ' + measName;
+    const elapsed = (Date.now() - seqStartTime) / 1000;
+    const avgSec  = elapsed / completedOk;
+    const remaining = Math.round(avgSec * (total - completedOk));
+    progEta.textContent = completedOk < total ? 'ETA ~' + remaining + 's' : '✓ Complete';
+
+    // 6. Semi-auto pause — wait for user to confirm before next measurement
+    if (currentMode === 'semi' && i < total - 1 && !stopRequested) {
+      hideBanner();
+      const goNext = await showSemiDialog(completedOk, total, measName, sequence[i + 1]);
+      if (!goNext) { stopRequested = true; break; }
+    }
+
+    // 7. Rotate turntable then gap before next measurement
+    if (i < total - 1 && !stopRequested) {
+      const stepAngle  = parseFloat(document.getElementById('cf-angle-step').value) || 5;
+      // Determine rotation direction: if angles are increasing use CW(0), decreasing use CCW(1)
+      const nextAngle  = parseFloat(sequence[i + 1].replace(/.*[HV]([+-]?\d+)$/, '$1'));
+      const thisAngle  = parseFloat(sequence[i].replace(/.*[HV]([+-]?\d+)$/, '$1'));
+      const rotDir     = nextAngle >= thisAngle ? 0 : 1; // 0=CW, 1=CCW
+
+      // 2s post-measurement gap
+      showBanner('running', `✓ ${measName} done — waiting 10s before rotating…`);
+      setBannerSub(`Next: ${sequence[i+1]}`);
+      await new Promise(r => setTimeout(r, 10000));
+      if (stopRequested) break;
+
+      // Rotate turntable
+      if (ttWriter) {
+        showBanner('running', `💿 Rotating ${stepAngle}° to next position…`);
+        setBannerSub(`Next: ${sequence[i+1]}`);
+        await ttRotate(stepAngle, rotDir);
+        // Wait for TB_END confirmation from turntable (timeout 30s)
+        try {
+          await waitForTurntableStop(30000);
+        } catch(e) {
+          showBanner('error', `⚠ Turntable did not confirm rotation — ${e.message}`, false);
+          setBannerSub('');
+          stopRequested = true; break;
+        }
+        // 2s post-rotation gap
+        showBanner('running', `⏳ Turntable settled — next measurement in 1s…`);
+        setBannerSub(`Next: ${sequence[i+1]}`);
+        await new Promise(r => setTimeout(r, 1000));
+      } else {
+        // No turntable connected — just use original 2s gap
+        showBanner('running', `✓ ${i+1} of ${total} done — next in 2s…`);
+        setBannerSub(`${completedOk} completed, next: ${sequence[i+1]}`);
+        await new Promise(r => setTimeout(r, 2000));
+      }
+    }
+  }
+
+  document.getElementById('btn-measure').disabled = false;
+
+  // Return turntable to origin after sequence
+  if (ttWriter) {
+    showBanner('running', '⏳ Last measurement done — waiting 10s before returning to origin…');
+    setBannerSub('');
+    await new Promise(r => setTimeout(r, 10000));
+    showBanner('running', '💿 Returning turntable to origin…');
+    setBannerSub('');
+    await ttSend('CT+TOZERO();');
+    try {
+      await waitForTurntableStop(60000);
+    } catch(e) {
+      ttLog('⚠ Return to origin timed out: ' + e.message, 'err');
+    }
+  }
+
+  if (stopRequested) {
+    showBanner('error', `Stopped — ${completedOk} of ${total} completed`, false);
+  } else {
+    showBanner('ok', `✓ All done — ${completedOk} of ${total} measurement${total !== 1 ? 's' : ''} completed`, false);
+    setTimeout(hideBanner, 6000);
+  }
+  setBannerSub('');
+
+  // Finalise progress bar
+  progBar.style.width = Math.round((completedOk / total) * 100) + '%';
+  progLabel.textContent = completedOk + ' / ' + total;
+  progEta.textContent = completedOk === total ? '✓ Complete' : 'Stopped';
+  setTimeout(() => { progWrap.style.display = 'none'; }, 8000);
+}
+
+function setBannerSub(text) {
+  const el = document.getElementById('banner-sub');
+  if (el) el.textContent = text;
+}
+
+function stopPolling() {
+  stopRequested = true;
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+}
+
+// ─── Name preview ─────────────────────────────────────────────────
+// Build the ordered list of measurement names from angle params
+function buildAngleSequence() {
+  const base  = document.getElementById('cf-name').value.trim() || 'Measurement';
+  const plane = document.getElementById('cf-plane').value || 'H';
+  const start = parseInt(document.getElementById('cf-angle-start').value) || -90;
+  const end   = parseInt(document.getElementById('cf-angle-end').value)   ||  90;
+  const step  = Math.max(5, parseInt(document.getElementById('cf-angle-step').value) || 5);
+
+  const names = [];
+  if (step <= 0) return names;
+  // Generate angles from start to end inclusive
+  if (start <= end) {
+    for (let a = start; a <= end; a += step) {
+      const sign = a >= 0 ? '+' : '-';
+      names.push(base + plane + sign + Math.abs(a));
+    }
+  } else {
+    for (let a = start; a >= end; a -= step) {
+      const sign = a >= 0 ? '+' : '-';
+      names.push(base + plane + sign + Math.abs(a));
+    }
+  }
+  return names;
+}
+
+function updateNamePreview() {
+  const names = buildAngleSequence();
+  const el    = document.getElementById('name-preview');
+  const countEl = document.getElementById('meas-count-display');
+  if (!el) return;
+  if (names.length === 0) {
+    el.textContent = '—';
+    if (countEl) countEl.textContent = '';
+    return;
+  }
+  const show = Math.min(names.length, 3);
+  el.textContent = names.slice(0, show).join(', ') + (names.length > 3 ? ', …' : '');
+  if (countEl) countEl.textContent = '(' + names.length + ' measurement' + (names.length !== 1 ? 's' : '') + ')';
+}
+
+
+
+// ─── Warning / error inspector ───────────────────────────────────
+async function checkWarningsNow() {
+  const box = document.getElementById('warn-inspect');
+  box.style.display = '';
+  box.textContent = 'Fetching…';
+  try {
+    const [warnings, lastErr, allErrs] = await Promise.all([
+      GET('/application/warnings').catch(e => ({ _err: e.message })),
+      GET('/application/last-error').catch(e => ({ _err: e.message })),
+      GET('/application/errors').catch(e => ({ _err: e.message })),
+    ]);
+    const nl = '\n';
+    box.textContent =
+      'GET /application/warnings:' + nl + JSON.stringify(warnings, null, 2) +
+      nl + nl + 'GET /application/last-error:' + nl + JSON.stringify(lastErr, null, 2) +
+      nl + nl + 'GET /application/errors:' + nl + JSON.stringify(allErrs, null, 2);
+  } catch(e) {
+    box.textContent = 'Error: ' + e.message;
+  }
+}
+
+
+
+// ─── Mode (auto / semi-auto) ───────────────────────────────────────
+let currentMode = 'auto';
+let _semiResolve = null;
+
+function setMode(mode) {
+  currentMode = mode;
+  const autoBtn = document.getElementById('mode-auto');
+  const semiBtn = document.getElementById('mode-semi');
+  const desc    = document.getElementById('mode-desc');
+  if (mode === 'auto') {
+    autoBtn.style.background = '#049AE5';
+    autoBtn.style.color      = '#000';
+    autoBtn.style.border     = 'none';
+    semiBtn.style.background = 'var(--card2)';
+    semiBtn.style.color      = 'var(--muted)';
+    semiBtn.style.border     = '1px solid var(--border)';
+    desc.textContent = 'Measurements run one after another automatically.';
+  } else {
+    semiBtn.style.background = '#E67A00';
+    semiBtn.style.color      = '#000';
+    semiBtn.style.border     = 'none';
+    autoBtn.style.background = 'var(--card2)';
+    autoBtn.style.color      = 'var(--muted)';
+    autoBtn.style.border     = '1px solid var(--border)';
+    desc.textContent = 'Pauses after each measurement and waits for you to continue.';
+  }
+}
+
+// Returns a promise — resolves true (continue) or false (stop)
+function showSemiDialog(completedIndex, total, measName, nextName) {
+  const dialog = document.getElementById('semi-dialog');
+  const msg    = document.getElementById('semi-dialog-msg');
+  msg.textContent =
+    'Completed ' + completedIndex + ' of ' + total + ': ' + measName + '\n' +
+    (nextName ? 'Next: ' + nextName : 'This was the last measurement.');
+  dialog.style.display = '';
+  dialog.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  return new Promise(resolve => { _semiResolve = resolve; });
+}
+
+function semiContinue() {
+  document.getElementById('semi-dialog').style.display = 'none';
+  if (_semiResolve) { _semiResolve(true); _semiResolve = null; }
+}
+
+function semiStop() {
+  document.getElementById('semi-dialog').style.display = 'none';
+  if (_semiResolve) { _semiResolve(false); _semiResolve = null; }
+}
+
+// ─── Warning dialog ─────────────────────────────────────────────────
+// Returns a promise that resolves true (continue) or false (stop)
+let _warnResolve = null;
+
+function showWarningDialog(measIndex, issues) {
+  const dialog = document.getElementById('warn-dialog');
+  const titleEl = document.getElementById('warn-dialog-title');
+  const msgEl   = document.getElementById('warn-dialog-msg');
+
+  // Combine all issues into one display
+  titleEl.textContent = issues.length === 1
+    ? issues[0].title
+    : issues.length + ' issues after measurement ' + measIndex;
+
+  msgEl.textContent = issues.map((iss, idx) => {
+    const prefix = issues.length > 1 ? (idx + 1) + '. ' + iss.title + ':\n' : '';
+    return prefix + iss.message;
+  }).join('\n\n');
+
+  dialog.style.display = '';
+  dialog.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  return new Promise(resolve => { _warnResolve = resolve; });
+}
+
+function dismissWarningAndContinue() {
+  document.getElementById('warn-dialog').style.display = 'none';
+  if (_warnResolve) { _warnResolve(true); _warnResolve = null; }
+}
+
+function dismissWarningAndStop() {
+  document.getElementById('warn-dialog').style.display = 'none';
+  if (_warnResolve) { _warnResolve(false); _warnResolve = null; }
+}
+
+
+// ─── Turntable Control (Web Serial API) ───────────────────────────
+let ttPort      = null;
+let ttWriter    = null;
+let ttHeartbeat = null;
+
+function ttSetBadge(state) {
+  const dot   = document.getElementById('tt-badge-dot');
+  const label = document.getElementById('tt-badge-label');
+  const badge = document.getElementById('tt-conn-badge');
+  const colors = { connected: '#00c853', connecting: '#049AE5', disconnected: 'var(--muted)', error: '#FF052F' };
+  dot.style.background   = colors[state] ?? colors.disconnected;
+  label.textContent      = state.charAt(0).toUpperCase() + state.slice(1);
+  badge.style.borderColor = colors[state] ?? colors.disconnected;
+  badge.style.color       = colors[state] ?? colors.disconnected;
+}
+
+async function ttConnect() {
+  if (!('serial' in navigator)) {
+    alert('Web Serial API not supported. Please use Chrome or Edge.');
+    return;
+  }
+  try {
+    ttSetBadge('connecting');
+    const baud = parseInt(document.getElementById('tt-baud').value);
+    ttPort = await navigator.serial.requestPort();
+    await ttPort.open({
+      baudRate:  baud,
+      dataBits:  8,
+      stopBits:  1,
+      parity:    'none',
+      flowControl: 'none'
+    });
+    ttWriter = ttPort.writable.getWriter();
+    ttSetBadge('connected');
+    document.getElementById('tt-btn-connect').disabled    = true;
+    document.getElementById('tt-btn-disconnect').disabled = false;
+    document.getElementById('tt-btn-disconnect').style.background = '#FF052F';
+    document.getElementById('tt-btn-disconnect').style.color      = '#fff';
+    document.getElementById('tt-btn-disconnect').style.border     = 'none';
+    console.log('[turntable] connected at', baud, 'baud');
+    // Start reading responses from turntable
+    ttStartReader();
+    // Send startup test command
+    await ttSend('CT();');
+    ttLog('→ CT(); (startup test)', 'send');
+    // Start heartbeat — send '#' every second to keep connection alive
+    ttHeartbeat = setInterval(() => ttSend('#'), 1000);
+  } catch(e) {
+    ttSetBadge('error');
+    console.error('[turntable] connect failed:', e.message);
+    ttSetBadge('disconnected');
+  }
+}
+
+async function ttDisconnect() {
+  if (ttHeartbeat) { clearInterval(ttHeartbeat); ttHeartbeat = null; }
+  try {
+    if (ttWriter) { ttWriter.releaseLock(); ttWriter = null; }
+    if (ttPort)   { await ttPort.close();   ttPort   = null; }
+  } catch(e) {}
+  ttSetBadge('disconnected');
+  document.getElementById('tt-btn-connect').disabled    = false;
+  document.getElementById('tt-btn-disconnect').disabled = true;
+  document.getElementById('tt-btn-disconnect').style.background = 'var(--card2)';
+  document.getElementById('tt-btn-disconnect').style.color      = 'var(--muted)';
+  document.getElementById('tt-btn-disconnect').style.border     = '1px solid var(--border)';
+  console.log('[turntable] disconnected');
+}
+
+function ttLog(msg, type) {
+  const log = document.getElementById('tt-serial-log');
+  if (!log) return;
+  const colors = { send: '#049AE5', ok: '#00c853', err: '#FF052F', event: '#ff8700', info: '#a0aab4' };
+  const color  = colors[type] ?? colors.info;
+  const time   = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  log.innerHTML += '<span style="color:#555;">' + time + '</span> <span style="color:' + color + ';">' + msg + '</span><br>';
+  log.scrollTop = log.scrollHeight;
+}
+
+function ttClearLog() {
+  const log = document.getElementById('tt-serial-log');
+  if (log) log.innerHTML = '';
+}
+
+let ttReadBuffer = '';
+async function ttStartReader() {
+  const reader = ttPort.readable.getReader();
+  const decoder = new TextDecoder();
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      ttReadBuffer += decoder.decode(value);
+      // Extract complete messages ending in ;
+      let idx;
+      while ((idx = ttReadBuffer.indexOf(';')) !== -1) {
+        const msg = ttReadBuffer.slice(0, idx + 1).trim();
+        ttReadBuffer = ttReadBuffer.slice(idx + 1);
+        if (msg === '#' || msg === '###') continue; // skip heartbeat
+        if (msg.startsWith('CR+OK'))        ttLog('← ' + msg, 'ok');
+        else if (msg.startsWith('CR+ERR'))  ttLog('← ' + msg, 'err');
+        else if (msg.startsWith('CR+EVENT')) {
+          ttLog('← ' + msg, 'event');
+          if (msg.includes('TB_END')) ttNotifyEnd();
+        }
+        else if (msg.length > 0)            ttLog('← ' + msg, 'info');
+      }
+    }
+  } catch(e) {
+    ttLog('Reader closed', 'info');
+  } finally {
+    reader.releaseLock();
+  }
+}
+
+async function ttSend(cmd) {
+  if (!ttWriter) {
+    console.warn('[turntable] not connected');
+    return;
+  }
+  const encoded = new TextEncoder().encode(cmd);
+  await ttWriter.write(encoded);
+  if (cmd !== '#') ttLog('→ ' + cmd, 'send');
+  console.log('[turntable] sent:', cmd);
+}
+
+// Resolvers waiting for TB_END event from turntable
+let ttEndResolvers = [];
+
+function ttNotifyEnd() {
+  const resolvers = ttEndResolvers.splice(0);
+  resolvers.forEach(r => r());
+}
+
+// Returns a promise that resolves when turntable finishes moving (TB_END)
+// or rejects after timeoutMs
+function waitForTurntableStop(timeoutMs = 60000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      // Remove this resolver on timeout
+      ttEndResolvers = ttEndResolvers.filter(r => r !== resolver);
+      reject(new Error('Turntable rotation timed out'));
+    }, timeoutMs);
+    const resolver = () => { clearTimeout(timer); resolve(); };
+    ttEndResolvers.push(resolver);
+  });
+}
+
+async function ttStop() {
+  document.getElementById('tt-last-cmd').textContent = 'STOP';
+  ttLog('STOP issued', 'send');
+  await ttSend('CT+SETSTOP();');
+}
+
+async function ttRotate(degrees, dir = null) {
+  document.getElementById('tt-last-cmd').textContent = 'Rotate ' + degrees + '°';
+  // direction: 0=Left(CW), 1=Right(CCW)
+  if (dir === null) dir = document.getElementById('tt-direction').textContent === 'CCW' ? 1 : 0;
+  await ttSend('CT+TURNSINGLE(' + dir + ',' + degrees + '.0);');
+}
+
+async function ttCommand(cmd) {
+  const labels = {
+    CW: 'CW', CCW: 'CCW',
+    speed_up: 'Speed +', speed_down: 'Speed -',
+    play_stop: 'Play/Stop',
+    set_origin: 'Set Origin', goto_origin: 'Go to Origin'
+  };
+  document.getElementById('tt-last-cmd').textContent = labels[cmd] ?? cmd;
+  if (cmd === 'CW')  document.getElementById('tt-direction').textContent = 'CW';
+  if (cmd === 'CCW') document.getElementById('tt-direction').textContent = 'CCW';
+
+  // direction: 0=Left(CW), 1=Right(CCW)
+  // speed: CT+CHANGESPEED(0)=decrease, CT+CHANGESPEED(1)=increase
+  const cmdMap = {
+    CW:          'CT+SETDIR(0);',
+    CCW:         'CT+SETDIR(1);',
+    speed_up:    'CT+CHANGESPEED(1);',
+    speed_down:  'CT+CHANGESPEED(0);',
+    play_stop:   null,
+    set_origin:  'CT+SETZERO();',
+    goto_origin: 'CT+TOZERO();',
+  };
+  if (cmdMap[cmd]) await ttSend(cmdMap[cmd]);
+  if (cmd === 'play_stop') {
+    await ttSend('CT+SETMODE(0);');   // continuous mode
+    await ttSend('CT+RUN();');         // start
+  }
+}
+
+// ─── Enter key shortcut ───────────────────────────────────────
+['in-host','in-port'].forEach(id =>
+  document.getElementById(id).addEventListener('keydown', e => {
+    if (e.key === 'Enter') connect();
+  })
+);
+</script>
+</body>
+</html>

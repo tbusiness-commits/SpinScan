@@ -1,0 +1,25 @@
+# Python build and cache files
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+
+# Virtual environments (ours lives outside the repo, but just in case)
+.venv/
+venv/
+
+# Project files are the owner's work, not app source. Tests make their own in temp folders.
+*.sds
+
+# Except the reference speaker's project, made by tools/make_reference_project.py.
+!reference/**/*.sds
+
+# Local environment, editor and OS files
+.env
+*.log
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
