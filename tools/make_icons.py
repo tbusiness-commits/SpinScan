@@ -458,6 +458,66 @@ ICONS = {
     ),
 }
 
+def turntable(color: tuple[str, str, str] = SLATE) -> str:
+    """A round platform seen from the side and a little above, with an arrow running round it."""
+    fill, light, edge = color
+    a_fill, _a_light, a_edge = ORANGE
+    return (
+        f'<path d="M4 20V23.5C4 26 9.4 28 16 28S28 26 28 23.5V20Z" fill="{fill}" stroke="{edge}" stroke-width="1.3"/>'
+        f'<ellipse cx="16" cy="20" rx="12" ry="4.5" fill="{light}" stroke="{edge}" stroke-width="1.3"/>'
+        f'<path d="M8.5 9.5A9 4.2 0 0 1 23.5 9.5" fill="none" stroke="{a_edge}" stroke-width="4" stroke-linecap="round"/>'
+        f'<path d="M8.5 9.5A9 4.2 0 0 1 23.5 9.5" fill="none" stroke="{a_fill}" stroke-width="2.2" stroke-linecap="round"/>'
+        f'<path d="M26.6 8.4L23.8 13.4L20.6 8.6Z" fill="{a_fill}" stroke="{a_edge}" stroke-width="1.1" stroke-linejoin="round"/>'
+    )
+
+
+def polar_grid() -> str:
+    """Rings and spokes with a heart-shaped lobe: a directivity (polar) plot."""
+    lobe = []
+    for i in range(73):
+        t = 2 * math.pi * i / 72
+        r = 10.5 * ((1 + math.cos(t)) / 2) ** 1.6 + 1.6
+        lobe.append(f"{16 + r * math.sin(t):.2f} {17 - r * math.cos(t):.2f}")
+    return (
+        f'<circle cx="16" cy="17" r="12.5" fill="{PAPER}" stroke="{PAPER_EDGE}" stroke-width="1.4"/>'
+        '<circle cx="16" cy="17" r="8.5" fill="none" stroke="#dde3ea" stroke-width="1"/>'
+        '<circle cx="16" cy="17" r="4.5" fill="none" stroke="#dde3ea" stroke-width="1"/>'
+        '<path d="M16 4.5V29.5M3.5 17H28.5" stroke="#dde3ea" stroke-width="1"/>'
+        f'<path d="M{" L".join(lobe)}Z" fill="{BLUE[1]}" fill-opacity="0.55" stroke="{BLUE[2]}" stroke-width="1.6" '
+        'stroke-linejoin="round"/>'
+    )
+
+
+def plug() -> str:
+    """A cable plug with two pins: connect."""
+    fill, light, edge = SLATE
+    return (
+        f'<path d="M12 6V11M20 6V11" stroke="{edge}" stroke-width="2.6" stroke-linecap="round"/>'
+        f'<path d="M8.5 11H23.5V16.5A7.5 7.5 0 0 1 8.5 16.5Z" fill="{light}" stroke="{edge}" stroke-width="1.4"/>'
+        f'<path d="M16 24V29" stroke="{edge}" stroke-width="3.4" stroke-linecap="round"/>'
+        f'<path d="M16 24V29" stroke="{fill}" stroke-width="1.6" stroke-linecap="round"/>'
+    )
+
+
+SPIN_ICONS = {
+    "measure": svg(circle_icon(GREEN, '<path d="M13 10.5V21.5L22 16Z" fill="#ffffff" stroke="#ffffff" '
+                                      'stroke-width="1.2" stroke-linejoin="round"/>')),
+    "stop": svg(circle_icon(RED, '<rect x="11" y="11" width="10" height="10" rx="1.2" fill="#ffffff"/>')),
+    "connect": svg(plug()),
+    "turntable": svg(turntable()),
+    "home": svg(place(turntable(), 0, 0, 0.82), badge(GREEN, "check", 23.5, 23.5, 6.5)),
+    "polar": svg(polar_grid()),
+    "spinorama": svg(
+        chart_frame(),
+        curve("M6.5 11H25.5", BLUE[0]),
+        curve("M6.5 14.5C12 14.5 18 15.5 25.5 17", GREEN[0]),
+        curve("M6.5 18C12 18.5 18 20.5 25.5 23", ORANGE[0]),
+    ),
+    "process": svg(chart_frame(), curve("M6.5 22C10 22 11 12 14 12S17 19 19.5 19S23 15 25.5 15", BLUE[0]),
+                   badge(GREEN, "check", 23.5, 23.5, 6)),
+}
+ICONS.update(SPIN_ICONS)
+
 
 def write_icons() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
