@@ -1,0 +1,69 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spinscan"
+dynamic = ["version"]
+description = "Automated loudspeaker polar measurements and CTA-2034 spinoramas (REW plus a motorized turntable)."
+requires-python = ">=3.12"
+authors = [{ name = "Simple Home Cinema" }]
+# Exact versions are pinned so the app behaves the same on every rebuild.
+# docs/DEPENDENCIES.md lists what each one is for and its license.
+dependencies = [
+    "PySide6-Essentials==6.12.1",
+    "numpy>=2.2",
+    "pyqtgraph==0.14.0",
+    "pyserial==3.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=9.0",
+    "pytest-qt>=4.4",
+    "ruff>=0.15",
+]
+
+[project.gui-scripts]
+spinscan = "spinscan.__main__:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "spinscan.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+spinscan = ["resources/icons/*.svg"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["hardware: needs REW or the turntable attached; never runs in CI (pytest -m hardware)"]
+addopts = "-m 'not hardware'"
+filterwarnings = ["ignore:Setting the shape on a NumPy array:DeprecationWarning:pyqtgraph"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+ignore = ["SIM102", "SIM105", "SIM108"]  # plain if/try blocks read more easily for the owner
+
+[tool.ruff.lint.per-file-ignores]
+# Shared with Speaker Design Suite and Display Cal: kept as close to the source as possible.
+"src/spinscan/smoothing.py" = ["B905"]
+"src/spinscan/curves.py" = ["B905"]
+"src/spinscan/theme.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/icons.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/glyph_shapes.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/units.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/ui/ribbon.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/ui/panels.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/ui/editing.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/ui/plots.py" = ["E501", "B", "SIM", "UP", "I"]
+"src/spinscan/ui/theme_editor.py" = ["E501", "B", "SIM", "UP", "I"]
+"tools/make_icons.py" = ["E501", "B", "SIM", "UP", "I", "E741"]
+"tests/test_theme.py" = ["E501", "B", "SIM", "I"]
+"tests/test_icons.py" = ["E501", "B", "SIM", "I"]
+"tests/conftest.py" = ["E501", "I"]
