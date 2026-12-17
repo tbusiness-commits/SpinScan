@@ -136,7 +136,7 @@ def hub_upper_plate(d: Design):
     h = d.hub
     hs = [Hole(sx * h.post_xy, sy * h.post_xy, "thru", "M5", note="M5 x 16 into the tapped 2020 hub post end")
           for sx in (-1, 1) for sy in (-1, 1)]
-    hs += [Hole(0, sy * h.stay_anchor_y, "thru", "M6", note="stay eye bolt M6, nut + washer below") for sy in (-1, 1)]
+    hs += [Hole(h.stay_anchor_x, sy * h.stay_anchor_y, "thru", "M6", note="stay eye bolt M6, nut + washer below") for sy in (-1, 1)]
     hs += [Hole(0, 0, "bore", dia=100.0, note="upper bearing housing body")]
     hs += _ring(6, 57.5, 30, kind="thru", size="M4", note="housing flange M4 x 12, nyloc below")
     return FlatPart("plate_hub_upper", "Upper hub plate", "6061 aluminium", h.upper_plate_t,
@@ -199,8 +199,6 @@ def r_carriage_plate(d: Design):
     px = r.mast_offset
     hs += [Hole(px + sx * 45, 0, "tap", "M6", note="mast foot bracket (+R / -R face), M6 x 12") for sx in (1, -1)]
     hs += [Hole(px, sy * 45, "tap", "M6", note="mast foot bracket (side face), M6 x 12") for sy in (-1, 1)]
-    hs += [Hole(px + 150 + dx, 30, "tap", "M5", note="radial brace end, M5 x 12") for dx in (-13, 13)]
-    hs += [Hole(px, sy * 80 + dy, "tap", "M5", note="side brace end, M5 x 12") for sy in (-1, 1) for dy in (-13, 13)]
     return FlatPart("plate_r_carriage", "R carriage plate", "6061 aluminium", r.plate_t,
                     ("rect", r.plate_len, r.plate_w), hs,
                     notes="X = radial (outward), Y = tangential. Block holes are countersunk on top: the mast and "
@@ -212,7 +210,7 @@ def z_front_plate(d: Design):
     hs = [Hole(sy * z.tie_y, sz * z.tie_z, "thru", "M5", note="tie rod M5 x 90 through a 71 mm spacer to the back plate")
           for sy in (-1, 1) for sz in (-1, 1)]
     hs += [Hole(dy, dz, "tap", "M3", note="boom socket, M3 x 10") for dy in (-22, 22) for dz in (-12, 12)]
-    hs += [Hole(dy, -31, "tap", "M3", note="laser bracket, M3 x 8") for dy in (-15, 15)]
+    hs += [Hole(dy, -31, "tap", "M3", note="laser bracket, M3 x 8") for dy in (-27, 27)]
     return FlatPart("plate_z_front", "Z front plate (boom side)", "6061 aluminium", z.plate_t,
                     ("rect", z.plate_w, z.plate_h), hs,
                     notes="Drawn looking at its outer face (from the axis): X here = tangential, Y = up.")
@@ -224,7 +222,7 @@ def z_back_plate(d: Design):
     for bz in (-z.block_pitch / 2, z.block_pitch / 2):
         hs += [Hole(dy, bz + dz, "csk", "M4", side="outer face", note="HGH15CA block, M4 x 10 flat head")
                for dy in (-13, 13) for dz in (-13, 13)]
-    hs += [Hole(dy, -10, "thru", "M3", note="nut block, M3 x 25 from inside, nut in the block") for dy in (-10, 10)]
+    hs += [Hole(dy, -11, "tap", "M4", note="Z nut block, M4 x 12 from the block side") for dy in (-14, 14)]
     return FlatPart("plate_z_back", "Z back plate (rail side)", "6061 aluminium", z.plate_t,
                     ("rect", z.plate_w, z.plate_h), hs,
                     notes="Drawn looking at its outer face (+R side): X here = tangential, Y = up.")

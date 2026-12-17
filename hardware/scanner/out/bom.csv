@@ -2,55 +2,55 @@ Section,Item,Unit,Qty,Unit price USD,Total USD,Notes
 Frame,"40x80 T-slot, 8 mm slot (40 series), base cross",m,2.44,30.0,73.08,"cut list: 1 x 1200, 2 x 560 mm; Amazon European 4080 slot 8, or McMaster cut to length"
 Motion,"40x80 T-slot, 8 mm slot, arm (cut to length, both ends tapped M8)",m,1.13,60.0,68.04,"cut list: 1 x 1080 mm; McMaster metric T-slotted rail, 40 x 80 single, order cut and end-tapped"
 Motion,"40x40 T-slot, 8 mm slot, mast (cut to length, top end tapped M8)",m,1.77,36.0,63.88,"cut list: 1 x 1690 mm; McMaster metric T-slotted rail, 40 x 40; Amazon stops at 1.5 m"
-Motion,"2020 T-slot, 6 mm slot (hub posts, braces, tip outrigger; ends tapped M5)",m,2.59,8.0,20.73,"cut list: 4 x 395, 1 x 250, 1 x 224, 2 x 207 mm; Amazon 2020 European"
+Motion,"2020 T-slot, 6 mm slot (hub posts, tip outrigger; ends tapped M5)",m,1.92,8.0,15.37,"cut list: 4 x 395, 1 x 250 mm; Amazon 2020 European"
 Motion,"HGR15 linear rail with 2 x HGH15CA blocks, R axis",ea,1,45.0,45.0,"Amazon; buy 800 mm, cut to length shown"
 Motion,"HGR15 linear rail with 2 x HGH15CA blocks, Z axis",ea,1,55.0,55.0,"Amazon; buy 1400 mm, cut to length shown"
-Motion,HGH15CA carriage block,ea,4,0.0,0.0,included with the rails
+Motion,HGH15CA carriage block,ea,4,0.0,0.0,"Amazon, included with the rails"
 Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,Amazon
 Frame,"Barbell plate 10 lb, 1 in hole",ea,3,9.0,27.0,"used, or Amazon; on the cross arms on an M8 stud + T-nut"
 Plates,"Base plate 300 x 300 x 6 steel, holes per FAB.md",ea,1,45.0,45.0,"laser-cut service from DXF, or McMaster cut-to-size steel and drill"
 Plates,"Arm root plate: 6061 bar 3/8 x 6 in, 260 long, 132 bore",ea,1,25.0,25.0,"McMaster 6061 bar, saw and drill; 5-1/4 in hole saw"
 Plates,"Drive plate: 6 mm (1/4 in) 6061, 432 x 250 rectangle",ea,1,35.0,35.0,"McMaster cut-to-size plate, drill, tap, file slots"
-Plates,"Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts",ea,1,2.0,2.0,same 2 x 2 ft panel as the hub disc
+Plates,"Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts",ea,1,2.0,2.0,Home Depot / Lowe's: same 2 x 2 ft panel as the hub disc
 Plates,R carriage plate 240 x 200 x 6 aluminium,ea,1,20.0,20.0,"McMaster 6061 cut to size, drill per drawing"
 Plates,Z front plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,"McMaster 6061 bar 80 x 6, cut and drill"
-Plates,Z back plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,same bar
+Plates,Z back plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,McMaster: same bar as the front plate
 Plates,Upper hub plate 160 x 200 x 6 aluminium,ea,1,15.0,15.0,"McMaster 6061 cut to size, drill per drawing"
 Frame,"Cast corner bracket 40 series, with M6 T-nuts",ea,4,4.0,16.0,Amazon
-Frame,"40 mm hardened linear shaft, 750 long (McMaster 6767N144, -0.010/0), cut to length",ea,1,110.0,110.0,"abrasive cut-off, chamfer; price estimated"
+Frame,"40 mm hardened linear shaft, 750 long (McMaster 6767N144, -0.010/0), cut to length",ea,1,110.0,110.0,"McMaster; abrasive cut-off, chamfer; price estimated"
 Sensing,"Laser distance module, serial, +/-1 mm (DFRobot SEN0366)",ea,1,45.0,45.0,DFRobot or Amazon
 Frame,40 mm two-piece clamp collar,ea,1,15.0,15.0,McMaster
 Frame,SHF40 flange shaft support (clamp type),ea,3,15.0,45.0,"Amazon (SHF40); check bolt spacing 80, M10"
 Frame,"Standoff: 20 mm aluminium round bar x 102, both ends tapped M8 x 16",ea,4,3.0,12.0,"cut from a 20 mm (or 3/4 in) rod, McMaster or Home Depot"
 Motion,"Spacer: 10 mm OD aluminium tube, 5.2 ID, 71 long",ea,4,1.5,6.0,cut from tube (McMaster) or stack spacers
 PHI,6008-2RS bearing 40 x 68 x 15,ea,2,8.0,16.0,McMaster or Amazon
-PHI,M6 eye bolt with nut,ea,2,2.0,4.0,Home Depot / McMaster
+PHI,M6 eye bolt with nut,ea,4,2.0,8.0,Home Depot / McMaster
 PHI,"4 mm (5/32 in) 7x19 stainless wire rope, thimbles, 2 clamps per end",m,2,3.0,6.0,Home Depot / Lowe's by the foot
 PHI,"M6 (1/4 in) hook-and-eye turnbuckle, stainless",ea,2,6.0,12.0,Home Depot / Lowe's
 Frame,Rubber pad 300 dia x 3 (cut from sheet),ea,1,8.0,8.0,Home Depot / McMaster neoprene sheet
-PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,23HS30-5004D-E1000
-Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,included in the NEMA 23 kit
+PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,StepperOnline or Amazon; motor 23HS30-5004D-E1000
+Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,StepperOnline: included in the NEMA 23 kit
 PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,Amazon
 PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,Amazon; sets the motor centre distance
-PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,buy 2 m
-Electronics,"Aluminium U channel 22 x 52, 1 m (R cable tray)",ea,1,15.0,15.0,Home Depot / Lowe's
+PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,Amazon; buy 2 m
+Electronics,"Aluminium U channel 1 x 1 x 1/16 in, 8 ft (R cable tray, cut to 820)",ea,1,22.0,22.0,Home Depot / Lowe's
 Motion,"NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft",ea,2,14.0,28.0,Amazon (StepperOnline 17HS19 class)
 Motion,"GT2 20 T pulley, 6 mm belt, 5 mm bore",ea,1,3.0,3.0,Amazon
 Motion,"GT2 smooth idler 6 mm belt, 5 mm bore",ea,2,3.0,6.0,Amazon
-Motion,GT2 6 mm open belt,m,2,3.0,6.0,"about 0.9 m needed, buy 2 m"
+Motion,GT2 6 mm open belt,m,2,3.0,6.0,"Amazon; about 0.9 m needed, buy 2 m"
 Motion,"TR8x2 lead screw 1500 mm, single start",ea,1,26.0,26.0,Amazon; cut to length; self-locking; TR8x8 is not
 Motion,TR8x2 POM anti-backlash nut,ea,1,6.0,6.0,Amazon
 Motion,"Flexible coupler 5 to 8 mm, D19 x L25",ea,1,3.0,3.0,Amazon
 Motion,608-2RS bearing,ea,1,1.0,1.0,Amazon
 Electronics,"Drag chain 10 x 15 inner, 2 m (R and Z)",ea,1,14.0,14.0,Amazon
 Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to length),ea,1,12.0,12.0,Amazon
-Electronics,"KW12 roller micro switch (R and Z home, wired NC)",ea,2,2.0,4.0,Amazon
-Electronics,"A3144 hall switch module (KY-003 class), PHI home",ea,1,2.0,2.0,Amazon
+Electronics,"KW12 / SS-5GL roller lever micro switch, 20 x 10 x 6.4 (R and Z home, wired NC), pack",ea,2,2.0,4.0,Amazon
+Electronics,"A3144 hall switch, bare TO-92 (PHI home; 10 k pull-up on the board input), pack",ea,1,2.0,2.0,Amazon
 PHI,Neodymium disc magnet 6 x 3 mm N52,ea,1,1.0,1.0,Amazon / McMaster
 Electronics,ABS enclosure about 400 x 250 x 90,ea,1,30.0,30.0,Amazon; on the -X cross arm
 Electronics,"E-stop mushroom, latching, 2 x NC contacts",ea,1,15.0,15.0,Amazon
 Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,Amazon
-Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
+Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,Home Depot / Lowe's: from the plywood panel
 Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc and speaker seat
 Electronics,BIGTREETECH SKR 2 board (grblHAL),ea,1,55.0,55.0,Amazon
 Electronics,"TMC2209 stepper drivers, pack of 2+ (R and Z)",ea,1,20.0,20.0,Amazon
@@ -59,29 +59,29 @@ Electronics,"Fused, switched IEC C14 inlet module + cord",ea,1,12.0,12.0,Amazon
 Sensing,"USB to TTL serial adapter (CP2102), 3.3/5 V",ea,1,6.0,6.0,Amazon; laser module to the PC
 Electronics,"Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap",lot,1,45.0,45.0,Amazon / Home Depot
 Fasteners,"Screws, nuts, T-nuts and washers per FASTENERS.md",kit,1,70.0,70.0,McMaster (metric) or Amazon assortments
-Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,
-Printed,PETG filament,kg,1,20.0,20.0,printed parts list below
+Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,Amazon
+Printed,PETG filament,kg,1,20.0,20.0,Amazon; printed parts list in BOM.md
 Measurement,"iSEMcon EMX-7150 measurement mic (XLR, individually calibrated)",ea,1,337.5,337.5,Rational Acoustics list price; keep the UMIK-1 for stand checks
 Measurement,"Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing)",ea,1,90.0,90.0,Amazon
 Measurement,XLR cable 6 m + short TRS loopback cable,ea,1,20.0,20.0,Amazon
 
 Printed,Part,Qty,Grams each (est.),Print orientation
-Printed,phi_tension_bar,1,4,"flat, 100 % infill"
-Printed,phi_tension_block,1,4,"flat, 100 % infill"
-Printed,r_belt_clamp,2,15,flat
-Printed,brace_end,6,13,flat
-Printed,z_motor_mount,1,27,on its back
-Printed,z_top_bearing,1,47,upside down
-Printed,z_nut_block,1,16,flange seat up
-Printed,boom_socket,1,21,on its side
-Printed,laser_bracket,1,9,on its back
-Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
-Printed,home_switch_mount,2,4,flat
-Printed,phi_hall_holder,1,1,flat
-Printed,TEST_bearing_fit_coupon,1,25,"flat, same settings as the hub housings; print first"
-Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, pocket size from the fit coupon"
-Printed,hub_bearing_spacer,1,2,"flat, 100 % infill"
-Printed,tray_bracket,6,7,on its side
-Printed,centring_gauge_bar,2,21,"on its side, diagonally on the bed (238 mm diagonal span)"
-Printed,calibration_pointer,1,23,"upright, 0.12 mm layers"
-Printed,rim_belt_gluing_clamp,1,7,flat
+Printed,phi_tension_bar,1,11,"flat, as modelled; 100 % infill"
+Printed,phi_tension_block,1,8,"flat, as modelled; 100 % infill"
+Printed,r_belt_clamp,2,15,"flat, arm side down; 6 walls"
+Printed,z_motor_mount,1,27,"upside down: deck on the bed, leg up; 6 walls"
+Printed,z_top_bearing,1,64,"upside down: top on the bed, skirt up"
+Printed,z_nut_block,1,32,nut seat on the bed; 100 % infill
+Printed,boom_socket,1,21,standing on its flange (bore vertical); 6 walls
+Printed,laser_bracket,1,11,on its back (plate side down)
+Printed,mic_holder,1,39,standing on its rear face (bores vertical); 6 walls
+Printed,r_home_switch_mount,1,7,on its back (arm side down)
+Printed,z_home_switch_mount,1,7,on its back (mast side down)
+Printed,phi_hall_holder,1,1,"flat, as modelled; 0.12 mm layers"
+Printed,TEST_bearing_fit_coupon,1,46,"flat; print first, same settings as the housings; 100 % infill"
+Printed,hub_bearing_housing,2,170,flange down; 100 % infill; pocket size from the coupon
+Printed,hub_bearing_spacer,1,4,flat; 100 % infill
+Printed,tray_bracket,6,9,on its side (L profile on the bed)
+Printed,centring_gauge_bar,2,21,"on its side, diagonal on the bed"
+Printed,calibration_pointer,1,19,"upright, tip up; 0.12 mm layers"
+Printed,rim_belt_gluing_clamp,1,16,flange down

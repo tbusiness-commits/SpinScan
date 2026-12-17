@@ -70,7 +70,7 @@ def export_glb(model: Model, path, tolerance=0.4, angular=0.3):
 
 
 def export_parts(model: Model, step_dir, stl_dir):
-    """One STEP per unique BOM part (own frame) and STL for printed parts."""
+    """One STEP per unique BOM part (own frame)."""
     os.makedirs(step_dir, exist_ok=True)
     os.makedirs(stl_dir, exist_ok=True)
     seen = {}
@@ -87,8 +87,5 @@ def export_parts(model: Model, step_dir, stl_dir):
         fn = os.path.join(step_dir, f"{_safe(key)}.step")
         cq.exporters.export(p.shape, fn)
         written.append(fn)
-        if p.kind == "printed":
-            stl = os.path.join(stl_dir, f"{_safe(key.replace('pr_', ''))}.stl")
-            cq.exporters.export(p.shape, stl, tolerance=0.02, angularTolerance=0.1)
-            written.append(stl)
+    # printed STLs are written by build.py, already turned to their print orientation
     return written

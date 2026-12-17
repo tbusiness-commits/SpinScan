@@ -39,14 +39,14 @@ Smallest gap between the moving machine (arm excluded, it is checked in the swee
 |---|---|---|---|---|
 | Side shell, outer layer at a corner (r = corner + 80) | 434, 1290 | 80.0 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
 | Side shell, inner layer, front baffle (r = 250 + 30) | 280, 1290 | 30.0 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
-| Top cap on the axis, inner layer (top + 30) | 0, 1820 | 20.5 | 17 (mic_holder) | 30 (hub_upper_plate) |
-| Top cap on the axis, outer layer (top + 80) | 0, 1870 | 70.5 | 67 (mic_holder) | 30 (hub_upper_plate) |
-| Bottom cap, outer layer next to the seat flange (bottom - 80) | 93, 710 | 70.5 | 67 (mic_holder) | 30 (hub_upper_plate) |
-| Bottom cap, inner layer next to the seat flange (bottom - 30) | 93, 760 | 20.5 | 17 (mic_holder) | 3 (mic) **tight** |
-| Near-field bass pass: woofer, 8 mm from the dust cap | 258, 1040 | 16.0 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
-| Near-field bass pass: rear port mouth, 8 mm | 258, 940 | 8.0 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
-| Near-field: side-mounted woofer, 8 mm | 258, 1290 | 8.0 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
-| R and Z at their low limits | -76, 710 | 70.5 | 67 (mic_holder) | 0 (mic) **CLASH** |
+| Top cap on the axis, inner layer (top + 30) | 0, 1820 | 20.5 | 14 (mic_holder) **tight** | 30 (hub_upper_plate) |
+| Top cap on the axis, outer layer (top + 80) | 0, 1870 | 70.5 | 64 (mic_holder) | 30 (hub_upper_plate) |
+| Bottom cap, outer layer next to the seat flange (bottom - 80) | 93, 710 | 70.5 | 58 (mic_holder) | 30 (hub_upper_plate) |
+| Bottom cap, inner layer next to the seat flange (bottom - 30) | 93, 760 | 20.5 | 8 (mic_holder) **tight** | 2 (mic) **tight** |
+| Near-field bass pass: woofer, 8 mm from the dust cap | 258, 1040 | 16.0 | 128 (mic_holder) | 30 (hub_upper_plate) |
+| Near-field bass pass: rear port mouth, 8 mm | 258, 940 | 8.0 | 120 (mic_holder) | 30 (hub_upper_plate) |
+| Near-field: side-mounted woofer, 8 mm | 258, 1290 | 8.0 | 120 (mic_holder) | 30 (hub_upper_plate) |
+| R and Z at their low limits | -76, 710 | 70.5 | 58 (mic_holder) | 0 (mic) **CLASH** |
 | R and Z at their high limits | 439, 1870 | 203.9 | 140 (stay_eye_bolt_-) | 30 (hub_upper_plate) |
 
 ## PHI sweep (plus or minus 185 degrees, every 15 degrees)
@@ -71,30 +71,81 @@ Sway, bounce and settle time come from the frame model in the next section; thes
 
 - Hub bearings 411 apart: 15 um radial play each allows 0.073 mrad of tilt, 0.12 mm at the top cap. The arm's weight always loads them the same way, so it repeats.
 - Post: arm moment up to about 67 N.m bends the 40 mm shaft so the speaker leans 0.87 mrad toward the arm (1.1 mm at the cabinet centre). It turns with the arm, so it is a fixed offset in the arm's frame and the pointer calibration takes it out.
-- Stays: two 4 mm ropes, 1211 long at 21 degrees: about 266 N/mm vertical stiffness at the arm tip, so the 40 N moving load sags the tip about 0.15 mm (calibrated out).
+- Stays: two 4 mm ropes, 1138 long at 21 degrees: about 275 N/mm vertical stiffness at the arm tip, so the 40 N moving load sags the tip about 0.15 mm (calibrated out).
 - Boom sag with about 100 g of mic and holder at the tip: 0.3 mm (constant, so it calibrates out with the pointer).
 
 ## Speaker load and tipping
 
 - Speaker: 45.4 kg (100 lb), 445 N on the seat plate. It rests on the SHF40 seat flange; a 40 mm shaft collar clamped under the flange is a positive stop if the flange clamp ever slips.
 - Rough masses from the model: stand 49 kg (incl. 18 kg of ballast), moving machine 23 kg, speaker 45 kg: 117 kg in all.
-- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 151 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 218 N (22 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.
+- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 147 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 220 N (22 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.
 
 
 ## Flat parts: hole spacing
 
 Every hole pair at least 1.5 mm apart (countersinks and counterbores included), every hole at least 3 mm from an edge, and no R plate screw exits over a rail block: **OK**
 
+
+## Solid overlaps (whole machine, three poses)
+
+Every pair of parts was intersected at the review pose, at home (R out and Z down, both switches pressed) and at R in, Z up. No unintended overlaps.
+
+| Pose (R, Z) | Parts | Overlap (mm3) | Why it is fine |
+|---|---|---|---|
+| 700, 1140 | base_long_4080 / leveling_foot_0 | 1458 | foot stud threads into a T-nut in the bottom slot |
+| 700, 1140 | base_short_4080_+Y / leveling_foot_2 | 1458 | foot stud threads into a T-nut in the bottom slot |
+| 700, 1140 | base_short_4080_-Y / leveling_foot_3 | 1458 | foot stud threads into a T-nut in the bottom slot |
+| 700, 1140 | electronics_enclosure / psu_36V_LRS-200-36 | 741750 | supplies and driver sit inside the enclosure (drawn as a solid box) |
+| 700, 1140 | electronics_enclosure / psu_24V_LRS-150-24 | 462690 | supplies and driver sit inside the enclosure (drawn as a solid box) |
+| 700, 1140 | electronics_enclosure / driver_CL57T | 293997 | supplies and driver sit inside the enclosure (drawn as a solid box) |
+| 700, 1140 | phi_pulley_20T / phi_loop_belt | 29 | belt teeth in the pulley grooves |
+| 700, 1140 | stay_eye_bolt_- / stay_rope_- | 44 | rope and turnbuckle hook through the eye |
+| 700, 1140 | stay_tip_eye_bolt_- / stay_turnbuckle_- | 95 | rope and turnbuckle hook through the eye |
+| 700, 1140 | r_idler_-1 / r_belt_omega | 22 | belt teeth in the pulley grooves |
+| 700, 1140 | r_belt_gt2_6 / r_belt_omega | 163 | the same belt drawn twice (straight run and the loop round the pinion) |
+| 700, 1140 | z_lead_screw_TR8 / z_coupler | 368 | lead screw inside the coupler, bearing and nut |
+
+
+## Screw paths through the printed parts
+
+Every screw that holds a printed part was traced through the assembled model (62 screws): clearance holes line up, heads have room and sit on material, and each screw ends in enough thread, past the slot lip and through the T-nut, or fully through its nut, without bottoming or hitting anything. All pass.
+
+| Part | Joint | Screw | Ends in | Fits (mm) | Result |
+|---|---|---|---|---|---|
+| boom_socket | Boom socket to the tapped front plate | M3 x 10 SHCS | tapped z_plate_front | 7.4 or longer | OK |
+| boom_socket | Boom clamp across the socket slit | M3 x 25 SHCS | nut | 24.4 or longer | OK |
+| hub_bearing_housing_lower | Lower bearing housing through the disc | M4 x 20 SHCS | tee nut | 18.2 to 23.0 | OK |
+| hub_bearing_housing_upper | Upper bearing housing to the upper hub plate | M4 x 20 SHCS | nyloc nut | 16.8 or longer | OK |
+| laser_bracket | Laser cradle to the tapped front plate | M3 x 8 SHCS | tapped z_plate_front | 6.4 or longer | OK |
+| mic_holder | Mic clamp across the holder slit | M3 x 14 SHCS | nut | 12.4 or longer | OK |
+| phi_home_hall_holder | Hall holder to the tapped drive plate | M3 x 6 SHCS | tapped drive_plate | 3.9 or longer | OK |
+| phi_tension_bar | NEMA 23, outboard pair, through the tension bar and drive plate | M5 x 35 SHCS | nyloc nut | 31.0 or longer | OK |
+| phi_tension_block | Tension block to the drive plate | M5 x 25 SHCS | nyloc nut | 22.0 or longer | OK |
+| phi_tension_block | Belt tension screw, block to the nut in the bar | M5 x 40 SHCS | nut | 36.0 to 45.5 | OK |
+| r_belt_clamp_inner | R belt end clamp to the arm top slot | M5 x 30 SHCS | T-nut in arm_4080 | 28.0 to 31.0 | OK |
+| r_belt_clamp_outer | R belt end clamp to the arm top slot | M5 x 30 SHCS | T-nut in arm_4080 | 28.0 to 31.0 | OK |
+| r_home_mount | R home mount to the arm side slot | M5 x 14 SHCS | T-nut in arm_4080 | 13.5 to 16.5 | OK |
+| r_home_mount | KW12 switch to the R home mount | M2 x 16 SHCS | nut | 14.1 or longer | OK |
+| tray_bracket_0 | Cable tray bracket to the arm side slot | M5 x 14 SHCS | T-nut in arm_4080 | 13.5 to 16.5 | OK |
+| tray_bracket_0 | Cable tray down into the bracket shelf | M4 x 8 BHCS | printed hole (tray_bracket) | 7.5 or longer | OK |
+| z_home_mount | Z home mount to the mast side slot | M5 x 14 SHCS | T-nut in mast_4040 | 13.5 to 16.5 | OK |
+| z_home_mount | KW12 switch to the Z home mount | M2 x 12 SHCS | nut | 11.1 or longer | OK |
+| z_motor_mount | Z motor to its printed mount | M3 x 10 SHCS | tapped z_motor_NEMA17 | 8.4 to 10.5 | OK |
+| z_motor_mount | Z motor mount to the mast's outer slot | M5 x 16 BHCS | T-nut in mast_4040 | 15.0 to 18.0 | OK |
+| z_nut_block | Nut block to the tapped back plate | M4 x 12 SHCS | tapped z_plate_back | 11.2 to 14.0 | OK |
+| z_nut_block | Anti-backlash nut flange into the nut block | M3 x 12 SHCS | printed hole (z_nut_block) | 8.0 to 13.5 | OK |
+| z_top_bearing | Top bearing cap into the tapped mast end | M8 x 20 SHCS | tapped mast_4040 | 14.4 or longer | OK |
+
 ## Frame model: sway, bounce and settle time
 
-3D beam model of the whole machine (`scanner_cad/fem.py`): base cross on its feet, steel post on the drive-plate standoffs, both hub bearings as springs, plywood disc and aluminium root plate, 40x80 arm, tension stays, R carriage on two rail blocks, R and PHI belts as springs, 40x40 mast with its braces, Z carriage, boom and mic, and the 100 lb speaker on the seat. Joint stiffnesses are estimates, so each pose is solved three times: soft joints (half), nominal, stiff joints (double).
+3D beam model of the whole machine (`scanner_cad/fem.py`): base cross on its feet, steel post on the drive-plate standoffs, both hub bearings as springs, plywood disc and aluminium root plate, 40x80 arm, tension stays, R carriage on two rail blocks, R and PHI belts as springs, 40x40 mast on four corner brackets, Z carriage, boom and mic, and the 100 lb speaker on the seat. Joint stiffnesses are estimates, so each pose is solved three times: soft joints (half), nominal, stiff joints (double).
 
 | Pose (R, Z) | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mic tip stiffness radial / sideways / vertical (N/mm) |
 |---|---|---|---|---|---|
-| 440, 710 | 4.6 Hz sideways (4.5 to 4.7) | 4.8 Hz radial (4.8 to 4.8) | 5.7 Hz sideways (5.5 to 5.9) | 9.4 Hz vertical (8.9 to 9.7) | 84.6 / 1.3 / 1.7 |
-| 700, 1290 | 4.0 Hz sideways (3.9 to 4.1) | 4.7 Hz radial (4.7 to 4.8) | 5.2 Hz sideways (5.2 to 5.3) | 8.4 Hz radial (8.0 to 8.6) | 15.9 / 0.8 / 1.7 |
-| 955, 1870 | 3.3 Hz sideways (3.2 to 3.4) | 4.6 Hz radial (4.6 to 4.6) | 5.1 Hz sideways (5.1 to 5.1) | 7.3 Hz radial (7.0 to 7.4) | 4.8 / 0.5 / 1.6 |
-| 955, 710 | 3.7 Hz sideways (3.6 to 3.8) | 4.7 Hz radial (4.7 to 4.7) | 5.2 Hz sideways (5.1 to 5.2) | 8.4 Hz radial (8.0 to 8.6) | 63.4 / 1.3 / 1.7 |
+| 440, 710 | 4.5 Hz sideways (4.4 to 4.6) | 4.8 Hz radial (4.8 to 4.8) | 5.6 Hz sideways (5.4 to 5.7) | 8.5 Hz vertical (8.1 to 8.7) | 73.6 / 1.2 / 1.8 |
+| 700, 1290 | 3.9 Hz sideways (3.8 to 4.0) | 4.7 Hz radial (4.7 to 4.7) | 5.2 Hz sideways (5.2 to 5.2) | 7.7 Hz radial (7.4 to 7.8) | 13.1 / 0.8 / 1.7 |
+| 955, 1870 | 3.2 Hz sideways (3.1 to 3.3) | 4.6 Hz radial (4.6 to 4.6) | 5.1 Hz sideways (5.1 to 5.1) | 6.7 Hz radial (6.5 to 6.8) | 4.1 / 0.5 / 1.7 |
+| 955, 710 | 3.7 Hz sideways (3.6 to 3.7) | 4.7 Hz radial (4.7 to 4.7) | 5.1 Hz sideways (5.1 to 5.2) | 7.7 Hz vertical (7.5 to 7.9) | 57.5 / 1.2 / 1.8 |
 
-Lowest mode anywhere (soft joints): 3.2 Hz at R 955, Z 1870. With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.05 mm in 7.5 s; at 4 % damping 3.7 s. Direction words are the mic tip's motion: radial = along the boom, sideways = along the scan circle.
+Lowest mode anywhere (soft joints): 3.1 Hz at R 955, Z 1870. With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.05 mm in 7.6 s; at 4 % damping 3.8 s. Direction words are the mic tip's motion: radial = along the boom, sideways = along the scan circle.
 

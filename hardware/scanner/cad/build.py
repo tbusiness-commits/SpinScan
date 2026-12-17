@@ -71,18 +71,26 @@ def main():
     for p in parts:
         fab.dxf(p, os.path.join(fab_dxf, f"{p.key}.dxf"), outlines.get(p.key))
     print("fab parts:", len(parts))
-    nf = fasteners.write(d, os.path.join(OUT, "FASTENERS.md"))
+    nf = fasteners.write(d, os.path.join(OUT, "FASTENERS.md"), m)
     print("fasteners:", nf, "screws")
     os.makedirs(os.path.join(OUT, "drawings"), exist_ok=True)
     wiring.write(d, os.path.join(OUT, "WIRING.md"), os.path.join(OUT, "drawings", "wiring_block_diagram.png"))
 
     pinfo = []
-    for fn, qty, name, note in printed.PRINTED:
-        vol = fn(d).val().Volume() / 1000.0          # cm^3
-        grams = round(vol * 1.27 * 0.55)             # PETG, 4 walls + 40 % infill ~ 55 % solid
-        pinfo.append((name, qty, grams, note))
-        cq.exporters.export(fn(d), os.path.join(OUT, "stl", f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
+    pgrams = {}
+    for fn, qty, name, how, rots, extra in printed.PRINTED:
+        w = printed.print_pose(fn, rots, d)          # STL already lying on the bed as printed
+        vol = w.val().Volume() / 1000.0              # cm^3
+        solid = 1.0 if "100 %" in extra else 0.55    # PETG, 4 walls + 40 % infill ~ 55 % solid
+        grams = round(vol * 1.27 * solid)
+        pgrams[name] = grams
+        pinfo.append((name, qty, grams, how + (f"; {extra}" if extra else "")))
+        cq.exporters.export(w, os.path.join(OUT, "stl", f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
     total, grams = bom.write(m, os.path.join(OUT, "bom.csv"), os.path.join(OUT, "BOM.md"), pinfo)
+    from scanner_cad import printsheet, shopping
+    printsheet.write(d, m, os.path.join(OUT, "PRINTED.md"), os.path.join(OUT, "drawings", "printed"), pgrams)
+    print("printed parts sheet:", len(printed.PRINTED), "parts")
+    shopping.write(m, os.path.join(OUT, "SHOPPING.md"))
     print(f"BOM total ${total:.0f}, filament {grams:.0f} g")
 
     if not a.no_drawings:

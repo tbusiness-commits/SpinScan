@@ -112,6 +112,7 @@ class Hub:
     upper_plate_t: float = 6.0
     upper_plate_x: float = 160.0
     upper_plate_y: float = 200.0
+    stay_anchor_x: float = 66.0        # eye bolts near the upper plate's +X edge (rope clears the plate)
     stay_anchor_y: float = 88.0        # eye bolts on the upper plate
     stay_tip_y: float = 115.0          # outrigger ends under the arm tip
     outrigger_len: float = 250.0
@@ -194,7 +195,7 @@ class ZAxis:
     screw_offset: float = 75.0         # screw axis behind mast centre (radial), outside the rail and back plate
     boom_min: float = 710.0            # boom/mic height limits
     boom_max: float = 1870.0
-    brace_top: float = 250.0           # brace meets mast this far above plate
+    brace_top: float = 250.0           # (no braces: FEM shows they add only 2-6 %; kept for the FEM node height)
     screw_lead: float = 2.0           # TR8x2 single start: self-locking (TR8x8 is not)
     microsteps: int = 16
 
@@ -204,12 +205,15 @@ class Boom:
     socket_len: float = 30.0           # printed clamp on the Z front plate
     tube_od: float = 12.0
     tube_id: float = 10.0
-    tube_len: float = 280.0            # exposed length
-    holder_len: float = 70.0
-    holder_overlap: float = 25.0
-    holder_dia: float = 26.0
-    # iSEMcon EMX-7150 (19 dia x 152, 7 mm tip), 20 mm of it inside the holder
-    mic_len_exposed: float = 132.0
+    tube_len: float = 248.0            # exposed length
+    holder_overlap: float = 25.0       # boom inside the holder (epoxied)
+    holder_cavity: float = 70.0        # straight XLR female plug with its boot
+    holder_cavity_dia: float = 24.0
+    holder_grip: float = 25.0          # mic body clamp
+    holder_dia: float = 32.0
+    holder_len: float = 122.0          # overlap + 2 + cavity + grip
+    # iSEMcon EMX-7150 (19 dia x 152, 7 mm tip): 25 in the grip, about 15 in the plug
+    mic_len_exposed: float = 112.0
     mic_body_dia: float = 19.0
     mic_tip_dia: float = 7.0
 
@@ -228,6 +232,13 @@ class Design:
     boom: Boom = field(default_factory=Boom)
 
     # ---- derived heights -------------------------------------------------
+    def stay_points(self, sy):
+        """Stay rope ends (eye centres): upper plate eye bolt, outrigger eye bolt."""
+        h, a = self.hub, self.arm
+        p0 = (h.stay_anchor_x, sy * h.stay_anchor_y, h.upper_plate_bottom + h.upper_plate_t + 22.0)
+        p1 = (a.r_outer - 20.0, sy * h.stay_tip_y, self.arm_bottom + 22.0)
+        return p0, p1
+
     @property
     def column_bottom(self):
         return self.base.plate_top

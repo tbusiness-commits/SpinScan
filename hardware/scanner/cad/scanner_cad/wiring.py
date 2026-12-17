@@ -43,8 +43,8 @@ CONNECTIONS = [
     ("CL57T", "A+ A- B+ B-, EA+ EA- EB+ EB- (encoder)", "PHI motor 23HS30-5004D-E1000", "kit cables", "kit cables", "set the CL57T to 4000 pulses/rev (matches Phi.microsteps_per_rev)"),
     ("CL57T", "ALM+ / ALM-", "SKR 2", "EXP2-6 (motor fault) / GND", "2-core 24 AWG", "optional: position-error alarm stops the job"),
     # homing and safety
-    ("R home switch (KW12, NC)", "C / NC", "SKR 2", "X-STOP (signal, GND)", "2-core 24 AWG", "normally closed: a broken wire reads as triggered"),
-    ("PHI hall sensor (A3144 board)", "VCC, GND, OUT", "SKR 2", "Y-STOP (5V, GND, signal)", "3-core 24 AWG", "home approaches always from the same side"),
+    ("R home switch (KW12, NC)", "C / NC", "SKR 2", "X-STOP (signal, GND)", "2-core 24 AWG", "at the outer end of the arm; normally closed: a broken wire reads as triggered"),
+    ("PHI hall sensor (bare A3144)", "VCC, GND, OUT", "SKR 2", "Y-STOP (5V, GND, signal)", "3-core 24 AWG", "home approaches always from the same side"),
     ("Z home switch (KW12, NC)", "C / NC", "SKR 2", "Z-STOP (signal, GND)", "2-core 24 AWG", "at the bottom of Z travel"),
     ("E-stop contact 2 (NC)", "", "SKR 2", "EXP2-4 (reset / E-stop) / GND", "2-core 24 AWG", "grblHAL raises an alarm; motors are already unpowered"),
     # laser
@@ -58,8 +58,8 @@ GRBL_SETTINGS = [
     ("$110 / $111 / $112", "max rate (per minute)", "6000 / 1800 / 600", "R mm/min, PHI deg/min, Z mm/min; start lower and raise"),
     ("$120 / $121 / $122", "acceleration (per s^2)", "300 / 60 / 100", "gentle, keeps arm sway small"),
     ("$130 / $131 / $132", "max travel", "{rtrav:.0f} / 185 / {ztrav:.0f}", "soft limits ($20 = 1) after homing"),
-    ("$22", "homing enable", "1", "home R and Z first, then PHI"),
-    ("$23", "homing direction invert mask", "set on the machine", "R homes inward, Z down, PHI to its start end"),
+    ("$22", "homing enable", "1", "$44 = 1 (R first), $45 = 4 (then Z), $46 = 2 (then PHI)"),
+    ("$23", "homing direction invert mask", "set on the machine", "R homes OUTWARD (to the outer switch), Z down, PHI to its start end; R outward first keeps the mic clear of the stand"),
     ("$5", "limit pins invert", "set on the machine", "NC switches read active when open"),
     ("$14", "control pins invert", "set on the machine", "E-stop NC contact"),
 ]

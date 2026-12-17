@@ -7,13 +7,14 @@ Screw types: SHCS = socket head cap screw (ISO 4762), BHCS = button head
 (ISO 4026). All metric coarse, class 8.8 or A2 stainless. T-nuts: drop-in
 (spring-ball) T-nuts for the slot named.
 """
+import re
 from collections import Counter
 
 from .params import Design
 from .holes import arm_root_holes
 
 
-def schedule(d: Design):
+def schedule(d: Design, model=None):
     c, a, r, z, h = d.column, d.arm, d.r, d.z, d.hub
     zr_len = d.mast_top - 32 - z.rail_bottom
     n_rail_r = int((r.rail_len - 20) // 60) + 1
@@ -36,8 +37,6 @@ def schedule(d: Design):
     add("Stand", "Electronics enclosure to the -X cross arm", 4, "M5 x 12 BHCS", "M5 washer, slot-8 M5 T-nut", "")
     add("Stand", "Frame earth stud on the base plate", 1, "M5 x 16 SHCS", "2 x M5 nut, star washer, ring lug", "drill and tap M5 near a corner")
     # ---------------- hub
-    add("Hub", "Lower bearing housing flange through the disc", 6, "M4 x 25 SHCS", "M4 tee nut (pressed into the disc underside)", "5 flange + 18 disc")
-    add("Hub", "Upper bearing housing to the upper hub plate", 6, "M4 x 12 SHCS", "M4 washer, M4 nyloc", "5 flange + 6 plate")
     add("Hub", "Hub posts, from under the disc through the root plate", 4, "M5 x 40 BHCS", "",
         f"18 disc (3.5 cbore) + {a.root_plate_t:.0f} root + 12 into the tapped 2020 end")
     add("Hub", "Hub posts to the upper hub plate", 4, "M5 x 16 BHCS", "M5 washer", "6 plate + 10 into the tapped 2020 end")
@@ -46,62 +45,57 @@ def schedule(d: Design):
     add("Hub", "Root plate tie to the disc", 2, "M5 x 35 BHCS", "M5 washer, M5 nyloc", "18 + 10 + nut")
     add("Hub", "Stay eye bolts in the upper hub plate", 2, "M6 eye bolt", "M6 washer, M6 nyloc", "")
     add("Hub", "Tip outrigger (2020) under the arm", 2, "M5 x 30 SHCS", "slot-8 M5 T-nut", "drill 5.5 through the 2020 at y = +/-20")
-    add("Hub", "Turnbuckle hooks at the outrigger ends", 2, "M5 eye bolt", "(threads into the tapped 2020 end)", "tap both outrigger ends M5")
+    add("Hub", "Stay eye bolts on the tip outrigger", 2, "M6 eye bolt", "M6 washer, M6 nyloc", "drill 6.5 down through the 2020 at y = +/-115; turnbuckle hook goes in the eye")
     add("Hub", "Wire rope ends", 4, "wire rope clip 5/32 in (2 per end)", "thimble 5/32 in", "4 ends x 2 clips = 8 clips, 4 thimbles")
     # ---------------- PHI drive
-    add("PHI", "NEMA 23 under the drive plate, through the tension bar", 4, "M5 x 25 SHCS", "M5 washer, M5 nyloc",
-        "8 bar + 6 plate + motor flange + nut")
-    add("PHI", "Tension block to the drive plate", 2, "M5 x 25 SHCS", "M5 washer, M5 nyloc", "14 block + 6 plate + nut")
-    add("PHI", "Belt tension screw", 1, "M5 x 40 SHCS", "M5 nut in the bar pocket", "")
-    add("PHI", "Hall sensor holder to the drive plate (tapped M3)", 2, "M3 x 8 SHCS", "", "")
-    add("PHI", "Hall sensor board to its holder", 1, "M3 x 8 SHCS", "M3 nut", "")
+    add("PHI", "NEMA 23, inboard pair, through the drive plate slots", 2, "M5 x 25 SHCS", "M5 washer, M5 nyloc",
+        "6 plate + 7 motor flange + washer + nyloc (outboard pair: see the tension bar)")
     # ---------------- R axis
     add("R axis", "R rail to the arm top slot", n_rail_r, "M4 x 12 SHCS", "slot-8 M4 T-nut", f"holes at 60 pitch on a {r.rail_len:.0f} rail")
     add("R axis", "R blocks to the carriage plate", 8, "M4 x 10 FHCS", "", "flush; blocks have M4 threads 6 deep")
     add("R axis", "R motor to the carriage plate", 4, "M3 x 10 SHCS", "", "6 plate + 4 into the motor")
     add("R axis", "R idlers", 2, "M5 x 30 SHCS", "2 x M5 washer, M5 nyloc", "idler hangs below the plate")
-    add("R axis", "R belt end clamps to the arm", 4, "M5 x 30 SHCS", "slot-8 M5 T-nut", "head sits in the clamp counterbore")
     add("R axis", "Mast foot brackets, plate side (tapped M6)", 4, "M6 x 12 SHCS", "M6 washer", "")
     add("R axis", "Mast foot brackets, mast side", 4, "M6 x 12 SHCS", "M6 washer, slot-8 M6 T-nut", "")
-    add("R axis", "Brace ends to the carriage plate (tapped M5)", 6, "M5 x 12 SHCS", "", "")
-    add("R axis", "Brace ends to the mast", 6, "M5 x 12 SHCS", "slot-8 M5 T-nut", "")
-    add("R axis", "Brace pivot pins through the 2020 ends", 6, "M5 x 30 SHCS", "M5 nyloc", "")
-    add("R axis", "Cable tray brackets to the arm side slot", 6, "M5 x 10 BHCS", "slot-8 M5 T-nut", "")
-    add("R axis", "Home switch mounts (R and Z) to slots", 2, "M5 x 10 BHCS", "slot-8 M5 T-nut", "")
-    add("R axis", "KW12 switches to their mounts", 4, "M2.5 x 12 SHCS", "M2.5 nut", "")
     # ---------------- Z axis
     add("Z axis", "Z rail to the mast's outer slot", n_rail_z, "M4 x 12 SHCS", "slot-8 M4 T-nut", f"rail {zr_len:.0f} long, 60 pitch")
     add("Z axis", "Z blocks to the back plate", 8, "M4 x 10 FHCS", "", "flush on the outer face")
     add("Z axis", "Tie rods, front plate to back plate", 4, "M5 x 90 SHCS", "2 x M5 washer, M5 nyloc, 71 mm spacer",
         "6 + 71 + 6 + washers + nut")
-    add("Z axis", "Nut block to the back plate", 2, "M3 x 25 SHCS", "M3 nut", "")
-    add("Z axis", "Anti-backlash nut flange to the nut block", 4, "M3 x 12 SHCS", "", "thread-forms into the 3.0 printed holes")
-    add("Z axis", "Z motor to its printed mount", 4, "M3 x 10 SHCS", "", "")
-    add("Z axis", "Z motor mount to the mast", 2, "M5 x 10 BHCS", "slot-8 M5 T-nut", "")
-    add("Z axis", "Top bearing block into the mast top", 1, "M8 x 20 SHCS", "M8 washer", "mast top end tapped M8")
-    add("Z axis", "Boom socket to the front plate (tapped M3)", 4, "M3 x 10 SHCS", "", "")
-    add("Z axis", "Boom clamp screw across the socket slit", 1, "M3 x 20 SHCS", "M3 nut", "")
-    add("Z axis", "Laser bracket to the front plate (tapped M3)", 2, "M3 x 8 SHCS", "", "")
     add("Z axis", "Drag chain end brackets", 4, "M4 x 10 BHCS", "slot-8 M4 T-nut", "")
+    add("PHI", "A3144 hall switch in its holder pocket", 1, "(no screw)", "", "a drop of hot glue; leads in the channel")
+    # every screw that holds a printed part comes from the model, where screws.py checks its path and length
+    if model is not None:
+        from collections import OrderedDict
+        g = OrderedDict()
+        for pl in model.parts:
+            for sc in (pl.screws or []):
+                k = (sc.group, sc.label, sc.name(), sc.extras, sc.note)
+                g[k] = g.get(k, 0) + 1
+        for (grp, label, nm, ex, note), q in g.items():
+            add(grp, label, q, nm, ex, (note + "; " if note else "") + "path and length checked in the model")
+    order = {"Stand": 0, "Hub": 1, "PHI": 2, "R axis": 3, "Z axis": 4}
+    S.sort(key=lambda t: order.get(t[0], 9))
     return S
 
 
 def summary(S):
     screws, extras = Counter(), Counter()
     for g, where, q, screw, ex, note in S:
-        screws[screw] += q
+        if not screw.startswith("("):
+            screws[screw] += q
         for part in [p.strip() for p in ex.split(",") if p.strip() and not p.strip().startswith("(")]:
             n = 1
             if part[:2].isdigit() or part[0].isdigit():
                 k, _, rest = part.partition(" x ")
                 if k.isdigit():
                     n, part = int(k), rest
-            extras[part] += q * n
+            extras[re.sub(r"\s*\(.*\)", "", part)] += q * n
     return screws, extras
 
 
-def write(d: Design, path):
-    S = schedule(d)
+def write(d: Design, path, model=None):
+    S = schedule(d, model)
     screws, extras = summary(S)
     L = ["# SpinScan Scanner: fastener schedule", "",
          "Generated by `cad/build.py` from `scanner_cad/fasteners.py`. Metric coarse thread, class 8.8 black oxide or A2 "

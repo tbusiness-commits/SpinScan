@@ -36,6 +36,7 @@ class Placed:
     bom: str            # BOM key (see bom.py); "" = not a BOM line
     kind: str           # extrusion | bought | printed | plate | plywood | reference
     length: float = 0.0  # for extrusions and cut stock
+    screws: list = None  # screws.Screw in this part's frame
 
     def world(self):
         return self.shape.val().moved(self.loc)
@@ -204,11 +205,11 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           "fixed", "enclosure", "bought")
     m.add("estop", cq.Workplane("XY").circle(20).extrude(25), T(-260, 0, b.cross_top + 90),
           (0.8, 0.1, 0.1, 1), "fixed", "estop", "bought")
-    m.add("psu_36V_LRS-200-36", cat.box(215, 115, 30), T(-450, 60, b.cross_top + 5), ALU_DK,
+    m.add("psu_36V_LRS-200-36", cat.box(215, 115, 30), T(-485, 60, b.cross_top + 5), ALU_DK,
           "fixed", "psu36", "bought")
     m.add("psu_24V_LRS-150-24", cat.box(159, 97, 30), T(-450, -60, b.cross_top + 5), ALU_DK,
           "fixed", "psu24", "bought")
-    m.add("driver_CL57T", cat.box(118, 75.5, 33), T(-300, 60, b.cross_top + 5), BLACK,
+    m.add("driver_CL57T", cat.box(118, 75.5, 33), T(-290, 60, b.cross_top + 5), BLACK,
           "fixed", "", "bought")   # in the NEMA 23 kit
 
     # ======================= FIXED: PHI drive ==============================
@@ -221,12 +222,12 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           BLACK, "fixed", "nema23_kit", "bought")
     p23 = 47.14 / 2
     m.add("phi_tension_bar", pr.phi_tension_bar(d), rotz(ma) * T(Cd + p23, 0, d.collar_top),
-          PETG_O, "fixed", "pr_phi_tension_bar", "printed")
+          PETG_O, "fixed", "pr_phi_tension_bar", "printed", screws=pr.screws_phi_tension_bar(d))
     m.add("phi_tension_block", pr.phi_tension_block(d), rotz(ma) * T(Cd + p23 + 6 + 6 + 2, 0, d.collar_top),
-          PETG_O, "fixed", "pr_phi_tension_block", "printed")
+          PETG_O, "fixed", "pr_phi_tension_block", "printed", screws=pr.screws_phi_tension_block(d))
     m.add("phi_tension_screw_M5x40", cq.Workplane("YZ").circle(2.5).extrude(36.0)
           .union(cq.Workplane("YZ").workplane(offset=36.0).circle(4.25).extrude(5.0)),
-          rotz(ma) * T(Cd + p23 - 6, 0, d.collar_top + 4), STEEL, "fixed", "", "bought")
+          rotz(ma) * T(Cd + p23 - 6, 0, d.collar_top + pr.PHI_TS_Z), STEEL, "fixed", "", "bought")
     m.add("phi_pulley_20T", cat.gt2_pulley_20t_10mm(), rotz(ma) * T(Cd, 0, zf + 7), ALU,
           "fixed", "gt2_pulley_10", "bought")
     belt_z = d.disc_bottom + ph.disc_t / 2 - ph.belt_w / 2
@@ -234,15 +235,15 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
                                      1.4, ph.belt_w),
           rotz(ma) * T(0, 0, belt_z), BLACK, "fixed", "gt2_loop_10", "bought")
     m.add("phi_home_hall_holder", pr.hall_holder(d), rotz(hl.phi_home_angle(d)) * T(ph.home_r, 0, d.collar_top),
-          PETG_O, "fixed", "pr_hall_holder", "printed")
-    m.add("phi_home_hall_sensor", cat.hall_module(), rotz(hl.phi_home_angle(d)) * T(ph.home_r, 0, d.collar_top + 2.0),
+          PETG_O, "fixed", "pr_hall_holder", "printed", screws=pr.screws_hall_holder(d))
+    m.add("phi_home_hall_sensor", cat.hall_module(), rotz(hl.phi_home_angle(d)) * T(ph.home_r, 0, d.collar_top + 1.7),
           GREEN, "fixed", "hall", "bought")
 
     # ======================= MOVING (arm frame, then rotate) ===============
     P = rotz(pose.phi)
 
-    def mv(name, shape, loc, color, bom, kind, length=0.0):
-        return m.add(name, shape, P * loc, color, "moving", bom, kind, length)
+    def mv(name, shape, loc, color, bom, kind, length=0.0, screws=None):
+        return m.add(name, shape, P * loc, color, "moving", bom, kind, length, screws)
 
     m.add("hub_disc", hl.make_plate(hl.hub_disc(d, hl.arm_root_holes(d))), P * T(0, 0, d.disc_bottom),
           PLY, "moving", "ply_hub_disc", "plywood")
@@ -260,7 +261,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     # ---- rotating hub: lower bearing in the disc, 4 posts, upper plate and bearing
     h = d.hub
     mv("hub_bearing_housing_lower", pr.hub_bearing_housing(d), T(0, 0, d.disc_top), PETG_B,
-       "pr_hub_bearing_housing", "printed")
+       "pr_hub_bearing_housing", "printed", screws=pr.screws_hub_housing(d, True))
     mv("hub_bearing_6008_lower", cat.bearing(h.bearing_od, c.post_dia, h.bearing_w),
        T(0, 0, d.disc_bottom + h.bearing_w / 2), STEEL, "b6008", "bought")
     up_b = h.upper_plate_bottom
@@ -273,7 +274,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
                T(sx * h.post_xy, sy * h.post_xy, post_b), ALU, "ext_2020", "extrusion", post_len)
     mv("hub_upper_plate", hl.make_plate(hl.hub_upper_plate(d)), T(0, 0, up_b), ALU, "plate_hub_upper", "plate")
     mv("hub_bearing_housing_upper", pr.hub_bearing_housing(d), T(0, 0, up_t), PETG_B,
-       "pr_hub_bearing_housing", "printed")
+       "pr_hub_bearing_housing", "printed", screws=pr.screws_hub_housing(d, False))
     mv("hub_bearing_6008_upper", cat.bearing(h.bearing_od, c.post_dia, h.bearing_w),
        T(0, 0, up_t - d.hub.housing_body_h + h.bearing_w / 2), STEEL, "b6008", "bought")
     # ---- stays: eye bolts on the upper plate, turnbuckles at a 2020 outrigger under the arm tip
@@ -283,33 +284,44 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
        L((xo, -h.outrigger_len / 2, zo), (1, 0, 0), (0, 1, 0)), ALU, "ext_2020", "extrusion", h.outrigger_len)
     import numpy as _np
     for sy in (-1, 1):
-        mv(f"stay_eye_bolt_{'+' if sy > 0 else '-'}", cat.eye_bolt_m6(), T(0, sy * h.stay_anchor_y, up_t), STEEL,
+        sg = '+' if sy > 0 else '-'
+        p0, p1 = (_np.array(p) for p in d.stay_points(sy))
+        mv(f"stay_eye_bolt_{sg}", cat.eye_bolt_m6(), T(h.stay_anchor_x, sy * h.stay_anchor_y, up_t), STEEL,
            "eye_bolt", "bought")
-        p0 = _np.array([0.0, sy * h.stay_anchor_y, up_t + 22.0])
-        p1 = _np.array([xo, sy * h.stay_tip_y, zo])
-        v = p1 - p0
-        Lst = float(_np.linalg.norm(v))
-        u = v / Lst
+        # second eye bolt stands on the outrigger (6.5 mm hole drilled down through the 2020, nut below)
+        mv(f"stay_tip_eye_bolt_{sg}", cat.eye_bolt_m6(), T(xo, sy * h.stay_tip_y, zo + 10), STEEL,
+           "eye_bolt", "bought")
+        u = (p1 - p0) / _np.linalg.norm(p1 - p0)
+        q0, q1 = p0 + u * 9.0, p1 - u * 9.0           # rope and turnbuckle hooks end inside the eyes
+        Lst = float(_np.linalg.norm(q1 - q0))
         tb = 110.0
         rope = cq.Workplane("XY").circle(h.stay_dia / 2).extrude(Lst - tb)
-        mv(f"stay_rope_{'+' if sy > 0 else '-'}", rope, L(tuple(p0), _perp(u), tuple(u)), STEEL,
-           "stay_rope", "bought", Lst)
-        mv(f"stay_turnbuckle_{'+' if sy > 0 else '-'}", cat.turnbuckle_m6(),
-           L(tuple(p0 + u * (Lst - tb)), _perp(u), tuple(u)), STEEL, "turnbuckle", "bought")
+        mv(f"stay_rope_{sg}", rope, L(tuple(q0), _perp(u), tuple(u)), STEEL,
+           "stay_rope", "bought", Lst + 300)
+        mv(f"stay_turnbuckle_{sg}", cat.turnbuckle_m6(),
+           L(tuple(q0 + u * (Lst - tb)), _perp(u), tuple(u)), STEEL, "turnbuckle", "bought")
     # R belt (fixed to the arm) and its clamps
     x_in, x_out = r.rail_x0 - 35.0, a.r_outer - 20.0
     for nm, x in (("inner", x_in), ("outer", x_out)):
         mv(f"r_belt_clamp_{nm}", pr.belt_clamp_r(d), T(x, -20.0, d.arm_top), PETG_O,
-           "pr_r_belt_clamp", "printed")
-    # R cable tray beside the arm (trailing side, -Y)
-    tray = (cq.Workplane("XY").box(a.r_outer - 300, 22, 52).translate(((a.r_outer - 300) / 2, 0, 26))
-            .cut(cq.Workplane("XY").box(a.r_outer - 300, 18, 50).translate(((a.r_outer - 300) / 2, 0, 27))))
-    mv("r_cable_tray", tray, T(300, -(a.width / 2 + 26 + 11), d.arm_bottom - 10), ALU_DK,
-       "cable_tray", "bought", a.r_outer - 300)
-    for k in range(6):
-        x = 330 + k * (a.r_outer - 400) / 5
+           "pr_r_belt_clamp", "printed", screws=pr.screws_belt_clamp_r(d))
+    # R cable tray beside the arm (trailing side, -Y): 1 x 1 in U channel on 6 printed brackets
+    tray_x0 = 300.0
+    tray_xs = [330 + k * (a.r_outer - 400) / 5 for k in range(6)]
+    tray = cat.u_channel(a.r_outer - tray_x0 - 50, pr.TRAY, pr.TRAY)
+    for x in tray_xs:
+        tray = tray.cut(cq.Workplane("XY").center(x - tray_x0, 0).circle(2.25).extrude(3))
+    mv("r_cable_tray", tray,
+       T(tray_x0, -(a.width / 2 + 10 + pr.TRAY / 2), d.arm_bottom), ALU_DK, "cable_tray", "bought", a.r_outer - tray_x0 - 50)
+    for k, x in enumerate(tray_xs):
         mv(f"tray_bracket_{k}", pr.tray_bracket(d), T(x, -a.width / 2, arm_zc), PETG_O,
-           "pr_tray_bracket", "printed")
+           "pr_tray_bracket", "printed", screws=pr.screws_tray_bracket(d))
+    # R home: switch at the outer end of the arm's +Y side, struck by the carriage plate's outer end 5 mm past R max
+    rh_x = (r.r_max + 5.0) - r.mast_offset + r.plate_len / 2 - (pr.r_home_switch_frame(d)[0][0] - pr.KW12["roller"])
+    rh = T(rh_x, a.width / 2, arm_zc)
+    mv("r_home_mount", pr.r_home_mount(d), rh, PETG_O, "pr_r_home_mount", "printed", screws=pr.screws_r_home_mount(d))
+    o, xd, zd = pr.r_home_switch_frame(d)
+    mv("r_home_switch", cat.kw12(), rh * L(o, xd, zd), BLACK, "switch", "bought")
 
     # ---- R carriage -------------------------------------------------------
     R = pose.r
@@ -346,30 +358,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
        "rail_z", "bought", zr_len)
     for k, (dx, dy, rot) in enumerate(((hd, 0, 0), (0, hd, 90), (0, -hd, -90), (-hd, 0, 180))):
         mv(f"mast_foot_bracket_{k}", cat.corner_bracket_40(), T(R + dx, dy, mb) * rotz(rot), ALU_DK, "bracket_40", "bought")
-    bt = mb + z.brace_top
-
-    def brace(name, p0, p1):
-        v = cq.Vector(*p1) - cq.Vector(*p0)
-        ln = v.Length
-        w = v.normalized()
-        u = cq.Vector(0, 0, 1).cross(w)
-        if u.Length < 1e-6:
-            u = cq.Vector(1, 0, 0)
-        mv(name, cat.extrusion(20, 1, 1, ln - 40), L(tuple(cq.Vector(*p0) + w * 20), tuple(u.normalized()), tuple(w)),
-           ALU, "ext_2020", "extrusion", ln - 40)
-    brace("brace_radial", (R + hd + 10, 30, bt), (R + 150 - 10, 30, d.rplate_top + 10))
-    for sy in (-1, 1):
-        brace(f"brace_tan_{'+' if sy > 0 else '-'}", (R, sy * 30, bt), (R, sy * (80 + 10), d.rplate_top + 10))
-    for k, (x, y, zz) in enumerate([(R + 150, 30, d.rplate_top),
-                                    (R, 80, d.rplate_top),
-                                    (R, -80, d.rplate_top)]):
-        mv(f"brace_end_plate_{k}", pr.brace_end(d), T(x, y, zz) * rotz(90 if k else 0), PETG_O,
-           "pr_brace_end", "printed")
-    for k, (x, y, rz) in enumerate([(R + hd, 30, 0), (R, 20, 90), (R, -20, -90)]):
-        # mast-end hinge blocks: base against the mast face, socket outward
-        mv(f"brace_end_mast_{k}", pr.brace_end(d),
-           T(x, y, bt) * rotz(rz) * cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90),
-           PETG_O, "pr_brace_end", "printed")
+    # no braces: the frame model shows they add only 2 to 6 % (the arm and boom set the sway)
 
     # ---- Z axis ----------------------------------------------------------
     zb = pose.z
@@ -378,9 +367,9 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
        "tr8_screw", "bought")
     motor_face = z.screw_bottom - 25.0
     mv("z_motor_NEMA17", cat.nema17(), T(sxw, 0, motor_face), BLACK, "nema17", "bought")
-    mv("z_motor_mount", pr.z_motor_mount(d), T(sxw, 0, motor_face + 6), PETG_B, "pr_z_motor_mount", "printed")
+    mv("z_motor_mount", pr.z_motor_mount(d), T(sxw, 0, motor_face + 6), PETG_B, "pr_z_motor_mount", "printed", screws=pr.screws_z_motor_mount(d))
     mv("z_coupler", cat.coupler_5_8(), T(sxw, 0, motor_face + 12), ALU, "coupler", "bought")
-    mv("z_top_bearing", pr.z_top_bearing(d), T(R, 0, d.mast_top), PETG_B, "pr_z_top_bearing", "printed")
+    mv("z_top_bearing", pr.z_top_bearing(d), T(R, 0, d.mast_top), PETG_B, "pr_z_top_bearing", "printed", screws=pr.screws_z_top_bearing(d))
     mv("z_608_bearing", cat.bearing(22, 8, 7), T(sxw, 0, d.mast_top + 3.5), STEEL, "b608", "bought")
     xb = R + hd + z.rail_h                       # back plate inner face
     xfr = R - hd - z.plate_gap                    # front plate inner face
@@ -397,26 +386,29 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
             mv(f"z_tie_spacer_{sy:+d}{sz:+d}", cq.Workplane("YZ").circle(5).circle(2.75).extrude(xb - xfr),
                T(xfr, sy * z.tie_y, zb + sz * z.tie_z), ALU_DK, "spacer_z", "made")
     mv("z_nut_block", pr.z_nut_block(d), T(xb + z.plate_t, 0, zb), PETG_B,
-       "pr_z_nut_block", "printed")
+       "pr_z_nut_block", "printed", screws=pr.screws_z_nut_block(d))
     mv("z_antibacklash_nut", cat.anti_backlash_nut(), T(sxw, 0, zb), BRASS, "tr8_nut", "bought")
     # Z cable chain envelope beside the mast (-Y side)
     mv("z_cable_chain_envelope", cat.box(20, 20, d.mast_top - 560 - 10),
        T(R, -(20 + 12 + 10 + 14), 560), (0.25, 0.25, 0.25, 0.5), "drag_chain", "bought")
-    mv("z_home_switch", cat.micro_switch(), T(R - hd, 20 + 6, z.boom_min - 70) * rotz(90), BLACK, "switch", "bought")
-    mv("r_home_switch", cat.micro_switch(), T(330, a.width / 2 + 5, d.arm_top), BLACK, "switch", "bought")
+    # Z home: switch on the mast's +Y face, struck by the lower +Y tie spacer 6 mm below Z min
+    zh = T(R, hd, pr.z_home_roller_z(d))
+    mv("z_home_mount", pr.z_home_mount(d), zh, PETG_B, "pr_z_home_mount", "printed", screws=pr.screws_z_home_mount(d))
+    o, xd, zd = pr.z_home_switch_frame(d)
+    mv("z_home_switch", cat.kw12(), zh * L(o, xd, zd), BLACK, "switch", "bought")
 
     # ---- boom and mic -----------------------------------------------------
     xf = R - hd - z.plate_gap - z.plate_t
-    mv("boom_socket", pr.boom_socket(d), T(xf, 0, zb), PETG_O, "pr_boom_socket", "printed")
+    mv("boom_socket", pr.boom_socket(d), T(xf, 0, zb), PETG_O, "pr_boom_socket", "printed", screws=pr.screws_boom_socket(d))
     # laser distance module under the boom (locates the speaker before a scan)
     lz = zb - 41.0
-    mv("laser_bracket", pr.laser_bracket(d), T(xf, 0, lz), PETG_O, "pr_laser_bracket", "printed")
+    mv("laser_bracket", pr.laser_bracket(d), T(xf, 0, lz), PETG_O, "pr_laser_bracket", "printed", screws=pr.screws_laser_bracket(d))
     mv("laser_distance_module", cat.laser_module(), T(xf - 4 - 48, 0, lz), BLACK, "laser_module", "bought")
     t0 = xf - bm.socket_len
     mv("boom_carbon_12mm", cat.carbon_tube(bm.tube_od, bm.tube_id, bm.tube_len + bm.socket_len),
        L((xf, 0, zb), (0, 1, 0), (-1, 0, 0)), CF, "cf_tube", "bought")
     th = t0 - bm.tube_len + bm.holder_overlap
-    mv("mic_holder", pr.mic_holder(d), T(th, 0, zb), PETG_O, "pr_mic_holder", "printed")
+    mv("mic_holder", pr.mic_holder(d), T(th, 0, zb), PETG_O, "pr_mic_holder", "printed", screws=pr.screws_mic_holder(d))
     mic0 = th - bm.holder_len
     mv("mic", cat.measurement_mic(bm.mic_len_exposed + 25, bm.mic_body_dia, bm.mic_tip_dia),
        L((mic0 + 25, 0, zb), (0, 1, 0), (-1, 0, 0)), (0.6, 0.6, 0.62, 1), "", "reference")

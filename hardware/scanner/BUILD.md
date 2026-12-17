@@ -5,11 +5,13 @@ This is the build-readiness pack for the compact scan-only rig: the arm turns ro
 | File | What it is |
 |---|---|
 | `out/BOM.md`, `out/bom.csv` | Every bought, made and printed part with quantity, supplier note and estimated price |
-| `out/FASTENERS.md` | Every screw, nut, T-nut and washer, joint by joint, with a shopping summary |
+| `out/SHOPPING.md` | The BOM split by store (McMaster-Carr, Amazon, Home Depot / Lowe's, plus the motor kit, laser and mic sources) |
+| `out/FASTENERS.md` | Every screw, nut, T-nut and washer, joint by joint, with a shopping summary. Screws that hold printed parts come straight from the model, where each was traced through its holes |
+| `out/PRINTED.md`, `out/drawings/printed/*.png` | Every printed part: quantity, how it lies on the bed, settings, its screws, a picture as printed and in place |
 | `out/FAB.md`, `out/drawings/fab/*.png`, `out/dxf/fab/*.dxf` | Flat parts: outline, every hole with its tap or clearance callout, ordinate dimensions |
 | `out/WIRING.md`, `out/drawings/wiring_block_diagram.png` | Electronics, every connection, grblHAL settings, cable routing |
-| `out/CHECKS.md` | Clearances, travel, hole spacing, stiffness model (FEM) and settle times |
-| `out/step/`, `out/stl/` | Assembly and per-part STEP for Fusion, STL for every printed part |
+| `out/CHECKS.md` | Clearances, travel, hole spacing, solid overlaps of every part pair, screw paths, stiffness model (FEM) and settle times |
+| `out/step/`, `out/stl/` | Assembly and per-part STEP for Fusion (machine position), STL for every printed part already turned to its print orientation |
 | `out/drawings/*.png` | General arrangement sheets |
 
 ## 1. Where to buy
@@ -46,16 +48,16 @@ Hole rules used everywhere: tap drills M3 2.5, M4 3.3, M5 4.2, M6 5.0, M8 6.8, M
 
 ## 3. Printed parts (Bambu P2S, 256 mm bed)
 
-Every printed part fits the P2S bed. The centring gauge is two half-lap bars so it fits too.
+Everything is in `out/PRINTED.md`: one section per part with the quantity, how it lies on the bed, extra settings, the screws that hold it and two pictures. The STL files are already turned to that orientation and sit flat, so drop them on the plate as they are. All fit the 256 mm bed; the centring gauge is two half-lap bars that print diagonally.
 
-| Setting | Structural parts | Small brackets |
-|---|---|---|
-| Material | PETG (PETG-CF also fine) | PETG |
-| Layer | 0.2 mm | 0.2 mm |
-| Walls | 4 | 3 |
-| Top/bottom | 5 / 5 | 4 / 4 |
-| Infill | 100 % for: hub bearing housings, bearing spacer, PHI tension bar and block, Z nut block | 40 % gyroid |
-| Orientation | As listed per part in `out/BOM.md` | |
+Defaults: PETG, 0.4 mm nozzle, 0.2 mm layers, 4 walls, 5 top and 5 bottom layers, 40 % gyroid, no supports. 100 % infill for the hub bearing housings, bearing spacer, PHI tension bar and block, and the Z nut block (listed per part).
+
+How the printed parts are held, checked in the model:
+
+- Screws into aluminium go into tapped holes (M3, M4) or T-nuts in the extrusion slots (M5). Every T-nut screw was checked to pass the slot lip and fill the T-nut without touching the slot floor.
+- Screws across a printed clamp (boom socket, mic holder, home switches, PHI tension) end in a hex nut trap printed into the part.
+- Thread-forming screws into plastic (anti-backlash nut flange, cable tray) have 2.8 or 3.5 mm pilot holes and at least 1.5 x the screw diameter of thread.
+- The home switches mount on slotted holes and the mounts slide in their T-slot, so both homes are set by sliding the mount, not by drilling.
 
 Print `TEST_bearing_fit_coupon` first, with exactly the settings you will use for the housings (see section 4).
 
@@ -76,13 +78,13 @@ Torques (into T-nuts or tapped aluminium): M3 1 N.m, M4 2.5 N.m, M5 5 N.m, M6 8 
 1. **Prep.** Cut and tap all extrusions, cut the post and rails, make the plates, print everything. Lay out the fasteners per `FASTENERS.md`.
 2. **Base.** Bolt the 4080 cross, put the steel base plate on it (8 x M8 into T-nuts), fit the 4 levelling feet. Fit the base SHF40 flange (2 x M10 into the tapped base plate).
 3. **Standoffs and drive plate.** M8 studs through the base plate into T-nuts, standoffs on the studs, drive plate on top with 4 x M8 flat heads. Fit the drive SHF40 under it. Slide the post through both flanges, plumb it with a level on two faces, then clamp.
-4. **PHI motor.** NEMA 23 under the lobe on its 4 slots, tension bar and block, M5 tension screw. Leave it loose.
+4. **PHI motor.** NEMA 23 under the lobe on its 4 slots (outboard pair through the tension bar, M5 x 35), tension block, M5 x 40 tension screw into the nut in the bar. Leave it loose. Hall holder on the plate (2 x M3 x 6 into tapped holes), bare A3144 in its pocket with a drop of hot glue, flat face up.
 5. **Hub.** Spacer on the post, lower bearing (Loctite 641) on the spacer, lower housing pressed on, hub disc (with the rim belt glued on and the M4 tee nuts pressed in) and the 10 mm root plate. Arm onto the root plate and disc with 6 x M6 from below. 4 x 2020 hub posts, upper bearing and housing, upper hub plate. Spin it: it should turn with one finger and have no rock.
 6. **R rail.** Lay the HGR15 on the arm top over the +Y slot with M4 screws into T-nuts at 60 pitch, finger tight. Clamp a straightedge (or a 1 m level) along the rail and push the rail against it, then tighten from the middle outward. Fit the 2 blocks.
 7. **R carriage.** Block screws first (one is under the mast foot), then the motor, idlers and the omega belt with its two end clamps. Tension until the belt span twangs; it should not skip when you push the carriage hard by hand with the motor powered.
-8. **Mast.** 4 corner brackets hold it to the carriage plate. Square it with a machinist square on two faces, then fit the 3 braces. Z rail on the outer face (same straightedge method), Z blocks, back plate with the nut block, tie rods and spacers, front plate, lead screw, Z motor mount, top bearing block.
-9. **Stays.** Outrigger under the arm tip, wire rope with thimbles and 2 clips per end, M6 turnbuckles. Square once: put a level on the arm and tighten the turnbuckles evenly until the arm tip is level, with the carriage at mid-travel. Lock nuts on the turnbuckles.
-10. **Boom, laser, mic.** Boom socket and boom, laser bracket, mic holder and mic. Route the R cables in the tray and the Z cables in the drag chain with a service loop at each end.
+8. **Mast.** 4 corner brackets hold it to the carriage plate. Square it with a machinist square on two faces (no braces: the frame model shows they add only 2 to 6 % stiffness). Z rail on the outer face (same straightedge method), Z blocks, back plate with the nut block (2 x M4 into the tapped plate, then the anti-backlash nut with 4 x M3 thread-forming), tie rods and spacers, front plate, lead screw, Z motor mount, top bearing cap (M8 into the tapped mast end). Z home mount on the mast's +Y slot under the lower +Y tie spacer: lower Z by hand until the boom is 6 mm under its lowest scan height, slide the mount up until the switch clicks against the spacer, tighten.
+9. **Stays.** Outrigger under the arm tip; drill 6.5 mm down through it at 115 mm each side of the arm and fit an M6 eye bolt in each. Eye bolts on the upper hub plate sit near its outer edge so the ropes clear the plate. Wire rope with thimbles and 2 clips per end, M6 turnbuckles hooked into the tip eyes. Square once: put a level on the arm and tighten the turnbuckles evenly until the arm tip is level, with the carriage at mid-travel. Lock nuts on the turnbuckles.
+10. **Boom, laser, mic.** Boom socket and boom, laser cradle (module held by 2 zip ties), mic holder (epoxy the boom into its sleeve, XLR plug in the cavity, cable out of the slot underneath) and mic. R cable tray: 1 x 1 in aluminium U channel cut to 800, on 6 printed brackets, one M4 down into each bracket shelf. R home mount at the outer end of the arm's +Y side slot: push the carriage out by hand until the plate is 5 mm past the outer scan limit, slide the mount in until the switch clicks, tighten. Route the R cables in the tray and the Z cables in the drag chain with a service loop at each end.
 11. **Speaker seat.** Seat SHF40, the plywood seat (2 x M10 x 30 from below into its tee nuts) and its rubber pad. Use the two centring gauge bars to put the speaker on the axis.
 12. **Ballast.** 3 plates on the cross arms (the electronics box takes the place of the 4th).
 
@@ -92,7 +94,7 @@ Follow `WIRING.md`. In short: BTT SKR 2 with grblHAL (X = R, Y = PHI in degrees,
 
 1. Power the board from USB only. Flash grblHAL, enter the settings from `WIRING.md`, check that each limit switch and the PHI hall show in `?` status.
 2. Motors on, at low current, with belts slack. Jog each axis a few mm (or degrees) and check direction. Fix direction with `$3`, not by swapping wires.
-3. Home R, then Z, then PHI. Set soft limits (`$20 = 1`).
+3. Home R (outward, to the switch at the arm's outer end), then Z (down), then PHI. R goes out first so the mic can never be lowered into the stand. Set soft limits (`$20 = 1`).
 4. Tension the PHI belt, raise current to the working value.
 
 ## 7. Calibration

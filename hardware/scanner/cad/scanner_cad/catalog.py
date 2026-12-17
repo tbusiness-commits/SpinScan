@@ -80,7 +80,7 @@ def nema17(body=48.0):
     m = (cq.Workplane("XY").rect(42.3, 42.3).extrude(-body)
          .edges("|Z").chamfer(4.0))
     m = m.faces(">Z").workplane().rect(31.0, 31.0, forConstruction=True) \
-        .vertices().hole(3.0, 4.5)
+        .vertices().hole(2.5, 4.5)              # M3 tapped 4.5 deep
     m = m.union(cq.Workplane("XY").circle(11.0).extrude(2.0))
     m = m.union(cq.Workplane("XY").circle(2.5).extrude(24.0))
     return m
@@ -90,10 +90,13 @@ def nema23_closed_loop():
     """StepperOnline 23HS30-5004D-E1000 (1-CLTS20 kit): 57 x 57, 2.0 N.m,
     body plus encoder 101 mm, 47.14 hole pitch (5.2 holes), 38.1 x 1.6 boss,
     8 x 21 shaft. Face on Z=0."""
-    m = (cq.Workplane("XY").rect(57.0, 57.0).extrude(-80.0)
+    m = (cq.Workplane("XY").rect(57.0, 57.0).extrude(-7.0)
          .edges("|Z").chamfer(5.0))
     m = m.faces(">Z").workplane().rect(47.14, 47.14, forConstruction=True) \
-        .vertices().hole(5.2, 6.0)
+        .vertices().hole(5.2, 7.0)
+    # body behind the 7 mm flange: corners relieved so nuts fit on the screws
+    m = m.union(cq.Workplane("XY").workplane(offset=-80.0).rect(57.0, 57.0).extrude(73.0)
+                .edges("|Z").chamfer(18.0))
     enc = cq.Workplane("XY").workplane(offset=-101.0).rect(54, 54).extrude(21.0)
     m = m.union(enc)
     m = m.union(cq.Workplane("XY").circle(19.05).extrude(1.6))
@@ -196,10 +199,27 @@ def corner_bracket_20():
             .close().extrude(-W).translate((0, -W / 2, 0)))
 
 
-def micro_switch():
-    """KW12 roller lever micro switch, 28 x 16 x 10."""
-    s = cq.Workplane("XY").box(28, 10, 16).translate((0, 0, 8))
-    return s.union(cq.Workplane("XY").box(24, 2, 2).translate((-2, 0, 18)))
+def kw12():
+    """KW12 / SS-5GL class roller lever micro switch: body 20 x 6.4 x 10,
+    two 2.3 mm holes 9.5 apart, 2.9 above the terminal edge, roller top
+    18 above it. Frame: body bottom (terminal edge) centre on the origin,
+    length along X, mounting face at Y=0 with the body toward +Y, roller
+    up (+Z) near the +X end."""
+    b = cq.Workplane("XY").box(20, 6.4, 10).translate((0, 3.2, 5))
+    for x in (-4.75, 4.75):
+        b = b.cut(cq.Workplane("XZ").center(x, 2.9).circle(1.15).extrude(-6.4))
+    b = b.union(cq.Workplane("XY").box(14, 2.0, 1.0).translate((-1, 3.2, 10.5)))
+    b = b.union(cq.Workplane("XZ").center(6, 15.5).circle(2.5).extrude(-3).translate((0, 1.7, 0)))
+    b = b.union(cq.Workplane("XY").box(2.0, 3.0, 5.0).translate((6, 3.2, 12.5)))
+    for x in (-8, 0, 8):
+        b = b.union(cq.Workplane("XY").box(0.6, 3.0, 4.0).translate((x, 3.2, -2)))
+    return b
+
+
+def u_channel(length, w=25.4, h=25.4, t=1.6):
+    """Aluminium U channel along +X, open on top, bottom on Z=0, centred on Y."""
+    c = cq.Workplane("XY").box(length, w, h).translate((length / 2, 0, h / 2))
+    return c.cut(cq.Workplane("XY").box(length, w - 2 * t, h).translate((length / 2, 0, h / 2 + t)))
 
 
 def barbell_plate(dia, t, hole):
@@ -279,11 +299,12 @@ def laser_module():
 
 
 def hall_module():
-    """A3144 hall switch on a small carrier (KY-003 class, 18.5 x 15 x 1.6
-    board, sensor standing 4 mm). Frame: board underside on Z=0, sensor
-    face up at the centre."""
-    b = cq.Workplane("XY").box(18.5, 15.0, 1.6).translate((0, 0, 0.8))
-    return b.union(cq.Workplane("XY").box(4.0, 3.0, 1.5).translate((0, 0, 2.35)))
+    """Bare A3144 hall switch (TO-92 UA, 4.1 x 3.0 x 1.5) lying flat face
+    up, leads along -X. Frame: body underside on Z=0, centred."""
+    b = cq.Workplane("XY").box(4.1, 3.0, 1.5).translate((0, 0, 0.75))
+    for y in (-1.27, 0, 1.27):
+        b = b.union(cq.Workplane("XY").box(6.0, 0.4, 0.4).translate((-5.05, y, 0.75)))
+    return b
 
 
 def hgr15_rail(length):

@@ -174,8 +174,7 @@ def run(d: Design, log=print):
       f"({lean * (sp.centre_z - d.column_bottom):.1f} mm at the cabinet centre). It turns with the arm, so it is a fixed offset "
       "in the arm's frame and the pointer calibration takes it out.")
     xo = a.r_outer - 20
-    p0 = (0.0, h.stay_anchor_y, h.upper_plate_bottom + h.upper_plate_t + 22.0)
-    p1 = (xo, h.stay_tip_y, d.arm_bottom - 10)
+    p0, p1 = d.stay_points(1)
     Ls = math.dist(p0, p1)
     sin_a = (p0[2] - p1[2]) / Ls
     EA = 100000.0 * math.pi * (h.stay_dia / 2) ** 2      # wire rope, effective E about 100 GPa
@@ -218,8 +217,76 @@ def run(d: Design, log=print):
       "and no R plate screw exits over a rail block: " + ("**OK**" if not probs else "**PROBLEMS**") + "\n")
     for t in probs:
         w(f"- {t}\n")
+    w(overlap_report(d, log))
+    from . import screws as _sc
+    res = _sc.run(build(d, Pose(30, 700, 1140), with_reference=False), log)
+    txt, nbad = _sc.report(res)
+    w("\n" + txt)
     w(fem.report(d))
     return "\n".join(out) + "\n"
+
+
+# parts that are meant to overlap in the model (simplified solids), with the reason
+ALLOWED_OVERLAPS = [
+    (("electronics_enclosure",), ("psu_", "driver_", "estop"), "supplies and driver sit inside the enclosure (drawn as a solid box)"),
+    (("base_",), ("leveling_foot",), "foot stud threads into a T-nut in the bottom slot"),
+    (("z_lead_screw",), ("z_coupler", "z_608", "z_antibacklash_nut"), "lead screw inside the coupler, bearing and nut"),
+    (("r_belt_gt2_6",), ("r_belt_omega",), "the same belt drawn twice (straight run and the loop round the pinion)"),
+    (("phi_pulley", "r_idler", "r_pinion"), ("phi_loop_belt", "r_belt"), "belt teeth in the pulley grooves"),
+    (("stay_eye_bolt", "stay_tip_eye_bolt"), ("stay_rope", "stay_turnbuckle"), "rope and turnbuckle hook through the eye"),
+    (("stay_rope",), ("stay_turnbuckle",), "rope end in the turnbuckle eye"),
+    (("hub_bearing_6008",), ("post_40mm_shaft",), "bearing on the shaft"),
+    (("z_608_bearing",), ("z_top_bearing",), "bearing pressed into its printed cap"),
+]
+
+
+def _allowed(a, b):
+    for pa, pb, why in ALLOWED_OVERLAPS:
+        if (a.startswith(pa) and b.startswith(pb)) or (b.startswith(pa) and a.startswith(pb)):
+            return why
+    return None
+
+
+def overlaps(d: Design, pose=None):
+    """Every pair of parts whose solids overlap by more than 0.5 mm^3."""
+    import itertools
+    m = build(d, pose or Pose(30, 700, 1140), with_reference=False)
+    W = [(p.name, p.world()) for p in m.parts]
+    bbs = [s.BoundingBox() for _, s in W]
+    found = []
+    for i, j in itertools.combinations(range(len(W)), 2):
+        a, b = bbs[i], bbs[j]
+        if a.xmin > b.xmax or b.xmin > a.xmax or a.ymin > b.ymax or b.ymin > a.ymax or a.zmin > b.zmax or b.zmin > a.zmax:
+            continue
+        try:
+            v = W[i][1].intersect(W[j][1]).Volume()
+        except Exception:
+            v = float("nan")
+        if not (abs(v) <= 0.5):
+            found.append((W[i][0], W[j][0], v, _allowed(W[i][0], W[j][0])))
+    return found
+
+
+def overlap_report(d: Design, log=print):
+    rows = []
+    for pose in (Pose(30, 700, 1140), Pose(0, d.r.r_max + 5, d.z.boom_min - 6), Pose(-150, d.r.r_min, d.z.boom_max)):
+        for a, b, v, why in overlaps(d, pose):
+            rows.append((pose, a, b, v, why))
+    bad = [r for r in rows if not r[4]]
+    for r in bad:
+        log(f"  overlap: {r[1]} / {r[2]}: {r[3]:.1f} mm3 at R {r[0].r:.0f} Z {r[0].z:.0f}")
+    L = ["\n## Solid overlaps (whole machine, three poses)\n",
+         "Every pair of parts was intersected at the review pose, at home (R out and Z down, both switches pressed) and at R in, Z up. "
+         + ("No unintended overlaps.\n" if not bad else f"**{len(bad)} unintended overlaps** (listed first).\n"),
+         "| Pose (R, Z) | Parts | Overlap (mm3) | Why it is fine |", "|---|---|---|---|"]
+    seen = set()
+    for pose, a, b, v, why in sorted(rows, key=lambda r: r[4] is not None):
+        key = (a.rstrip("0123456789_+-"), b.rstrip("0123456789_+-"), why)
+        if why and key in seen:
+            continue
+        seen.add(key)
+        L.append(f"| {pose.r:.0f}, {pose.z:.0f} | {a} / {b} | {v:.0f} | " + (why or "**unintended**") + " |")
+    return "\n".join(L) + "\n"
 
 
 _HEAVY = {"ballast": 4.54, "phi_motor": 1.4, "r_motor": 0.35, "z_motor": 0.35, "electronics_enclosure": 0.8,

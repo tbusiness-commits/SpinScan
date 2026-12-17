@@ -179,6 +179,11 @@ class Joints:
     rope_ea: float = 7.5e5               # 4 mm 7x19 stainless: ~7.5 mm^2 metal x 100 GPa
 
 
+def BRACES(d, R):
+    """Brace foot points on the R plate (see assembly)."""
+    return []          # no braces: tested, they add only 2 to 6 % (see build notes)
+
+
 def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
     j = j or Joints()
     f = Frame()
@@ -289,7 +294,7 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
     for sy in (-1, 1):
         f.node(f"out{sy}", (a.r_outer - 20, sy * h.stay_tip_y, zo))
         f.beam("out0", f"out{sy}", E_AL, G_AL, SEC["2020"], RHO_AL, ref=(0, 0, 1), nseg=2)
-        f.node(f"anc{sy}", (0, sy * h.stay_anchor_y, h.upper_plate_bottom + h.upper_plate_t + 22))
+        f.node(f"anc{sy}", d.stay_points(sy)[0])
         f.rigid("upl", f"anc{sy}")
         L = np.linalg.norm(f.xyz[f.n(f"out{sy}")] - f.xyz[f.n(f"anc{sy}")])
         ea = L / (L / j.rope_ea + 1 / j.stay_anchor)
@@ -326,7 +331,7 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
     if Zb > bt:
         f.beam("mb", "mz", E_AL, G_AL, s40, rho_m, ref=(1, 0, 0), nseg=max(1, int((Zb - bt) / 120)))
         f.beam("mz", "mt", E_AL, G_AL, s40, rho_m, ref=(1, 0, 0), nseg=max(1, int((d.mast_top - Zb) / 120)))
-    for k, (x, y) in enumerate(((R + 150, 30), (R, 80), (R, -80))):
+    for k, (x, y) in enumerate(BRACES(d, R)):
         nm = f"bf{k}"
         f.node(nm, (x, y, d.rplate_top))
         f.rigid("car", nm)
@@ -402,7 +407,7 @@ def report(d: Design):
     lines = ["## Frame model: sway, bounce and settle time", "",
              "3D beam model of the whole machine (`scanner_cad/fem.py`): base cross on its feet, steel post on "
              "the drive-plate standoffs, both hub bearings as springs, plywood disc and aluminium root plate, 40x80 arm, "
-             "tension stays, R carriage on two rail blocks, R and PHI belts as springs, 40x40 mast with its braces, Z carriage, "
+             "tension stays, R carriage on two rail blocks, R and PHI belts as springs, 40x40 mast on four corner brackets, Z carriage, "
              "boom and mic, and the 100 lb speaker on the seat. Joint stiffnesses are estimates, so each pose is "
              "solved three times: soft joints (half), nominal, stiff joints (double).", ""]
     lines += ["| Pose (R, Z) | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mic tip stiffness radial / sideways / vertical (N/mm) |",

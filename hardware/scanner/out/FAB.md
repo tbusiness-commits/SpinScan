@@ -99,8 +99,8 @@ Ties the arm, the 4 hub posts and the disc together so the arm's twist goes stra
 | 2 | -60.0 | 60.0 | 5.5 thru (M5 clearance) | M5 x 16 into the tapped 2020 hub post end |
 | 3 | 60.0 | -60.0 | 5.5 thru (M5 clearance) | M5 x 16 into the tapped 2020 hub post end |
 | 4 | 60.0 | 60.0 | 5.5 thru (M5 clearance) | M5 x 16 into the tapped 2020 hub post end |
-| 5 | 0.0 | -88.0 | 6.6 thru (M6 clearance) | stay eye bolt M6, nut + washer below |
-| 6 | 0.0 | 88.0 | 6.6 thru (M6 clearance) | stay eye bolt M6, nut + washer below |
+| 5 | 66.0 | -88.0 | 6.6 thru (M6 clearance) | stay eye bolt M6, nut + washer below |
+| 6 | 66.0 | 88.0 | 6.6 thru (M6 clearance) | stay eye bolt M6, nut + washer below |
 | 7 | 0.0 | 0.0 | 100 thru | upper bearing housing body |
 | 8 | 49.8 | 28.7 | 4.5 thru (M4 clearance) | housing flange M4 x 12, nyloc below |
 | 9 | 0.0 | 57.5 | 4.5 thru (M4 clearance) | housing flange M4 x 12, nyloc below |
@@ -136,12 +136,6 @@ X = radial (outward), Y = tangential. Block holes are countersunk on top: the ma
 | 17 | -100.0 | 0.0 | M6 tap thru (drill 5.0) | mast foot bracket (+R / -R face), M6 x 12 |
 | 18 | -55.0 | -45.0 | M6 tap thru (drill 5.0) | mast foot bracket (side face), M6 x 12 |
 | 19 | -55.0 | 45.0 | M6 tap thru (drill 5.0) | mast foot bracket (side face), M6 x 12 |
-| 20 | 82.0 | 30.0 | M5 tap thru (drill 4.2) | radial brace end, M5 x 12 |
-| 21 | 108.0 | 30.0 | M5 tap thru (drill 4.2) | radial brace end, M5 x 12 |
-| 22 | -55.0 | -93.0 | M5 tap thru (drill 4.2) | side brace end, M5 x 12 |
-| 23 | -55.0 | -67.0 | M5 tap thru (drill 4.2) | side brace end, M5 x 12 |
-| 24 | -55.0 | 67.0 | M5 tap thru (drill 4.2) | side brace end, M5 x 12 |
-| 25 | -55.0 | 93.0 | M5 tap thru (drill 4.2) | side brace end, M5 x 12 |
 
 ### Z front plate (boom side) (`plate_z_front`)
 
@@ -159,8 +153,8 @@ Drawn looking at its outer face (from the axis): X here = tangential, Y = up.
 | 6 | -22.0 | 12.0 | M3 tap thru (drill 2.5) | boom socket, M3 x 10 |
 | 7 | 22.0 | -12.0 | M3 tap thru (drill 2.5) | boom socket, M3 x 10 |
 | 8 | 22.0 | 12.0 | M3 tap thru (drill 2.5) | boom socket, M3 x 10 |
-| 9 | -15.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
-| 10 | 15.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
+| 9 | -27.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
+| 10 | 27.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
 
 ### Z back plate (rail side) (`plate_z_back`)
 
@@ -182,8 +176,8 @@ Drawn looking at its outer face (+R side): X here = tangential, Y = up.
 | 10 | -13.0 | 46.0 | 4.5 thru, 90 deg csk to 9.0 on outer face (M4 flat head) | HGH15CA block, M4 x 10 flat head |
 | 11 | 13.0 | 20.0 | 4.5 thru, 90 deg csk to 9.0 on outer face (M4 flat head) | HGH15CA block, M4 x 10 flat head |
 | 12 | 13.0 | 46.0 | 4.5 thru, 90 deg csk to 9.0 on outer face (M4 flat head) | HGH15CA block, M4 x 10 flat head |
-| 13 | -10.0 | -10.0 | 3.4 thru (M3 clearance) | nut block, M3 x 25 from inside, nut in the block |
-| 14 | 10.0 | -10.0 | 3.4 thru (M3 clearance) | nut block, M3 x 25 from inside, nut in the block |
+| 13 | -14.0 | -11.0 | M4 tap thru (drill 3.3) | Z nut block, M4 x 12 from the block side |
+| 14 | 14.0 | -11.0 | M4 tap thru (drill 3.3) | Z nut block, M4 x 12 from the block side |
 
 ### Drive plate (`plate_drive`)
 

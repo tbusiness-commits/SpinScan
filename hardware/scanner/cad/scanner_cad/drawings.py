@@ -156,7 +156,7 @@ def sheet_carriages(d: Design, out):
     notes = [
         "R carriage: 6 mm aluminium plate on 2 HGH15CA blocks riding an HGR15 rail bolted to the arm top (M4 into T-nuts, "
         "60 pitch). The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm belt clamped at both arm ends (omega drive).",
-        "Mast: 40x40 T-slot on 4 corner brackets, braced by three 2020 struts. HGR15 rail on its outer face.",
+        "Mast: 40x40 T-slot on 4 cast corner brackets (no braces needed: the frame model shows the arm and boom set the sway). HGR15 rail on its outer face.",
         "Laser: serial distance module in a printed cradle under the boom socket (2 x M3 into the Z front plate), beam along the boom, 32 mm below it. Locates the speaker before each scan.",
         "Z carriage: back plate on 2 HGH15CA blocks, front plate tied to it by 4 M5 rods through 71 mm spacers around the mast. Back plate carries the anti-backlash nut; "
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
