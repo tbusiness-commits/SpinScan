@@ -23,7 +23,7 @@ You named McMaster-Carr, Amazon, Home Depot and Lowe's. Prices in the BOM are es
 | 40 mm hardened post | McMaster 6767N144 (750 long, -0.010/0) or the 6112K cut-to-length series | Cut to 704 with an abrasive wheel, chamfer both ends. The case is hard, so a hacksaw won't do. |
 | SHF40 flanges (3), 6008-2RS bearings (2) | Amazon | Buy name-brand 6008-2RS if you can. |
 | HGR15 rails + HGH15CA blocks | Amazon | R: buy 800, cut to 760. Z: buy 1400, cut to 1317. Cut with a thin abrasive disc, keep the factory end as the reference end and deburr. Leave the blocks on the rail (or on their plastic dummy rail) while cutting so no balls fall out. |
-| Plywood hub disc | Home Depot or Lowe's, 2 x 2 ft 18 mm (3/4 in) Baltic birch | Router circle jig or jigsaw and sanding to the line. |
+| Plywood hub disc and speaker seat | Home Depot or Lowe's, one 2 x 2 ft 18 mm (3/4 in) Baltic birch panel | Both circles nest on the one panel (`out/dxf/plywood_hub_disc_610x610.dxf`). Router circle jig, or jigsaw and sand to the line. |
 | Steel base plate, aluminium plates | See section 2 | |
 | Fasteners | Amazon metric assortments, plus McMaster for the long ones (M5 x 90, M8 x 50) | Drop-in spring-ball T-nuts for 8 mm slot (M4, M5, M6, M8) and 6 mm slot (M5). |
 | Motion electronics | Amazon | BTT SKR 2 (flashed with grblHAL), TMC2209 x 2, CL57T + NEMA 23 closed loop, 74AHCT125, PSUs, E-stop. |
@@ -31,16 +31,18 @@ You named McMaster-Carr, Amazon, Home Depot and Lowe's. Prices in the BOM are es
 
 ## 2. Flat parts
 
-Nine flat parts. Each has a fab sheet (PNG) and a DXF with tapped holes on layer DRILL_TAP at tap-drill size and clearance holes on DRILL_THRU.
+Nine flat parts. None needs a laser, waterjet or mill: every one is a rectangle from cut-to-size stock or a plywood circle, then drilling and tapping on a drill press. Each has a fab sheet (PNG, print it 1:1 as a drilling template) and a DXF, so a cutting service or a CNC mill is still an option if you'd rather. In the DXFs tapped holes are on layer DRILL_TAP at tap-drill size and clearance holes on DRILL_THRU.
 
-| Part | Material | How to make it |
-|---|---|---|
-| Hub disc 400 dia | 18 mm Baltic birch | Home Depot/Lowe's panel, router circle jig. Print the fab sheet 1:1 as a drilling template. |
-| R carriage 240 x 200, upper hub 160 x 200, Z front and back 80 x 130 | 6 mm 6061 | McMaster cut-to-size plate or 80 x 6 bar, then drill and tap from the sheets (centre punch, drill press). |
-| Base plate 300 x 300 | 6 mm A36 steel | McMaster cut-to-size, drill and tap. |
-| Speaker seat 300 dia x 8, root plate 260 x 160 x 10 with 132 bore, drive plate (320 disc with motor lobe) | 6061 | Best from a laser or waterjet service using the DXFs. The drive plate lobe and the 132 bore are hard by hand. See open question 1. |
+| Part | Material | How to make it | Why this material holds |
+|---|---|---|---|
+| Hub disc 400 dia | 18 mm Baltic birch | Circle jig on the shared 2 x 2 ft panel | Carries the rim belt; the aluminium root plate above it takes the arm loads. |
+| Speaker seat 290 dia | 18 mm Baltic birch | Same panel, M10 tee nuts pressed in from the top, rubber pad on top | A 445 N speaker standing at the rim stresses it to about 3 MPa (birch is good for about 40) and bends it about 0.1 mm. |
+| Arm root plate 260 x 152 | 6061 bar 3/8 x 6 in (McMaster) | Saw to length, drill, 5-1/4 in (133 mm) hole saw for the bore at low speed with cutting fluid | Stays aluminium: it is what ties the arm to the hub posts. In plywood the sideways sway falls back toward 2 Hz. |
+| Drive plate 432 x 250 | 6 mm (or 1/4 in) 6061, McMaster cut to size | Plain rectangle along the motor direction. Motor slots: drill both ends and file between. Boss slot: two 40 mm hole-saw cuts 12 apart. Shaft hole: 1-5/8 in hole saw | Stays aluminium: it holds tapped M10s for the post flange, the motor slots under belt tension, and a flat face 8 mm under the turning disc. |
+| R carriage 240 x 200, upper hub 160 x 200, Z front and back 80 x 130 | 6 mm 6061 | McMaster cut-to-size plate or 80 x 6 bar, then drill and tap | Precision holes for rail blocks and brackets. |
+| Base plate 300 x 300 | 6 mm A36 steel | McMaster cut-to-size, drill and tap | Ties the post flange, cross and standoffs. |
 
-Hole rules used everywhere: tap drills M3 2.5, M4 3.3, M5 4.2, M6 5.0, M8 6.8, M10 8.5; clearance M3 3.4, M4 4.5, M5 5.5, M6 6.6, M8 9.0, M10 11.0. Positions +/-0.2, outline +/-0.5. The model check confirms every hole pair is at least 1.5 mm apart, every hole is at least 3 mm from an edge, and no carriage screw pokes into a rail block.
+Hole rules used everywhere: tap drills M3 2.5, M4 3.3, M5 4.2, M6 5.0, M8 6.8, M10 8.5; clearance M3 3.4, M4 4.5, M5 5.5, M6 6.6, M8 9.0, M10 11.0. Positions +/-0.2 (centre punch from the 1:1 template, then a drill press), outline +/-0.5. The model check confirms every hole pair is at least 1.5 mm apart, every hole is at least 3 mm from an edge, and no carriage screw pokes into a rail block.
 
 ## 3. Printed parts (Bambu P2S, 256 mm bed)
 
@@ -67,7 +69,7 @@ Print `TEST_bearing_fit_coupon` first, with exactly the settings you will use fo
 | Rails on T-slot | Located by a straightedge | See step 5. |
 | Boom in socket | Slit clamp | One M3 across the slit. |
 
-Torques (into T-nuts or tapped aluminium): M3 1 N.m, M4 2.5 N.m, M5 5 N.m, M6 8 N.m, M8 15 N.m. M10 into the 6 mm tapped drive plate: 12 N.m maximum, with Loctite 243 (only 6 mm of thread).
+Torques (into T-nuts or tapped aluminium): M3 1 N.m, M4 2.5 N.m, M5 5 N.m, M6 8 N.m, M8 15 N.m. M10 into the 6 mm tapped drive plate: 12 N.m maximum, with Loctite 243 (only 6 mm of thread). M10 into the seat's tee nuts: 10 N.m.
 
 ## 5. Assembly order
 
@@ -81,7 +83,7 @@ Torques (into T-nuts or tapped aluminium): M3 1 N.m, M4 2.5 N.m, M5 5 N.m, M6 8 
 8. **Mast.** 4 corner brackets hold it to the carriage plate. Square it with a machinist square on two faces, then fit the 3 braces. Z rail on the outer face (same straightedge method), Z blocks, back plate with the nut block, tie rods and spacers, front plate, lead screw, Z motor mount, top bearing block.
 9. **Stays.** Outrigger under the arm tip, wire rope with thimbles and 2 clips per end, M6 turnbuckles. Square once: put a level on the arm and tighten the turnbuckles evenly until the arm tip is level, with the carriage at mid-travel. Lock nuts on the turnbuckles.
 10. **Boom, laser, mic.** Boom socket and boom, laser bracket, mic holder and mic. Route the R cables in the tray and the Z cables in the drag chain with a service loop at each end.
-11. **Speaker seat.** Seat SHF40 and the 300 seat plate with its rubber pad. Use the two centring gauge bars to put the speaker on the axis.
+11. **Speaker seat.** Seat SHF40, the plywood seat (2 x M10 x 30 from below into its tee nuts) and its rubber pad. Use the two centring gauge bars to put the speaker on the axis.
 12. **Ballast.** 3 plates on the cross arms (the electronics box takes the place of the 4th).
 
 ## 6. Electronics and first power-up
@@ -108,5 +110,4 @@ The **UMIK-1** works for stand checks and room checks, but as a USB mic it has i
 
 ## 9. Open questions
 
-1. Plates: can you use a laser or waterjet service (SendCutSend, OSH Cut, a local shop) for the drive plate, seat plate and root plate? If not, the drive plate can be split into a disc plus a bolted rectangular motor bar that you can cut by hand.
-2. Arm and mast material: the model shows T-slot from McMaster plus steel rails (recommended). The V-slot version is kept at commit d03c1a3.
+None right now. Arm and mast are settled on T-slot plus steel rails (the V-slot version is kept at commit d03c1a3), and all plates can be made by hand.

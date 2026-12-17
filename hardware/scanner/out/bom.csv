@@ -9,9 +9,9 @@ Motion,HGH15CA carriage block,ea,4,0.0,0.0,included with the rails
 Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,Amazon
 Frame,"Barbell plate 10 lb, 1 in hole",ea,3,9.0,27.0,"used, or Amazon; on the cross arms on an M8 stud + T-nut"
 Plates,"Base plate 300 x 300 x 6 steel, holes per FAB.md",ea,1,45.0,45.0,"laser-cut service from DXF, or McMaster cut-to-size steel and drill"
-Plates,"Arm root plate 260 x 160 x 10 aluminium, 132 bore",ea,1,30.0,30.0,laser/waterjet from DXF
-Plates,Drive plate 6 aluminium: 320 dia with PHI motor lobe,ea,1,40.0,40.0,laser/waterjet from DXF (shape too complex to cut by hand)
-Plates,"Speaker seat plate 300 dia x 8 aluminium, 2 x M10 tapped",ea,1,30.0,30.0,laser/waterjet from DXF
+Plates,"Arm root plate: 6061 bar 3/8 x 6 in, 260 long, 132 bore",ea,1,25.0,25.0,"McMaster 6061 bar, saw and drill; 5-1/4 in hole saw"
+Plates,"Drive plate: 6 mm (1/4 in) 6061, 432 x 250 rectangle",ea,1,35.0,35.0,"McMaster cut-to-size plate, drill, tap, file slots"
+Plates,"Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts",ea,1,2.0,2.0,same 2 x 2 ft panel as the hub disc
 Plates,R carriage plate 240 x 200 x 6 aluminium,ea,1,20.0,20.0,"McMaster 6061 cut to size, drill per drawing"
 Plates,Z front plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,"McMaster 6061 bar 80 x 6, cut and drill"
 Plates,Z back plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,same bar
@@ -51,7 +51,7 @@ Electronics,ABS enclosure about 400 x 250 x 90,ea,1,30.0,30.0,Amazon; on the -X 
 Electronics,"E-stop mushroom, latching, 2 x NC contacts",ea,1,15.0,15.0,Amazon
 Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,Amazon
 Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
-Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc
+Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc and speaker seat
 Electronics,BIGTREETECH SKR 2 board (grblHAL),ea,1,55.0,55.0,Amazon
 Electronics,"TMC2209 stepper drivers, pack of 2+ (R and Z)",ea,1,20.0,20.0,Amazon
 Electronics,74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V),ea,1,8.0,8.0,Amazon
@@ -79,7 +79,7 @@ Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
 Printed,home_switch_mount,2,4,flat
 Printed,phi_hall_holder,1,1,flat
 Printed,TEST_bearing_fit_coupon,1,25,"flat, same settings as the hub housings; print first"
-Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, ream the 68 mm pocket"
+Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, pocket size from the fit coupon"
 Printed,hub_bearing_spacer,1,2,"flat, 100 % infill"
 Printed,tray_bracket,6,7,on its side
 Printed,centring_gauge_bar,2,21,"on its side, diagonally on the bed (238 mm diagonal span)"

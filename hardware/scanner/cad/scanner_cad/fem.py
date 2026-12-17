@@ -270,7 +270,8 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
         prev = f"a{k}"
     ia = {x: f"a{k}" for k, x in enumerate(xs)}
     # aluminium root plate (10 thick) ties the arm root rows and the post feet together, ply disc underneath
-    sroot = (10 * 160.0, 160 * 10 ** 3 / 12, 10 * 160 ** 3 / 12, 160 * 10 ** 3 / 3)
+    tr, wr = a.root_plate_t, a.root_w
+    sroot = (tr * wr, wr * tr ** 3 / 12, tr * wr ** 3 / 12, wr * tr ** 3 / 3)
     zr = d.disc_top + a.root_plate_t / 2
     f.node("root", (0, 0, zr)); f.rigid("disc", "root")
     for x in (a.r_inner + 27.5, a.r_inner + 62.5, a.r_inner + 97.5):   # arm bolt rows

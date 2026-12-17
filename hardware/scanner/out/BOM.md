@@ -14,9 +14,9 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Frame | Levelling foot M8 x 60, 40 mm swivel base | 4 | ea | $5.00 | $20.00 | Amazon |
 | Frame | Barbell plate 10 lb, 1 in hole | 3 | ea | $9.00 | $27.00 | used, or Amazon; on the cross arms on an M8 stud + T-nut |
 | Plates | Base plate 300 x 300 x 6 steel, holes per FAB.md | 1 | ea | $45.00 | $45.00 | laser-cut service from DXF, or McMaster cut-to-size steel and drill |
-| Plates | Arm root plate 260 x 160 x 10 aluminium, 132 bore | 1 | ea | $30.00 | $30.00 | laser/waterjet from DXF |
-| Plates | Drive plate 6 aluminium: 320 dia with PHI motor lobe | 1 | ea | $40.00 | $40.00 | laser/waterjet from DXF (shape too complex to cut by hand) |
-| Plates | Speaker seat plate 300 dia x 8 aluminium, 2 x M10 tapped | 1 | ea | $30.00 | $30.00 | laser/waterjet from DXF |
+| Plates | Arm root plate: 6061 bar 3/8 x 6 in, 260 long, 132 bore | 1 | ea | $25.00 | $25.00 | McMaster 6061 bar, saw and drill; 5-1/4 in hole saw |
+| Plates | Drive plate: 6 mm (1/4 in) 6061, 432 x 250 rectangle | 1 | ea | $35.00 | $35.00 | McMaster cut-to-size plate, drill, tap, file slots |
+| Plates | Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts | 1 | ea | $2.00 | $2.00 | same 2 x 2 ft panel as the hub disc |
 | Plates | R carriage plate 240 x 200 x 6 aluminium | 1 | ea | $20.00 | $20.00 | McMaster 6061 cut to size, drill per drawing |
 | Plates | Z front plate 80 x 130 x 6 aluminium | 1 | ea | $8.00 | $8.00 | McMaster 6061 bar 80 x 6, cut and drill |
 | Plates | Z back plate 80 x 130 x 6 aluminium | 1 | ea | $8.00 | $8.00 | same bar |
@@ -56,7 +56,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Electronics | E-stop mushroom, latching, 2 x NC contacts | 1 | ea | $15.00 | $15.00 | Amazon |
 | Electronics | 24 V 150 W supply (Mean Well LRS-150-24) | 1 | ea | $25.00 | $25.00 | Amazon |
 | Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | from the panel below |
-| Plywood | 18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel | 1 | ea | $20.00 | $20.00 | Home Depot / Lowe's; hub disc |
+| Plywood | 18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel | 1 | ea | $20.00 | $20.00 | Home Depot / Lowe's; hub disc and speaker seat |
 | Electronics | BIGTREETECH SKR 2 board (grblHAL) | 1 | ea | $55.00 | $55.00 | Amazon |
 | Electronics | TMC2209 stepper drivers, pack of 2+ (R and Z) | 1 | ea | $20.00 | $20.00 | Amazon |
 | Electronics | 74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V) | 1 | ea | $8.00 | $8.00 | Amazon |
@@ -69,7 +69,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Measurement | iSEMcon EMX-7150 measurement mic (XLR, individually calibrated) | 1 | ea | $337.50 | $337.50 | Rational Acoustics list price; keep the UMIK-1 for stand checks |
 | Measurement | Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing) | 1 | ea | $90.00 | $90.00 | Amazon |
 | Measurement | XLR cable 6 m + short TRS loopback cable | 1 | ea | $20.00 | $20.00 | Amazon |
-| | **Total** | | | | **$1874** | |
+| | **Total** | | | | **$1836** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -88,7 +88,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | home_switch_mount | 2 | 4 | flat |
 | phi_hall_holder | 1 | 1 | flat |
 | TEST_bearing_fit_coupon | 1 | 25 | flat, same settings as the hub housings; print first |
-| hub_bearing_housing | 2 | 94 | flange down, 100 % infill, ream the 68 mm pocket |
+| hub_bearing_housing | 2 | 94 | flange down, 100 % infill, pocket size from the fit coupon |
 | hub_bearing_spacer | 1 | 2 | flat, 100 % infill |
 | tray_bracket | 6 | 7 | on its side |
 | centring_gauge_bar | 2 | 21 | on its side, diagonally on the bed (238 mm diagonal span) |

@@ -30,7 +30,7 @@ def schedule(d: Design):
     add("Stand", "Drive plate onto the standoffs", 4, "M8 x 16 FHCS", "", "flush: the disc runs 8 mm above")
     add("Stand", "SHF40 base flange to base plate (tapped M10)", 2, "M10 x 20 SHCS", "M10 washer", "16 flange + 4 thread (plate is 6)")
     add("Stand", "SHF40 drive flange, from below into the tapped drive plate", 2, "M10 x 20 SHCS", "M10 washer", "16 flange + 4; tip stays below the plate top")
-    add("Stand", "SHF40 seat flange, from below into the tapped seat plate", 2, "M10 x 20 SHCS", "M10 washer", "16 flange + 4; seat top stays flat")
+    add("Stand", "SHF40 seat flange, from below into tee nuts in the plywood seat", 2, "M10 x 30 SHCS", "M10 washer, M10 tee nut", "16 flange + 14 into the tee nut; tip stays below the seat top")
     add("Stand", "Levelling feet into the cross bottom slots", 4, "M8 levelling foot (stud 30+, bought)", "slot-8 M8 T-nut, M8 jam nut", "stud threads 10 into the T-nut")
     add("Stand", "Ballast plates on the cross arms", 3, "M8 x 50 SHCS", "2 x M8 fender washer 32 OD, slot-8 M8 T-nut", "28 plate + washers + T-nut")
     add("Stand", "Electronics enclosure to the -X cross arm", 4, "M5 x 12 BHCS", "M5 washer, slot-8 M5 T-nut", "")

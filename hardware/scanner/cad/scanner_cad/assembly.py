@@ -144,29 +144,11 @@ def segment_band(points, w, h):
 # --------------------------------------------------------------------------
 
 def drive_plate(d):
-    """Collar plate with a lobe that carries the PHI motor (one laser-cut
-    6 mm aluminium part). Z=0 on its underside. The lobe points along the
-    motor angle; the motor hangs below on 4 radial slots (+/-6 mm belt
-    adjustment), its boss and pulley pass through a slot."""
-    c, ph = d.column, d.phi
-    Cd, t = d.phi_motor_centre_dist, c.collar_t
-    p23 = 47.14 / 2
-    reach = Cd + p23 + 6 + 6 + 2 + 16 + 8          # to the outer end of the tension block + margin
-    lobe = (cq.Workplane("XY").center((reach - 20 + 100) / 2, 0).rect(reach - 20 - 100, 80).extrude(t)
-            .union(cq.Workplane("XY").center(reach - 40, 0).circle(40).extrude(t)))
-    lobe = lobe.cut(cq.Workplane("XY").center(Cd, 0).slot2D(40 + 12, 40).extrude(t))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            lobe = lobe.cut(cq.Workplane("XY").center(Cd + sx * p23, sy * p23).slot2D(12 + 5.5, 5.5).extrude(t))
-    bx = Cd + p23 + 6 + 6 + 2 + 8
-    for sy in (-1, 1):
-        lobe = lobe.cut(cq.Workplane("XY").center(bx, sy * 11.0).circle(2.75).extrude(t))
-    lobe = lobe.rotate((0, 0, 0), (0, 0, 1), ph.motor_angle_deg)
-    plate_ = disc(c.collar_dia, t).union(lobe).cut(cq.Workplane("XY").circle(20.5).extrude(t))
-    part = hl.FlatPart("plate_drive", "Drive plate", "6061 aluminium", t, ("rect", 1, 1), hl.drive_plate_holes(d))
-    cutter = hl.make_plate(hl.FlatPart("", "", "", t, ("circle", 2 * reach + 400), part.holes))
-    blank = cq.Workplane("XY").circle(reach + 200).extrude(t)
-    return plate_.cut(blank.cut(cutter))
+    """Drive plate: a plain 6 mm aluminium rectangle along the PHI motor
+    direction (hand-cuttable). Z=0 on its underside. The motor hangs below on
+    4 radial slots (+/-6 mm belt adjustment), its boss and pulley pass
+    through a slot."""
+    return hl.make_plate(hl.drive_plate_part(d)).rotate((0, 0, 0), (0, 0, 1), d.phi.motor_angle_deg)
 
 def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     pose = pose or Pose()

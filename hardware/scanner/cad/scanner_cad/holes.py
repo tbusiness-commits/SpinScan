@@ -124,10 +124,12 @@ def drive_plate_holes(d: Design):
 
 def top_plate(d: Design):
     c = d.column
-    hs = [Hole(x, 0, "tap", "M10", note="SHF40 seat flange, M10 x 20 from below") for x in (-40, 40)]
-    return FlatPart("plate_top", "Speaker seat plate", "6061 aluminium", c.top_plate_t,
-                    ("circle", c.top_plate_dia), hs,
-                    notes="Top face flat (no screw heads); engrave or scribe the centre cross for the centring gauge.")
+    hs = [Hole(x, 0, "bore", dia=14.0, note="M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below")
+          for x in (-40, 40)]
+    return FlatPart("plate_top", "Speaker seat", "18 mm (3/4 in) Baltic birch plywood", c.top_plate_t,
+                    ("circle", c.top_plate_dia), hs, process="cut on the same 2 x 2 ft panel as the hub disc with the "
+                    "router circle jig (or jigsaw and sand to the line); drill on a drill press",
+                    notes="Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cross for the centring gauge.")
 
 
 def hub_upper_plate(d: Design):
@@ -175,8 +177,10 @@ def root_plate(d: Design):
            for sx in (-1, 1) for sy in (-1, 1)]
     hs += [Hole(x, y, "thru", "M6", note="arm: M6 x 35 from below the disc into a slot-8 M6 T-nut") for x, y in arm_root_holes(d)]
     hs += [Hole(-73, sy * 30, "thru", "M5", note="M5 x 35 from below the disc, nyloc on top") for sy in (-1, 1)]
-    return FlatPart("plate_arm_root", "Arm root plate", "6061 aluminium", a.root_plate_t,
+    return FlatPart("plate_arm_root", "Arm root plate", "6061 bar, 3/8 x 6 in", a.root_plate_t,
                     ("box", a.root_x0, -a.root_w / 2, a.root_x1, a.root_w / 2), hs,
+                    process="saw the bar to 260; drill the holes; cut the 132 bore with a 5-1/4 in (133 mm) hole saw "
+                            "in a drill press at low speed with cutting fluid",
                     notes="Ties the arm, the 4 hub posts and the disc together so the arm's twist goes straight "
                           "into the posts and both bearings, not through the plywood alone.")
 
@@ -233,29 +237,28 @@ def all_parts(d: Design, arm_holes=None):
 
 
 def drive_plate_part(d: Design):
-    """Drive plate as a fab part: disc + motor lobe (outline taken from the
-    3D model), with the motor slots and tension block holes listed."""
+    """Drive plate in its own frame (x toward the PHI motor): a plain
+    rectangle of 6 mm aluminium, with the motor slots and tension holes."""
+    c = d.column
     Cd, ang = d.phi_motor_centre_dist, math.radians(d.phi.motor_angle_deg)
     p23 = 47.14 / 2
-    ca, sa = math.cos(ang), math.sin(ang)
-    R = lambda x, y: (x * ca - y * sa, x * sa + y * ca)
-    hs = list(drive_plate_holes(d))
-    hs.append(Hole(0, 0, "bore", dia=41.0, note="shaft clearance (40 h6 shaft)"))
+    ca, sa = math.cos(-ang), math.sin(-ang)
+    hs = []
+    for h in drive_plate_holes(d):          # world frame -> plate frame
+        hs.append(Hole(h.x * ca - h.y * sa, h.x * sa + h.y * ca, h.kind, h.size, h.dia, h.depth, h.cb_dia, h.side, h.note))
+    hs.append(Hole(0, 0, "bore", dia=41.0, note="shaft clearance: 1-5/8 in (41 mm) hole saw"))
     bx = Cd + p23 + 6 + 6 + 2 + 8
-    for sy in (-1, 1):
-        x, y = R(bx, sy * 11.0)
-        hs.append(Hole(x, y, "thru", "M5", note="tension block, M5 x 25 + nyloc"))
-    sl = []
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            cx, cy = Cd + sx * p23, sy * p23
-            a0, a1 = R(cx - 6, cy), R(cx + 6, cy)
-            sl.append(Slot(*a0, *a1, 5.5, "NEMA 23 screw slot, +/-6 mm belt adjust"))
-    a0, a1 = R(Cd - 6, 0), R(Cd + 6, 0)
-    sl.append(Slot(*a0, *a1, 40.0, "motor boss and pulley pass-through"))
-    return FlatPart("plate_drive", "Drive plate (motor lobe)", "6061 aluminium", d.column.collar_t, ("model",), hs, sl,
-                    process="laser or waterjet cut from dxf/fab/plate_drive.dxf, then tap the M3 and M10 holes",
-                    notes="Outline is the 320 disc plus the motor lobe; use the DXF for cutting.")
+    hs += [Hole(bx, sy * 11.0, "thru", "M5", note="tension block, M5 x 25 + nyloc") for sy in (-1, 1)]
+    sl = [Slot(Cd + sx * p23 - 6, sy * p23, Cd + sx * p23 + 6, sy * p23, 5.5,
+               "NEMA 23 screw slot, +/-6 mm belt adjust: drill 5.5 at each end, chain drill and file")
+          for sx in (-1, 1) for sy in (-1, 1)]
+    sl.append(Slot(Cd - 6, 0, Cd + 6, 0, 40.0, "motor boss and pulley: two 40 mm hole-saw cuts 12 apart, file the flats"))
+    reach = Cd + p23 + 6 + 6 + 2 + 16 + 8
+    return FlatPart("plate_drive", "Drive plate", "6 mm 6061 plate (or 1/4 in)", c.collar_t,
+                    ("box", -c.drive_plate_back, -c.drive_plate_w / 2, round(reach), c.drive_plate_w / 2), hs, sl,
+                    process="McMaster cut-to-size rectangle; drill and tap per the table; slots as noted",
+                    notes=f"Drawn in the plate's own frame: +X points at the PHI motor, {d.phi.motor_angle_deg:g} deg "
+                          "from the scanner's +X, between two cross arms.")
 
 
 # --------------------------------------------------------------------------

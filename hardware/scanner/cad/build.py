@@ -54,16 +54,14 @@ def main():
     os.makedirs(os.path.join(OUT, "dxf"), exist_ok=True)
     info = cut.plywood_sheet(d, os.path.join(OUT, "dxf", "plywood_hub_disc_610x610.dxf"))
     print("plywood nest:", info)
-    cut.drive_plate_dxf(d, os.path.join(OUT, "dxf", "drive_plate.dxf"))
-    old = os.path.join(OUT, "dxf", "plates.dxf")
-    if os.path.exists(old):
-        os.remove(old)                                      # replaced by dxf/fab/*.dxf
+    for old in ("plates.dxf", "drive_plate.dxf"):
+        if os.path.exists(os.path.join(OUT, "dxf", old)):
+            os.remove(os.path.join(OUT, "dxf", old))                                      # replaced by dxf/fab/*.dxf
 
     # fabrication: per-part hole/tap sheets + DXFs, fasteners, wiring
     from scanner_cad import holes, fab, fasteners, wiring
-    from scanner_cad.assembly import drive_plate
     parts = holes.all_parts(d) + [holes.drive_plate_part(d)]
-    outlines = {"plate_drive": fab.model_outline(drive_plate(d), d.column.collar_t / 2)}
+    outlines = {}
     fab_png = os.path.join(OUT, "drawings", "fab")
     fab_dxf = os.path.join(OUT, "dxf", "fab")
     for sub in (fab_png, fab_dxf):

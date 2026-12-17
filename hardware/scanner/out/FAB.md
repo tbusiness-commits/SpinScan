@@ -27,16 +27,16 @@ Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges.
 | 13 | -125.0 | -20.0 | 9.0 thru (M8 clearance) | standoff stud M8 x 30 set screw into slot-8 T-nut |
 | 14 | 20.0 | -125.0 | 9.0 thru (M8 clearance) | standoff stud M8 x 30 set screw into slot-8 T-nut |
 
-### Speaker seat plate (`plate_top`)
+### Speaker seat (`plate_top`)
 
-6061 aluminium, 300 dia x 8 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
+18 mm (3/4 in) Baltic birch plywood, 290 dia x 18 mm, qty 1. cut on the same 2 x 2 ft panel as the hub disc with the router circle jig (or jigsaw and sand to the line); drill on a drill press.
 
-Top face flat (no screw heads); engrave or scribe the centre cross for the centring gauge.
+Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cross for the centring gauge.
 
 | # | X | Y | Callout | What fixes here |
 |---|---|---|---|---|
-| 1 | -40.0 | 0.0 | M10 tap thru (drill 8.5) | SHF40 seat flange, M10 x 20 from below |
-| 2 | 40.0 | 0.0 | M10 tap thru (drill 8.5) | SHF40 seat flange, M10 x 20 from below |
+| 1 | -40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
+| 2 | 40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
 
 ### Hub disc (`ply_hub_disc`)
 
@@ -69,7 +69,7 @@ Rim diameter 400.35 is set for 634 GT2 teeth: sand to the line, check with a tap
 
 ### Arm root plate (`plate_arm_root`)
 
-6061 aluminium, see DXF x 10 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
+6061 bar, 3/8 x 6 in, see DXF x 9.525 mm, qty 1. saw the bar to 260; drill the holes; cut the 132 bore with a 5-1/4 in (133 mm) hole saw in a drill press at low speed with cutting fluid.
 
 Ties the arm, the 4 hub posts and the disc together so the arm's twist goes straight into the posts and both bearings, not through the plywood alone.
 
@@ -185,27 +185,27 @@ Drawn looking at its outer face (+R side): X here = tangential, Y = up.
 | 13 | -10.0 | -10.0 | 3.4 thru (M3 clearance) | nut block, M3 x 25 from inside, nut in the block |
 | 14 | 10.0 | -10.0 | 3.4 thru (M3 clearance) | nut block, M3 x 25 from inside, nut in the block |
 
-### Drive plate (motor lobe) (`plate_drive`)
+### Drive plate (`plate_drive`)
 
-6061 aluminium, see DXF x 6 mm, qty 1. laser or waterjet cut from dxf/fab/plate_drive.dxf, then tap the M3 and M10 holes.
+6 mm 6061 plate (or 1/4 in), see DXF x 6 mm, qty 1. McMaster cut-to-size rectangle; drill and tap per the table; slots as noted.
 
-Outline is the 320 disc plus the motor lobe; use the DXF for cutting.
+Drawn in the plate's own frame: +X points at the PHI motor, 45 deg from the scanner's +X, between two cross arms.
 
 | # | X | Y | Callout | What fixes here |
 |---|---|---|---|---|
-| 1 | -40.0 | 0.0 | M10 tap thru (drill 8.5) | SHF40 drive flange, M10 x 20 from below |
-| 2 | 40.0 | 0.0 | M10 tap thru (drill 8.5) | SHF40 drive flange, M10 x 20 from below |
-| 3 | 125.0 | 20.0 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
-| 4 | -20.0 | 125.0 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
-| 5 | -125.0 | -20.0 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
-| 6 | 20.0 | -125.0 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
-| 7 | -12.0 | -147.0 | M3 tap thru (drill 2.5) | PHI home hall sensor holder |
-| 8 | 12.0 | -147.0 | M3 tap thru (drill 2.5) | PHI home hall sensor holder |
-| 9 | 0.0 | 0.0 | 41 thru | shaft clearance (40 h6 shaft) |
-| 10 | 213.3 | 197.7 | 5.5 thru (M5 clearance) | tension block, M5 x 25 + nyloc |
-| 11 | 197.7 | 213.3 | 5.5 thru (M5 clearance) | tension block, M5 x 25 + nyloc |
-| slot | 169.0 to 177.5 | 135.7 to 144.2 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust |
-| slot | 135.7 to 144.2 | 169.0 to 177.5 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust |
-| slot | 202.4 to 210.9 | 169.0 to 177.5 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust |
-| slot | 169.0 to 177.5 | 202.4 to 210.9 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust |
-| slot | 169.0 to 177.5 | 169.0 to 177.5 | 40 wide slot | motor boss and pulley pass-through |
+| 1 | -28.3 | 28.3 | M10 tap thru (drill 8.5) | SHF40 drive flange, M10 x 20 from below |
+| 2 | 28.3 | -28.3 | M10 tap thru (drill 8.5) | SHF40 drive flange, M10 x 20 from below |
+| 3 | 102.5 | -74.2 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
+| 4 | 74.2 | 102.5 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
+| 5 | -102.5 | 74.2 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
+| 6 | -74.2 | -102.5 | 9.0 thru, 90 deg csk to 17.9 on top (M8 flat head) | M8 x 16 flat head into the standoff (flush: disc runs 8 mm above) |
+| 7 | -112.4 | -95.5 | M3 tap thru (drill 2.5) | PHI home hall sensor holder |
+| 8 | -95.5 | -112.4 | M3 tap thru (drill 2.5) | PHI home hall sensor holder |
+| 9 | 0.0 | 0.0 | 41 thru | shaft clearance: 1-5/8 in (41 mm) hole saw |
+| 10 | 290.6 | -11.0 | 5.5 thru (M5 clearance) | tension block, M5 x 25 + nyloc |
+| 11 | 290.6 | 11.0 | 5.5 thru (M5 clearance) | tension block, M5 x 25 + nyloc |
+| slot | 215.5 to 227.5 | -23.6 to -23.6 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust: drill 5.5 at each end, chain drill and file |
+| slot | 215.5 to 227.5 | 23.6 to 23.6 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust: drill 5.5 at each end, chain drill and file |
+| slot | 262.6 to 274.6 | -23.6 to -23.6 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust: drill 5.5 at each end, chain drill and file |
+| slot | 262.6 to 274.6 | 23.6 to 23.6 | 5.5 wide slot | NEMA 23 screw slot, +/-6 mm belt adjust: drill 5.5 at each end, chain drill and file |
+| slot | 239.1 to 251.1 | 0.0 to 0.0 | 40 wide slot | motor boss and pulley: two 40 mm hole-saw cuts 12 apart, file the flats |

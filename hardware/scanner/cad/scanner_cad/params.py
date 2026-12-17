@@ -84,11 +84,13 @@ class Column:
     post_dia: float = 40.0             # h6 chrome shaft, bought cut to length
     collar_bottom: float = 173.0       # underside of the 6 mm drive plate (sets PHI belt height)
     collar_t: float = 6.0
-    collar_dia: float = 320.0
+    collar_dia: float = 320.0          # (old round drive plate, unused)
+    drive_plate_w: float = 250.0       # drive plate: plain rectangle along the PHI motor direction
+    drive_plate_back: float = 125.0    # from the axis away from the motor
     standoff_r: float = 125.0          # 4 standoffs tie the drive plate to the base plate
-    top_plate_bottom: float = 779.0    # speaker seat plate, on an SHF40 under it
-    top_plate_dia: float = 300.0
-    top_plate_t: float = 8.0
+    top_plate_bottom: float = 769.0    # speaker seat plate, on an SHF40 under it
+    top_plate_dia: float = 290.0       # 18 mm birch: nests with the hub disc on one 2 x 2 ft panel
+    top_plate_t: float = 18.0
     rubber_t: float = 3.0
     shf_flange_t: float = 16.0         # SHF40: flange 102 x 67 x 16, boss 56 dia, 40 overall
     shf_height: float = 40.0
@@ -136,10 +138,10 @@ class Phi:
 @dataclass
 class Arm:
     r_inner: float = 70.0              # inner end of the arm (clears the hub housing)
-    root_plate_t: float = 10.0         # aluminium root plate on the disc: carries the arm and the 4 hub posts
+    root_plate_t: float = 9.525        # aluminium root plate on the disc: carries the arm and the 4 hub posts
     root_x0: float = -80.0             # root plate extent (machine frame at PHI 0), inside the disc rim
     root_x1: float = 180.0
-    root_w: float = 160.0
+    root_w: float = 152.4              # 6061 bar 3/8 x 6 in
     root_hole: float = 132.0           # clears the lower bearing housing flange (130)
     length: float = 1080.0             # 40 x 80 T-slot (8 mm slot, 40 series), lying flat (80 wide, 40 tall)
     width: float = 80.0

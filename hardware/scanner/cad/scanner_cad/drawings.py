@@ -106,7 +106,7 @@ def sheet_stand(d: Design, out):
     R.dim(ax, v, (80, 0, d.disc_bottom), (80, 0, d.hub.upper_plate_bottom + d.hub.upper_plate_t), -120,
           f"{d.hub.upper_plate_bottom + d.hub.upper_plate_t - d.disc_bottom:.0f} hub")
     R.dim(ax, v, (-d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), (d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), 0, "400.35 hub disc")
-    R.dim(ax, v, (-d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), (d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), 0, "200 top plate")
+    R.dim(ax, v, (-d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), (d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), 0, f"{d.column.top_plate_dia:.0f} seat")
     ax2 = _ax(fig, [0.52, 0.42, 0.47, 0.50], "PHI drive, plan")
     mesh2 = [x for x in stand if not x[0].name.startswith(("arm_4080", "arm_root", "r_rail", "top_", "seat", "electronics", "psu", "driver", "estop", "hub_post", "hub_upper", "hub_bearing_housing_upper", "hub_bearing_6008_upper", "stay"))]
     R.draw(ax2, mesh2, "top", (120, 120, 0), 330, (1300, 1000))

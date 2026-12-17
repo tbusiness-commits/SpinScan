@@ -27,25 +27,23 @@ def _arc_poly(msp, ri, ro, a0, a1, ox, oy, rot):
 
 
 def plywood_sheet(d: Design, path):
-    """Hub disc on a 610 x 610 (2 x 2 ft) 18 mm birch panel."""
+    """Hub disc and speaker seat nested on one 610 x 610 (2 x 2 ft) 18 mm
+    birch panel. Outlines only: the holes are in dxf/fab/ply_hub_disc.dxf and
+    dxf/fab/plate_top.dxf (same origins as the circle centres here)."""
+    import math as _m
     doc = _new(); msp = doc.modelspace()
     msp.add_lwpolyline([(0, 0), (610, 0), (610, 610), (0, 610)], close=True, dxfattribs={"layer": "SHEET"})
-    hub_r = d.phi.disc_rim_dia / 2
-    hx, hy = 305, 305
-    msp.add_circle((hx, hy), hub_r, dxfattribs={"layer": "CUT"})
-    msp.add_circle((hx, hy), d.phi.disc_hole / 2, dxfattribs={"layer": "CUT"})
-    for k in range(6):   # arm bolts, M5, along the arm footprint
-        msp.add_circle((hx + 90 + (k // 2) * 35, hy + (-25 if k % 2 else 25)), 2.75, dxfattribs={"layer": "HOLES"})
-    for k in range(6):   # lower bearing housing flange, M4
-        an = math.radians(k * 60 + 30)
-        msp.add_circle((hx + 57.5 * math.cos(an), hy + 57.5 * math.sin(an)), 2.2, dxfattribs={"layer": "HOLES"})
-    for sx in (-1, 1):   # hub posts, M5 into the 2020 centre bores
-        for sy in (-1, 1):
-            msp.add_circle((hx + sx * d.hub.post_xy, hy + sy * d.hub.post_xy), 2.75, dxfattribs={"layer": "HOLES"})
-    msp.add_text("HUB DISC 400.35 (634 GT2 teeth on the rim)", dxfattribs={"layer": "ENGRAVE", "height": 12}).set_placement((hx - 150, hy - 60))
+    hub_r, seat_r = d.phi.disc_rim_dia / 2, d.column.top_plate_dia / 2
+    h = (6 + hub_r, 6 + hub_r)
+    s_ = (610 - 6 - seat_r, 610 - 6 - seat_r)
+    for (cx, cy), r in ((h, hub_r), (s_, seat_r)):
+        msp.add_circle((cx, cy), r, dxfattribs={"layer": "CUT"})
+        msp.add_circle((cx, cy), 2.0, dxfattribs={"layer": "ENGRAVE"})      # centre mark for the circle jig
+    msp.add_text("HUB DISC (634 GT2 teeth on the rim)", dxfattribs={"layer": "ENGRAVE", "height": 10}).set_placement((h[0] - 120, h[1] - 40))
+    msp.add_text("SPEAKER SEAT", dxfattribs={"layer": "ENGRAVE", "height": 10}).set_placement((s_[0] - 50, s_[1] - 40))
+    gap = _m.hypot(s_[0] - h[0], s_[1] - h[1]) - hub_r - seat_r
     doc.saveas(path)
-    return {"panel": "610 x 610", "hub_disc": 2 * hub_r, "fits": 2 * hub_r + 20 < 610}
-
+    return {"panel": "610 x 610", "hub_disc": 2 * hub_r, "seat": 2 * seat_r, "gap_between": round(gap, 1), "fits": gap >= 6}
 
 def plates(d: Design, path):
     """All metal plates on one drawing, each with its outline and holes."""
