@@ -54,17 +54,17 @@ def _sweep_one(args):
 def poses(d: Design):
     sp = d.speaker
     cr = sp.corner_radius
-    neck_r = 20 + 40 + 3           # neck corner brackets reach ~63 mm
+    neck_r = 63.0                  # SHF40 seat flange corner reaches ~61 mm
     wz = sp.bottom_z + sp.woofer_z_from_bottom
     pz = sp.bottom_z + sp.rear_port_z_from_bottom
     gap = 8.0
     return [
         ("Side shell, outer layer at a corner (r = corner + 80)", Pose.for_mic(d, 45 + math.degrees(math.atan2(sp.width, sp.depth)) - 45, cr + 80, sp.centre_z)),
-        ("Side shell, inner layer, front baffle (r = 225 + 30)", Pose.for_mic(d, 0, sp.depth / 2 + 30, sp.centre_z)),
+        (f"Side shell, inner layer, front baffle (r = {sp.depth / 2:.0f} + 30)", Pose.for_mic(d, 0, sp.depth / 2 + 30, sp.centre_z)),
         ("Top cap on the axis, inner layer (top + 30)", Pose.for_mic(d, 0, 0, sp.top_z + 30)),
         ("Top cap on the axis, outer layer (top + 80)", Pose.for_mic(d, 0, 0, sp.top_z + 80)),
-        ("Bottom cap, outer layer next to the neck (bottom - 80)", Pose.for_mic(d, 0, neck_r + 30, sp.bottom_z - 80)),
-        ("Bottom cap, inner layer next to the neck (bottom - 30)", Pose.for_mic(d, 0, neck_r + 30, sp.bottom_z - 30)),
+        ("Bottom cap, outer layer next to the seat flange (bottom - 80)", Pose.for_mic(d, 0, neck_r + 30, sp.bottom_z - 80)),
+        ("Bottom cap, inner layer next to the seat flange (bottom - 30)", Pose.for_mic(d, 0, neck_r + 30, sp.bottom_z - 30)),
         ("Near-field bass pass: woofer, 8 mm from the dust cap", Pose.for_mic(d, 0, sp.depth / 2 + gap, wz)),
         ("Near-field bass pass: rear port mouth, 8 mm", Pose.for_mic(d, 180, sp.depth / 2 + gap, pz)),
         ("Near-field: side-mounted woofer, 8 mm", Pose.for_mic(d, 90, sp.width / 2 + gap, sp.centre_z)),
@@ -100,7 +100,7 @@ def run(d: Design, log=print):
     w(f"- Mic radius range: {mic_min:.0f} to {mic_max:.0f} (needs below 0 for the cap centre and at least {need_r:.0f} for the outer layer at the cabinet corners): "
       + ("OK" if mic_min <= 0 and mic_max >= need_r else "**FAIL**"))
     zlo, zhi = sp.bottom_z - 80, sp.top_z + 80
-    w(f"- Mic height range: {z.boom_min:.0f} to {z.boom_max:.0f} (needs {zlo:.0f} to {zhi:.0f} for the 0.6 m box at mid-height): "
+    w(f"- Mic height range: {z.boom_min:.0f} to {z.boom_max:.0f} (needs {zlo:.0f} to {zhi:.0f} for the {sp.height / 1000:.1f} m box): "
       + ("OK" if z.boom_min <= zlo and z.boom_max >= zhi else "**FAIL**"))
     w(f"- Z travel {z.boom_max - z.boom_min:.0f}; lead screw {z.screw_len:.0f} from {z.screw_bottom:.0f} to {z.screw_bottom + z.screw_len:.0f}.")
     w(f"- R travel {r.r_max - r.r_min:.0f} (mast centre {r.r_min:.0f} to {r.r_max:.0f}).\n")
@@ -157,7 +157,7 @@ def run(d: Design, log=print):
 
     w("\n## Stiffness and accuracy estimates (hand calculations)\n")
     E_al = 69000.0
-    I_2040_strong, I_2040_weak = 70000.0, 20000.0          # mm^4, V-slot 2040 approx
+    I_2040_strong, I_2040_weak = (70000.0, 20000.0) if z.mast_d < 30 else (110000.0, 110000.0)  # mm^4, V-slot 2040 / 4040 approx
     Lm = d.mast_top - (d.mast_bottom + z.brace_top)
     m_top = 0.9                                           # kg: Z carriage, boom, mic, top bearing
     for lab, I in (("tangential (along PHI)", I_2040_strong), ("radial", I_2040_weak)):
@@ -193,4 +193,54 @@ def run(d: Design, log=print):
     Lb = d.boom.tube_len + d.boom.holder_len
     sag = 1.0 * Lb ** 3 / (3 * E_cf * I_t)
     w(f"- Boom sag with about 100 g of mic and holder at the tip: {sag:.1f} mm (constant, so it calibrates out with the pointer).")
+
+    # ---- speaker load and tipping ------------------------------------------------
+    w("\n## Speaker load and tipping\n")
+    Wsp = sp.mass_kg * 9.81
+    w(f"- Speaker: {sp.mass_kg:.1f} kg ({sp.mass_kg * 2.2046:.0f} lb), {Wsp:.0f} N on the seat plate. It rests on the SHF40 seat flange; "
+      "a 40 mm shaft collar clamped under the flange is a positive stop if the flange clamp ever slips.")
+    mp = build(d, Pose(45, r.r_max, z.boom_max))
+    tot = {"fixed": [0.0, 0.0, 0.0], "moving": [0.0, 0.0, 0.0]}
+    for q in mp.parts:
+        if q.group in tot:
+            mm = _mass(q)
+            c = q.world().Center()
+            t = tot[q.group]
+            t[0] += mm; t[1] += mm * c.x; t[2] += mm * c.y
+    Wt = tot["fixed"][0] + tot["moving"][0] + sp.mass_kg
+    e = (tot["fixed"][1] + tot["moving"][1] + tot["fixed"][2] + tot["moving"][2]) / Wt / math.sqrt(2)
+    edge = (d.base.cross_len / 2 - 40) / math.sqrt(2)
+    F = Wt * 9.81 * (edge - e) / sp.centre_z
+    w(f"- Rough masses from the model: stand {tot['fixed'][0]:.0f} kg (incl. {4 * 4.54:.0f} kg of ballast), moving machine "
+      f"{tot['moving'][0]:.0f} kg, speaker {sp.mass_kg:.0f} kg: {Wt:.0f} kg in all.")
+    w(f"- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits {e:.0f} mm toward the arm; "
+      f"the edge between the feet is {edge:.0f} mm from the axis. A sideways push of about {F:.0f} N ({F / 9.81:.0f} kgf) at the "
+      "cabinet centre would tip it. Fine in use, but don't lean on the speaker.")
     return "\n".join(out) + "\n"
+
+
+_HEAVY = {"ballast": 4.54, "phi_motor": 1.4, "r_motor": 0.35, "z_motor": 0.35, "electronics_enclosure": 0.8,
+          "psu_36V": 0.75, "psu_24V": 0.6, "driver_CL57T": 0.3, "leveling_foot": 0.15}
+
+
+def _mass(q):
+    """Rough part mass in kg: catalog figures for dense bought parts, volume times density for the rest."""
+    n = q.name
+    for k, v in _HEAVY.items():
+        if n.startswith(k):
+            return v
+    if n.startswith("reference_speaker"):
+        return 0.0
+    if "SHF" in n:
+        rho = 2.7
+    elif n.startswith(("post_", "base_plate", "z_lead", "b6008", "b608", "seat_stop")):
+        rho = 7.85
+    elif q.kind in ("extrusion", "plate"):
+        rho = 2.7
+    elif q.kind == "printed":
+        rho = 0.75
+    elif q.kind == "plywood":
+        rho = 0.65
+    else:
+        rho = 1.5
+    return q.world().Volume() / 1e6 * rho

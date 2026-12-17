@@ -27,16 +27,16 @@ class Room:
 @dataclass
 class Speaker:
     """Largest speaker the rig is designed for (a reference box)."""
-    width: float = 350.0
-    depth: float = 450.0
-    height: float = 600.0
-    mass_kg: float = 40.0
-    centre_z: float = 1140.0   # cabinet centre at room mid-height
+    width: float = 500.0
+    depth: float = 500.0
+    height: float = 1000.0
+    mass_kg: float = 45.4      # 100 lb
+    centre_z: float = 1290.0   # bottom at 790, so the bottom cap outer layer sits at the Z low limit
     # near-field bass pass targets on the reference box (baffle coords:
     # y across the baffle, z from cabinet bottom)
-    woofer_z_from_bottom: float = 150.0
-    woofer_dia: float = 180.0
-    rear_port_z_from_bottom: float = 120.0
+    woofer_z_from_bottom: float = 250.0
+    woofer_dia: float = 210.0
+    rear_port_z_from_bottom: float = 150.0
 
     @property
     def bottom_z(self):
@@ -86,8 +86,8 @@ class Column:
     collar_t: float = 6.0
     collar_dia: float = 320.0
     standoff_r: float = 125.0          # 4 standoffs tie the drive plate to the base plate
-    top_plate_bottom: float = 829.0    # speaker seat plate, on an SHF40 under it
-    top_plate_dia: float = 200.0
+    top_plate_bottom: float = 779.0    # speaker seat plate, on an SHF40 under it
+    top_plate_dia: float = 300.0
     top_plate_t: float = 8.0
     rubber_t: float = 3.0
     shf_flange_t: float = 16.0         # SHF40: flange 102 x 67 x 16, boss 56 dia, 40 overall
@@ -137,7 +137,7 @@ class Arm:
     r_inner: float = 70.0              # inner end of the 2080 (clears column)
     root_plate_t: float = 8.0          # aluminium plate under the arm root (clears the PHI pulley)
     root_plate_len: float = 125.0       # stays inside the disc rim, over the PHI belt
-    length: float = 1000.0             # 2080 V-slot, flat (80 wide, 20 tall)
+    length: float = 1080.0             # 2080 V-slot, flat (80 wide, 20 tall)
     width: float = 80.0
     height: float = 20.0
 
@@ -157,25 +157,26 @@ class RAxis:
     wheel_pitch: float = 80.0          # along the arm
     belt_w: float = 6.0
     belt_end_clamp: float = 20.0
-    r_min: float = 400.0               # mast centre radius limits
-    r_max: float = 875.0
+    r_min: float = 440.0               # mast centre radius limits
+    r_max: float = 955.0
     pulley_teeth: int = 20
     microsteps: int = 16
 
 
 @dataclass
 class ZAxis:
-    mast_len: float = 1400.0           # 2040 V-slot, 40 tangential x 20 radial
+    mast_len: float = 1710.0           # V-slot 40 x 40 (20 series), so it is stiff both ways
+    mast_d: float = 40.0               # radial depth of the mast (tangential width is always 40)
     plate_w: float = 80.0              # tangential
     plate_h: float = 100.0
     plate_t: float = 6.0
     plate_gap: float = 3.0             # mast face to plate
     wheel_pitch: float = 60.0          # vertical
-    screw_len: float = 1000.0          # TR8x8 lead screw
+    screw_len: float = 1310.0          # TR8x2 lead screw (buy 1500, cut)
     screw_bottom: float = 640.0
-    screw_offset: float = 39.0         # screw axis behind mast centre (radial)
+    screw_offset: float = 49.0         # screw axis behind mast centre (radial)
     boom_min: float = 710.0            # boom/mic height limits
-    boom_max: float = 1560.0
+    boom_max: float = 1870.0
     brace_top: float = 250.0           # brace meets mast this far above plate
     screw_lead: float = 2.0           # TR8x2 single start: self-locking (TR8x8 is not)
     microsteps: int = 16
@@ -186,7 +187,7 @@ class Boom:
     socket_len: float = 30.0           # printed clamp on the Z front plate
     tube_od: float = 12.0
     tube_id: float = 10.0
-    tube_len: float = 250.0            # exposed length
+    tube_len: float = 280.0            # exposed length
     holder_len: float = 70.0
     holder_overlap: float = 25.0
     holder_dia: float = 26.0
@@ -273,7 +274,7 @@ class Design:
     def boom_reach(self):
         """Mast centre to mic tip, along the boom (radial, inward)."""
         b, z = self.boom, self.z
-        front_face = 10 + z.plate_gap + z.plate_t    # mast half depth = 10
+        front_face = z.mast_d / 2 + z.plate_gap + z.plate_t
         return (front_face + b.socket_len + b.tube_len
                 + b.holder_len - b.holder_overlap + b.mic_len_exposed)
 

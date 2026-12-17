@@ -51,7 +51,7 @@ def sheet_general(d: Design, out):
     R.dim(ax, v, (700 - d.boom_reach, 0, sp.centre_z + 40), (700, 0, sp.centre_z + 40), 30, f"{d.boom_reach:.0f} boom reach")
     R.label(ax, v, (700 - d.boom_reach, 0, sp.centre_z), "mic tip", 30, -120)
     R.label(ax, v, (0, 0, d.disc_bottom + 9), "PHI hub: 2 x 6008 on a 40 mm post,\n400 ply disc, 634 T rim", -330, -160)
-    R.label(ax, v, (700, 0, d.z.boom_min + 300), "Z: 2040 mast, TR8x2 screw,\n850 travel", 120, 120)
+    R.label(ax, v, (700, 0, d.z.boom_min + 300), f"Z: {d.z.mast_d:.0f}40 mast, TR8x2 screw,\n{d.z.boom_max - d.z.boom_min:.0f} travel", 120, 120)
     R.label(ax, v, (900, 0, d.arm_top), "R: 2080 arm, fixed GT2 belt,\nmotor on the carriage", -260, 260)
     # top view
     ax2 = _ax(fig, [0.50, 0.30, 0.49, 0.62], "Plan view")
@@ -64,7 +64,7 @@ def sheet_general(d: Design, out):
     R.dim(ax2, v2, (-d.base.cross_len / 2, 640, 0), (d.base.cross_len / 2, 640, 0), 0, f"{d.base.cross_len:.0f} base cross")
     R.label(ax2, v2, (d.phi_motor_centre_dist * math.cos(math.radians(45)), d.phi_motor_centre_dist * math.sin(math.radians(45)), 200),
             f"PHI motor under the drive\nplate lobe, {d.phi_motor_centre_dist:.0f} from axis", 250, 120)
-    R.label(ax2, v2, (-110, 0, 400), "electronics on the column\n(above the arm sweep)", -600, -350)
+    R.label(ax2, v2, (-300, 0, 155), "electronics box on the\n-X cross arm", -600, -350)
     # notes
     axn = _ax(fig, [0.50, 0.04, 0.49, 0.24])
     notes = [
@@ -81,7 +81,7 @@ def sheet_general(d: Design, out):
 
 
 def sheet_stand(d: Design, out):
-    m = build(d, Pose(0, 700, 1140))
+    m = build(d, Pose(0, 700, d.speaker.centre_z))
     stand = [x for x in R.tessellate(m, tol=0.6, groups=("fixed", "moving"))
              if x[0].name.startswith(("hub", "phi", "base", "post", "drive", "seat", "top_", "leveling", "stay",
                                       "ballast", "electronics", "psu", "driver", "estop", "arm_2080", "arm_root"))]
@@ -141,7 +141,7 @@ def sheet_carriages(d: Design, out):
     ax = _ax(fig, [0.0, 0.04, 0.36, 0.85], "Side view, R = 700, mic at 1000")
     v = "side"
     R.draw(ax, mov, v, (560, 0, 760), 760, (900, 1500))
-    R.dim(ax, v, (700, 0, d.mast_bottom), (700, 0, d.mast_top), -150, f"{d.z.mast_len:.0f} mast 2040")
+    R.dim(ax, v, (700, 0, d.mast_bottom), (700, 0, d.mast_top), -150, f"{d.z.mast_len:.0f} mast {d.z.mast_d:.0f}40")
     R.dim(ax, v, (700 + d.z.screw_offset, 0, d.z.screw_bottom), (700 + d.z.screw_offset, 0, d.z.screw_bottom + d.z.screw_len), 60,
           f"{d.z.screw_len:.0f} TR8x2")
     R.dim(ax, v, (700 - d.boom_reach, 0, pz + 60), (700, 0, pz + 60), 0, f"{d.boom_reach:.0f} reach")
@@ -157,7 +157,7 @@ def sheet_carriages(d: Design, out):
         "R carriage: 6 mm plate on 4 solid V-wheels riding the arm's side grooves (vertical axles, 29 mm spacers), "
         "with lower strips tying the axle ends. The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm "
         "belt that is clamped at both arm ends (omega drive).",
-        "Mast: 2040 on 4 brackets, braced by three 2020 struts to the plate corners. Z wheels run on the 20 mm faces.",
+        "Mast: V-slot 40x40 on 4 brackets, braced by three 2020 struts to the plate corners. Z wheels run on the side faces; longer spacers between the Z plates.",
         "Z carriage: front and back plates sandwich the wheels (through-axles). Back plate carries the anti-backlash nut; "
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
         "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "

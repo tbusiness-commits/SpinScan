@@ -214,6 +214,8 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
               rotz(an) * T(c.standoff_r, 0, z0), ALU_DK, "fixed", "standoff", "bought")
     m.add("hub_bearing_spacer", pr.hub_bearing_spacer(d), T(0, 0, d.collar_top), PETG_O, "fixed",
           "pr_hub_bearing_spacer", "printed")
+    m.add("seat_stop_collar_40", cat.shaft_collar_40(), T(0, 0, d.neck_top - c.shf_height - 17.0), STEEL, "fixed",
+          "collar40", "bought")
     m.add("seat_flange_SHF40", cat.shf40(), T(0, 0, d.neck_top) * rotx(180), ALU_DK, "fixed",
           "shf40", "bought")
     m.add("top_plate", disc(c.top_plate_dia, c.top_plate_t).faces(">Z").workplane()
@@ -378,12 +380,13 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
 
     # ---- mast and braces ----------------------------------------------
     mb = d.mast_bottom
-    mv("mast_2040", cat.extrusion(20, 2, 1, z.mast_len), L((R, 0, mb), (0, 1, 0), (0, 0, 1)), ALU,
-       "ext_2040", "extrusion", z.mast_len)
+    hd = z.mast_d / 2
+    mv("mast_4040", cat.extrusion(20, 2, int(z.mast_d / 20), z.mast_len), L((R, 0, mb), (0, 1, 0), (0, 0, 1)), ALU,
+       "ext_4040v", "extrusion", z.mast_len)
     for sx, rot in ((-1, 180), (1, 0)):
         for sy in (-1, 1):
             mv(f"mast_foot_bracket_{sx}{sy}", cat.corner_bracket_20(),
-               T(R + sx * 10, sy * 10, mb) * rotz(rot), ALU_DK, "bracket_20", "bought")
+               T(R + sx * hd, sy * 10, mb) * rotz(rot), ALU_DK, "bracket_20", "bought")
     bt = mb + z.brace_top
 
     def brace(name, p0, p1):
@@ -395,7 +398,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
             u = cq.Vector(1, 0, 0)
         mv(name, cat.extrusion(20, 1, 1, ln - 40), L(tuple(cq.Vector(*p0) + w * 20), tuple(u.normalized()), tuple(w)),
            ALU, "ext_2020", "extrusion", ln - 40)
-    brace("brace_radial", (R + 20, 0, bt), (R + r.plate_len + r.mast_offset - 10 - 10, 0, d.rplate_top + 10))
+    brace("brace_radial", (R + hd + 10, 0, bt), (R + r.plate_len + r.mast_offset - 10 - 10, 0, d.rplate_top + 10))
     for sy in (-1, 1):
         brace(f"brace_tan_{'+' if sy > 0 else '-'}", (R, sy * 30, bt), (R, sy * (r.plate_w / 2 - 12), d.rplate_top + 10))
     for k, (x, y, zz) in enumerate([(R + r.plate_len + r.mast_offset - 30, 0, d.rplate_top),
@@ -403,7 +406,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
                                     (R, -(r.plate_w / 2 - 22), d.rplate_top)]):
         mv(f"brace_end_plate_{k}", pr.brace_end(d), T(x, y, zz) * rotz(90 if k else 0), PETG_O,
            "pr_brace_end", "printed")
-    for k, (x, y, rz) in enumerate([(R + 10, 0, 0), (R, 20, 90), (R, -20, -90)]):
+    for k, (x, y, rz) in enumerate([(R + hd, 0, 0), (R, 20, 90), (R, -20, -90)]):
         # mast-end hinge blocks: base against the mast face, socket outward
         mv(f"brace_end_mast_{k}", pr.brace_end(d),
            T(x, y, bt) * rotz(rz) * cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90),
@@ -420,7 +423,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     mv("z_coupler", cat.coupler_5_8(), T(sxw, 0, motor_face + 12), ALU, "coupler", "bought")
     mv("z_top_bearing", pr.z_top_bearing(d), T(R, 0, d.mast_top), PETG_B, "pr_z_top_bearing", "printed")
     mv("z_608_bearing", cat.bearing(22, 8, 7), T(sxw, 0, d.mast_top + 3.5), STEEL, "b608", "bought")
-    for nm, x0 in (("front", R - 10 - z.plate_gap - z.plate_t), ("back", R + 10 + z.plate_gap)):
+    for nm, x0 in (("front", R - hd - z.plate_gap - z.plate_t), ("back", R + hd + z.plate_gap)):
         zp = (cq.Workplane("YZ").rect(z.plate_w, z.plate_h).extrude(z.plate_t)
               .faces(">X").workplane().rect(59.7, z.wheel_pitch, forConstruction=True).vertices().hole(5.2))
         mv(f"z_plate_{nm}", zp, T(x0, 0, zb), ALU, "plate_z", "plate")
@@ -428,17 +431,17 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
         for sz in (-1, 1):
             mv(f"z_vwheel_{sy}{sz}", cat.v_wheel(), L((R, sy * 29.85, zb + sz * z.wheel_pitch / 2), (0, 1, 0), (1, 0, 0)),
                BLACK, "vwheel", "bought")
-    mv("z_nut_block", pr.z_nut_block(d), T(R + 10 + z.plate_gap + z.plate_t, 0, zb), PETG_B,
+    mv("z_nut_block", pr.z_nut_block(d), T(R + hd + z.plate_gap + z.plate_t, 0, zb), PETG_B,
        "pr_z_nut_block", "printed")
     mv("z_antibacklash_nut", cat.anti_backlash_nut(), T(sxw, 0, zb), BRASS, "tr8_nut", "bought")
     # Z cable chain envelope beside the mast (-Y side)
     mv("z_cable_chain_envelope", cat.box(20, 20, d.mast_top - 560 - 10),
        T(R, -(20 + 12 + 10 + 14), 560), (0.25, 0.25, 0.25, 0.5), "drag_chain", "bought")
-    mv("z_home_switch", cat.micro_switch(), T(R - 10, 20 + 6, z.boom_min - 70) * rotz(90), BLACK, "switch", "bought")
+    mv("z_home_switch", cat.micro_switch(), T(R - hd, 20 + 6, z.boom_min - 70) * rotz(90), BLACK, "switch", "bought")
     mv("r_home_switch", cat.micro_switch(), T(330, a.width / 2 + 5, d.arm_top), BLACK, "switch", "bought")
 
     # ---- boom and mic -----------------------------------------------------
-    xf = R - 10 - z.plate_gap - z.plate_t
+    xf = R - hd - z.plate_gap - z.plate_t
     mv("boom_socket", pr.boom_socket(d), T(xf, 0, zb), PETG_O, "pr_boom_socket", "printed")
     t0 = xf - bm.socket_len
     mv("boom_carbon_12mm", cat.carbon_tube(bm.tube_od, bm.tube_id, bm.tube_len + bm.socket_len),
@@ -458,6 +461,6 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
                       .translate((sp.depth / 2, 0, sp.woofer_z_from_bottom)))
         box = box.cut(cq.Workplane("YZ").circle(25).extrude(-8)
                       .translate((sp.depth / 2, 0, sp.height - 110)))
-        m.add("reference_speaker_350x450x600", box, T(0, 0, sp.bottom_z), GHOST, "reference", "",
+        m.add(f"reference_speaker_{sp.width:.0f}x{sp.depth:.0f}x{sp.height:.0f}", box, T(0, 0, sp.bottom_z), GHOST, "reference", "",
               "reference")
     return m

@@ -75,8 +75,8 @@ def brace_end(d: Design):
 def z_motor_mount(d: Design):
     """NEMA 17 shaft-up under the Z lead screw, bolted to the mast's back
     face. Frame: motor axis on Z at X=0, deck top at Z=0, mast back face at
-    X = -(screw_offset - 10). Print on its back."""
-    off = d.z.screw_offset - 10.0
+    X = -(screw_offset - mast_d/2). Print on its back."""
+    off = d.z.screw_offset - d.z.mast_d / 2
     deck = cq.Workplane("XY").box(off + 26, 50, 6).translate(((26 - off) / 2, 0, -3))
     deck = deck.cut(cq.Workplane("XY").circle(11.5).extrude(-6))
     deck = (deck.faces(">Z").workplane().rect(31, 31, forConstruction=True)
@@ -97,8 +97,9 @@ def z_top_bearing(d: Design):
     b = cq.Workplane("XY").box(off + 32, 44, 12).translate(((off + 32) / 2 - 16, 0, 6))
     b = b.cut(cq.Workplane("XY").center(off, 0).circle(11.1).extrude(7))      # 608 pocket
     b = b.cut(cq.Workplane("XY").center(off, 0).circle(5.0).extrude(12))
-    skirt = cq.Workplane("XY").box(28, 44, 30).translate((0, 0, -15))
-    skirt = skirt.cut(cq.Workplane("XY").box(20.4, 40.4, 30).translate((0, 0, -15)))
+    md = d.z.mast_d
+    skirt = cq.Workplane("XY").box(md + 8, 44, 30).translate((0, 0, -15))
+    skirt = skirt.cut(cq.Workplane("XY").box(md + 0.4, 40.4, 30).translate((0, 0, -15)))
     b = b.union(skirt)
     b = b.cut(cq.Workplane("XY").center(0, 0).circle(M5 / 2).extrude(12))
     return b
@@ -106,9 +107,9 @@ def z_top_bearing(d: Design):
 
 def z_nut_block(d: Design):
     """Holds the anti-backlash nut on the Z back plate. Frame: back plate
-    outer face at X=0, screw axis at X = screw_offset - 19, nut flange
+    outer face at X=0, screw axis at X = screw_offset - (mast_d/2 + 9), nut flange
     seat at Z=0."""
-    sx = d.z.screw_offset - 19.0
+    sx = d.z.screw_offset - (d.z.mast_d / 2 + d.z.plate_gap + d.z.plate_t)
     b = cq.Workplane("XY").box(sx + 16, 34, 20).translate(((sx + 16) / 2, 0, -10))
     b = b.cut(cq.Workplane("XY").center(sx, 0).circle(5.6).extrude(-20))
     b = (b.faces(">Z").workplane().center(sx - (sx + 16) / 2, 0)

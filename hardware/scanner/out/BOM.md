@@ -5,9 +5,9 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Section | Item | Qty | Unit | Each | Total | Notes |
 |---|---|---|---|---|---|---|
 | Frame | 4080 aluminium extrusion, 40 series slot 8 | 2.44 | m | $28.00 | $68.21 | cut list: 1 x 1200, 2 x 560 mm; budget T-slot; 80/20 brand about 2x |
-| Motion | V-Slot 2080 linear rail (arm) | 1.05 | m | $20.00 | $21.00 | cut list: 1 x 1000 mm; OpenBuilds profile |
-| Motion | V-Slot 2040 linear rail (mast) | 1.47 | m | $13.00 | $19.11 | cut list: 1 x 1400 mm; OpenBuilds profile |
-| Motion | V-Slot 2020 (hub posts, braces, tip outrigger) | 2.64 | m | $7.00 | $18.46 | cut list: 4 x 405, 1 x 250, 1 x 231, 2 x 205 mm |
+| Motion | V-Slot 2080 linear rail (arm) | 1.13 | m | $20.00 | $22.68 | cut list: 1 x 1080 mm; OpenBuilds profile |
+| Motion | V-Slot 40x40 linear rail (mast) | 1.8 | m | $22.00 | $39.50 | cut list: 1 x 1710 mm; OpenBuilds profile |
+| Motion | V-Slot 2020 (hub posts, braces, tip outrigger) | 2.63 | m | $7.00 | $18.42 | cut list: 4 x 405, 1 x 250, 1 x 226, 2 x 205 mm |
 | Frame | Levelling foot M8 x 60, 40 mm swivel base | 4 | ea | $5.00 | $20.00 |  |
 | Frame | Barbell plate 10 lb, 1 in hole (used) | 3 | ea | $9.00 | $27.00 | on the cross arms, M8 stud + T-nut |
 | Plates | Base centre plate 300 x 300 x 6 steel | 1 | ea | $45.00 | $45.00 | laser cut, DXF in out/dxf |
@@ -19,6 +19,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Plates | Z carriage plate 80 x 100 x 6 aluminium (front, back) | 2 | ea | $6.00 | $12.00 |  |
 | Motion | Cast corner bracket 20 series, with T-nuts | 4 | ea | $1.00 | $4.00 |  |
 | Frame | Hardened chrome linear shaft 40 mm (h6), cut to length | 1 | ea | $55.00 | $55.00 | buy cut to length; hardened shaft is hard to saw |
+| Frame | 40 mm two-piece shaft collar | 1 | ea | $12.00 | $12.00 | under the seat flange: positive stop for the speaker load |
 | Frame | SHF40 flange shaft support (clamp flange) | 3 | ea | $15.00 | $45.00 | base, drive plate, speaker seat |
 | Frame | M8 threaded rod in a 20 mm aluminium tube spacer, 102 long | 4 | ea | $3.00 | $12.00 | drive plate to base plate |
 | PHI | 6008-2RS bearing 40 x 68 x 15 | 2 | ea | $6.00 | $12.00 | hub, lower and upper |
@@ -39,7 +40,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Motion | GT2 20 T pulley, 6 mm belt, 5 mm bore | 1 | ea | $3.00 | $3.00 |  |
 | Motion | GT2 smooth idler 6 mm belt, 5 mm bore | 2 | ea | $3.00 | $6.00 |  |
 | Motion | GT2 6 mm open belt | 2 | m | $3.00 | $6.00 | about 0.9 m needed, buy 2 m |
-| Motion | TR8x2 lead screw 1000 mm, single start | 1 | ea | $18.00 | $18.00 | self-locking; TR8x8 is not |
+| Motion | TR8x2 lead screw 1500 mm, single start | 1 | ea | $26.00 | $26.00 | cut to 1310; self-locking; TR8x8 is not |
 | Motion | TR8x2 POM anti-backlash nut | 1 | ea | $6.00 | $6.00 |  |
 | Motion | Flexible coupler 5 to 8 mm, D19 x L25 | 1 | ea | $3.00 | $3.00 |  |
 | Motion | 608-2RS bearing | 1 | ea | $1.00 | $1.00 |  |
@@ -56,7 +57,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Fasteners | M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors | 1 | kit | $45.00 | $45.00 | about 40 M8 and 90 M5 with T-nuts, plus M3 for motors |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 |  |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | printed parts list below |
-| | **Total** | | | | **$984** | |
+| | **Total** | | | | **$1026** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -67,7 +68,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | r_belt_clamp | 2 | 20 | flat |
 | brace_end | 6 | 13 | flat |
 | z_motor_mount | 1 | 21 | on its back |
-| z_top_bearing | 1 | 32 | upside down |
+| z_top_bearing | 1 | 38 | upside down |
 | z_nut_block | 1 | 16 | flange seat up |
 | boom_socket | 1 | 21 | on its side |
 | mic_holder | 1 | 13 | upright, front sleeve in TPU optional |
@@ -75,7 +76,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | hub_bearing_housing | 2 | 94 | flange down, 100 % infill, ream the 68 mm pocket |
 | hub_bearing_spacer | 1 | 2 | flat, 100 % infill |
 | tray_bracket | 6 | 7 | on its side |
-| centring_gauge | 1 | 91 | upside down |
+| centring_gauge | 1 | 186 | upside down |
 | calibration_pointer | 1 | 25 | upright, 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 7 | flat |
-| **Total filament** | | **596 g** | |
+| **Total filament** | | **697 g** | |
