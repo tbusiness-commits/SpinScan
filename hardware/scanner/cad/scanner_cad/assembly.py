@@ -82,6 +82,15 @@ def rotx(deg):
     return cq.Location(cq.Vector(0, 0, 0), cq.Vector(1, 0, 0), deg)
 
 
+def _perp(u):
+    """Any unit vector perpendicular to u (for L())."""
+    import numpy as _np
+    u = _np.array(u, float)
+    a = _np.array([0, 0, 1.0]) if abs(u[2]) < 0.9 else _np.array([1.0, 0, 0])
+    p = _np.cross(u, a)
+    return tuple(p / _np.linalg.norm(p))
+
+
 def T(x, y, z):
     return cq.Location(cq.Vector(x, y, z))
 
@@ -103,12 +112,13 @@ def hull_band(r1, r2, c, t, h, n=180):
     def hull(a, b):
         beta = math.asin((a - b) / c)
         pts = []
-        # big pulley arc on the far side: from +(90+beta) to -(90+beta) the long way
-        a0, a1 = math.pi / 2 + beta, 3 * math.pi / 2 - beta
+        # tangent points sit at +-(90 - beta) on both pulleys; the big pulley
+        # wraps the long way round the far side, the small one the short way
+        a0, a1 = math.pi / 2 - beta, 3 * math.pi / 2 + beta
         for i in range(n + 1):
             th = a0 + (a1 - a0) * i / n
             pts.append((a * math.cos(th), a * math.sin(th)))
-        b0, b1 = -math.pi / 2 - beta, math.pi / 2 + beta
+        b0, b1 = -math.pi / 2 + beta, math.pi / 2 - beta
         for i in range(n // 6 + 1):
             th = b0 + (b1 - b0) * i / (n // 6)
             pts.append((c + b * math.cos(th), b * math.sin(th)))
@@ -132,9 +142,6 @@ def segment_band(points, w, h):
 
 # --------------------------------------------------------------------------
 
-REF_SENSOR_R = 175.0      # reference tilt sensor under the drive plate lobe
-
-
 def drive_plate(d):
     """Collar plate with a lobe that carries the PHI motor (one laser-cut
     6 mm aluminium part). Z=0 on its underside. The lobe points along the
@@ -151,13 +158,14 @@ def drive_plate(d):
         for sy in (-1, 1):
             lobe = lobe.cut(cq.Workplane("XY").center(Cd + sx * p23, sy * p23).slot2D(12 + 5.5, 5.5).extrude(t))
     bx = Cd + p23 + 6 + 6 + 2 + 8
-    for sx in (-1, 1):                               # reference tilt sensor, M3 tapped
-        lobe = lobe.cut(cq.Workplane("XY").center(REF_SENSOR_R + sx * 18.0, 0).circle(1.25).extrude(t))
     for sy in (-1, 1):
         lobe = lobe.cut(cq.Workplane("XY").center(bx, sy * 11.0).circle(2.75).extrude(t))
     lobe = lobe.rotate((0, 0, 0), (0, 0, 1), ph.motor_angle_deg)
-    plate_ = disc(c.collar_dia, t).union(lobe).cut(plate(81, 81, t))
-    plate_ = plate_.faces(">Z").workplane().polarArray(140, 0, 360, 8).hole(5.5)
+    plate_ = disc(c.collar_dia, t).union(lobe).cut(cq.Workplane("XY").circle(20.5).extrude(t))
+    plate_ = plate_.cut(cq.Workplane("XY").pushPoints([(-40, 0), (40, 0)]).circle(5.5).extrude(t))      # SHF40, M10
+    plate_ = plate_.cut(cq.Workplane("XY").pushPoints([(c.standoff_r * math.cos(math.radians(90 * k)),
+                                                        c.standoff_r * math.sin(math.radians(90 * k))) for k in range(4)])
+                        .circle(4.25).extrude(t))                                                     # standoffs, M8
     return plate_
 
 def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
@@ -181,6 +189,8 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     for i, (x, y) in enumerate([(foot_r, 0), (-foot_r, 0), (0, foot_r), (0, -foot_r)]):
         m.add(f"leveling_foot_{i}", cat.leveling_foot(), T(x, y, 0), STEEL, "fixed",
               "leveling_foot", "bought")
+        if x < 0:
+            continue                               # -X arm carries the electronics enclosure
         m.add(f"ballast_{i}", cat.barbell_plate(b.ballast_dia, b.ballast_t, b.ballast_hole),
               T(x * b.ballast_r / foot_r, y * b.ballast_r / foot_r, b.cross_top), BLACK,
               "fixed", "ballast", "bought")
@@ -190,50 +200,38 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           .vertices().hole(8.5),
           T(0, 0, b.cross_top), STEEL, "fixed", "plate_base", "plate")
 
-    # ======================= FIXED: column =================================
+    # ======================= FIXED: centre post ============================
     z0 = d.column_bottom
-    for s in (-1, 1):
-        m.add(f"column_4080_{'+' if s > 0 else '-'}Y", cat.extrusion(40, 2, 1, c.length),
-              L((0, s * 20, z0), (1, 0, 0), (0, 0, 1)), ALU, "fixed", "ext_4080",
-              "extrusion", c.length)
-    for k in range(4):
-        m.add(f"column_foot_bracket_{k}", cat.corner_bracket_40(),
-              rotz(90 * k) * T(40, 0, z0), ALU_DK, "fixed", "bracket_40", "bought")
-        m.add(f"collar_bracket_{k}", cat.corner_bracket_40(),
-              rotz(90 * k) * T(40, 0, c.collar_bottom) * rotx(180), ALU_DK, "fixed",
-              "bracket_40", "bought")
+    m.add("post_40mm_shaft", cat.linear_shaft(c.post_dia, d.post_len), T(0, 0, z0), STEEL, "fixed",
+          "shaft40", "bought")
+    m.add("post_base_flange_SHF40", cat.shf40(), T(0, 0, z0), ALU_DK, "fixed", "shf40", "bought")
+    m.add("drive_flange_SHF40", cat.shf40(), T(0, 0, c.collar_bottom) * rotx(180), ALU_DK, "fixed",
+          "shf40", "bought")
     m.add("drive_plate", drive_plate(d), T(0, 0, c.collar_bottom), ALU, "fixed", "plate_drive", "plate")
-    m.add("lazy_susan_12in", cat.lazy_susan(ph.lazy_susan_od, ph.lazy_susan_id, ph.lazy_susan_t),
-          T(0, 0, d.collar_top), STEEL, "fixed", "lazy_susan", "bought")
-    m.add("column_adapter_plate",
-          plate(c.adapter_size, c.adapter_size, c.adapter_t).faces(">Z").workplane()
-          .rect(40, 40, forConstruction=True).vertices().hole(8.5),
-          T(0, 0, d.column_top), ALU, "fixed", "plate_adapter", "plate")
-    m.add("neck_4040", cat.extrusion(40, 1, 1, c.neck_len), T(0, 0, d.neck_bottom), ALU,
-          "fixed", "ext_4040", "extrusion", c.neck_len)
     for k in range(4):
-        m.add(f"neck_foot_bracket_{k}", cat.corner_bracket_40(),
-              rotz(90 * k) * T(20, 0, d.neck_bottom), ALU_DK, "fixed", "bracket_40", "bought")
-        m.add(f"neck_top_bracket_{k}", cat.corner_bracket_40(),
-              rotz(90 * k) * T(20, 0, d.neck_top) * rotx(180), ALU_DK, "fixed",
-              "bracket_40", "bought")
+        an = 90 * k
+        m.add(f"drive_standoff_{k}", cq.Workplane("XY").circle(10).circle(4.25).extrude(c.collar_bottom - z0),
+              rotz(an) * T(c.standoff_r, 0, z0), ALU_DK, "fixed", "standoff", "bought")
+    m.add("hub_bearing_spacer", pr.hub_bearing_spacer(d), T(0, 0, d.collar_top), PETG_O, "fixed",
+          "pr_hub_bearing_spacer", "printed")
+    m.add("seat_flange_SHF40", cat.shf40(), T(0, 0, d.neck_top) * rotx(180), ALU_DK, "fixed",
+          "shf40", "bought")
     m.add("top_plate", disc(c.top_plate_dia, c.top_plate_t).faces(">Z").workplane()
-          .polarArray(60, 45, 360, 4).cskHole(8.5, 16, 90),
+          .pushPoints([(-40, 0), (40, 0)]).cskHole(10.5, 20, 90),
           T(0, 0, d.neck_top), ALU, "fixed", "plate_top", "plate")
     m.add("top_rubber", disc(c.top_plate_dia, c.rubber_t), T(0, 0, d.neck_top + c.top_plate_t),
           RUBBER, "fixed", "rubber_pad", "bought")
 
-    # electronics on the column, above the arm's sweep
-    ez = d.arm_top + 40
-    m.add("electronics_enclosure", cat.box(90, 250, 250), T(-40 - 45, 0, ez), (0.2, 0.22, 0.25, 1),
+    # electronics: one enclosure (supplies and drivers inside) on the -X cross arm, under the arm sweep
+    m.add("electronics_enclosure", cat.box(400, 250, 90), T(-400, 0, b.cross_top), (0.2, 0.22, 0.25, 1),
           "fixed", "enclosure", "bought")
-    m.add("estop", cq.Workplane("XY").circle(20).extrude(25), T(-40 - 45, 0, ez + 250),
+    m.add("estop", cq.Workplane("XY").circle(20).extrude(25), T(-260, 0, b.cross_top + 90),
           (0.8, 0.1, 0.1, 1), "fixed", "estop", "bought")
-    m.add("psu_36V_LRS-200-36", cat.box(115, 30, 215), T(0, 40 + 15, ez + 10), ALU_DK,
+    m.add("psu_36V_LRS-200-36", cat.box(215, 115, 30), T(-450, 60, b.cross_top + 5), ALU_DK,
           "fixed", "psu36", "bought")
-    m.add("psu_24V_LRS-150-24", cat.box(97, 30, 159), T(0, -40 - 15, ez + 10), ALU_DK,
+    m.add("psu_24V_LRS-150-24", cat.box(159, 97, 30), T(-450, -60, b.cross_top + 5), ALU_DK,
           "fixed", "psu24", "bought")
-    m.add("driver_CL57T", cat.box(33, 75.5, 118), T(40 + 16.5, 0, ez + 10), BLACK,
+    m.add("driver_CL57T", cat.box(118, 75.5, 33), T(-300, 60, b.cross_top + 5), BLACK,
           "fixed", "", "bought")   # in the NEMA 23 kit
 
     # ======================= FIXED: PHI drive ==============================
@@ -252,19 +250,13 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("phi_tension_screw_M5x40", cq.Workplane("YZ").circle(2.5).extrude(36.0)
           .union(cq.Workplane("YZ").workplane(offset=36.0).circle(4.25).extrude(5.0)),
           rotz(ma) * T(Cd + p23 - 6, 0, d.collar_top + 4), STEEL, "fixed", "", "bought")
-    # reference tilt sensor under the lobe: tracks the stand's own tilt so nothing needs levelling
-    m.add("tilt_sensor_ref_mount", pr.tilt_sensor_mount(d), rotz(ma) * T(REF_SENSOR_R, 0, d.column.collar_bottom) * rotx(180),
-          PETG_O, "fixed", "pr_tilt_sensor_mount", "printed")
-    m.add("tilt_sensor_ref_ADXL355", cat.tilt_sensor_adxl355(),
-          rotz(ma) * T(REF_SENSOR_R, 0, d.column.collar_bottom) * rotx(180) * T(0, 0, 7.0), (0.1, 0.35, 0.6, 1),
-          "fixed", "tilt_sensor", "bought")
     m.add("phi_pulley_20T", cat.gt2_pulley_20t_10mm(), rotz(ma) * T(Cd, 0, zf + 7), ALU,
           "fixed", "gt2_pulley_10", "bought")
     belt_z = d.disc_bottom + ph.disc_t / 2 - ph.belt_w / 2
     m.add("phi_loop_belt", hull_band(d.rim_pitch_dia / 2 + 0.5, d.pulley_pitch_dia / 2 + 0.5, Cd,
                                      1.4, ph.belt_w),
           rotz(ma) * T(0, 0, belt_z), BLACK, "fixed", "gt2_loop_10", "bought")
-    m.add("phi_home_switch", cat.micro_switch(), rotz(-90) * T(ph.lazy_susan_od / 2 - 5, 0, d.collar_top),
+    m.add("phi_home_switch", cat.micro_switch(), rotz(-90) * T(ph.home_r, 0, d.collar_top),
           BLACK, "fixed", "switch", "bought")
 
     # ======================= MOVING (arm frame, then rotate) ===============
@@ -278,7 +270,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("hub_rim_belt", cq.Workplane("XY").circle(ph.disc_rim_dia / 2 + ph.belt_t)
           .circle(ph.disc_rim_dia / 2).extrude(ph.belt_w), P * T(0, 0, belt_z), BLACK,
           "moving", "gt2_belt_10_open", "bought")
-    mv("phi_home_dog", cq.Workplane("XY").box(20, 10, 8), T(ph.lazy_susan_od / 2 - 5, -40, d.disc_bottom - 4) * rotz(0),
+    mv("phi_home_dog", cq.Workplane("XY").box(20, 10, 8), T(ph.home_r, -40, d.disc_bottom - 4) * rotz(0),
        PETG_O, "", "printed")
 
     rootp = (plate(a.root_plate_len, a.width, a.root_plate_t).faces(">Z").workplane()
@@ -287,14 +279,48 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     arm_zc = d.arm_bottom + a.height / 2
     mv("arm_2080", cat.extrusion(20, 4, 1, a.length), L((a.r_inner, 0, arm_zc), (0, 1, 0), (1, 0, 0)),
        ALU, "ext_2080", "extrusion", a.length)
-    # tip leg and wheel
-    fork_top = 100.0
-    mv("tip_leg_2020", cat.extrusion(20, 1, 1, d.arm_bottom - fork_top),
-       T(a.tip_wheel_r, 0, fork_top), ALU, "ext_2020", "extrusion", d.arm_bottom - fork_top)
-    wz = a.skate_wheel_dia / 2                    # rolls on the bare floor
-    mv("tip_fork", pr.tip_fork(d), T(a.tip_wheel_r, 0, wz), PETG_B, "pr_tip_fork", "printed")
-    mv("tip_skate_wheel", cat.skate_wheel(a.skate_wheel_dia, a.skate_wheel_w),
-       L((a.tip_wheel_r, 0, wz), (0, 1, 0), (1, 0, 0)), (0.9, 0.85, 0.3, 1), "skate_wheel", "bought")
+    # ---- rotating hub: lower bearing in the disc, 4 posts, upper plate and bearing
+    h = d.hub
+    mv("hub_bearing_housing_lower", pr.hub_bearing_housing(d), T(0, 0, d.disc_top), PETG_B,
+       "pr_hub_bearing_housing", "printed")
+    mv("hub_bearing_6008_lower", cat.bearing(h.bearing_od, c.post_dia, h.bearing_w),
+       T(0, 0, d.disc_bottom + h.bearing_w / 2), STEEL, "b6008", "bought")
+    up_b = h.upper_plate_bottom
+    up_t = up_b + h.upper_plate_t
+    post_len = up_b - d.disc_top
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            mv(f"hub_post_{sx:+d}{sy:+d}", cat.extrusion(20, 1, 1, post_len),
+               T(sx * h.post_xy, sy * h.post_xy, d.disc_top), ALU, "ext_2020", "extrusion", post_len)
+    upl = (plate(h.upper_plate_x, h.upper_plate_y, h.upper_plate_t)
+           .cut(cq.Workplane("XY").circle(50.0).extrude(h.upper_plate_t))
+           .faces(">Z").workplane().rect(2 * h.post_xy, 2 * h.post_xy, forConstruction=True).vertices().hole(5.5)
+           .faces(">Z").workplane().pushPoints([(0, h.stay_anchor_y), (0, -h.stay_anchor_y)]).hole(6.5))
+    mv("hub_upper_plate", upl, T(0, 0, up_b), ALU, "plate_hub_upper", "plate")
+    mv("hub_bearing_housing_upper", pr.hub_bearing_housing(d), T(0, 0, up_t), PETG_B,
+       "pr_hub_bearing_housing", "printed")
+    mv("hub_bearing_6008_upper", cat.bearing(h.bearing_od, c.post_dia, h.bearing_w),
+       T(0, 0, up_t - d.hub.housing_body_h + h.bearing_w / 2), STEEL, "b6008", "bought")
+    # ---- stays: eye bolts on the upper plate, turnbuckles at a 2020 outrigger under the arm tip
+    xo = a.r_outer - 20
+    zo = d.arm_bottom - 10
+    mv("tip_outrigger_2020", cat.extrusion(20, 1, 1, h.outrigger_len),
+       L((xo, -h.outrigger_len / 2, zo), (1, 0, 0), (0, 1, 0)), ALU, "ext_2020", "extrusion", h.outrigger_len)
+    import numpy as _np
+    for sy in (-1, 1):
+        mv(f"stay_eye_bolt_{'+' if sy > 0 else '-'}", cat.eye_bolt_m6(), T(0, sy * h.stay_anchor_y, up_t), STEEL,
+           "eye_bolt", "bought")
+        p0 = _np.array([0.0, sy * h.stay_anchor_y, up_t + 22.0])
+        p1 = _np.array([xo, sy * h.stay_tip_y, zo])
+        v = p1 - p0
+        Lst = float(_np.linalg.norm(v))
+        u = v / Lst
+        tb = 110.0
+        rope = cq.Workplane("XY").circle(h.stay_dia / 2).extrude(Lst - tb)
+        mv(f"stay_rope_{'+' if sy > 0 else '-'}", rope, L(tuple(p0), _perp(u), tuple(u)), STEEL,
+           "stay_rope", "bought", Lst)
+        mv(f"stay_turnbuckle_{'+' if sy > 0 else '-'}", cat.turnbuckle_m6(),
+           L(tuple(p0 + u * (Lst - tb)), _perp(u), tuple(u)), STEEL, "turnbuckle", "bought")
     # R belt (fixed to the arm) and its clamps
     x_in, x_out = 300.0 + 15, a.r_outer - 15 - 10
     for nm, x in (("inner", x_in), ("outer", x_out)):
@@ -319,13 +345,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           .faces(">Z").workplane().center(r.motor_offset, 0).hole(23.0)
           .faces(">Z").workplane().center(r.motor_offset, 0)
           .rect(31, 31, forConstruction=True).vertices().hole(3.4))
-    rp = rp.faces(">Z").workplane().pushPoints([(r.mast_offset * 0 + sx * 18.0 + 0.0, 50.0) for sx in (-1, 1)]).hole(2.5)
     mv("r_carriage_plate", rp, T(xp, 0, d.rplate_bottom), ALU, "plate_r_carriage", "plate")
-    # tilt sensor: reads arm pitch and roll at every scan point (floor wheel, no ring)
-    mv("tilt_sensor_mount", pr.tilt_sensor_mount(d), T(xp, 50.0, d.rplate_top), PETG_O,
-       "pr_tilt_sensor_mount", "printed")
-    mv("tilt_sensor_ADXL355", cat.tilt_sensor_adxl355(), T(xp, 50.0, d.rplate_top + 7.0), (0.1, 0.35, 0.6, 1),
-       "tilt_sensor", "bought")
     wy = a.width / 2 + 9.85
     for sx in (-1, 1):
         for sy in (-1, 1):

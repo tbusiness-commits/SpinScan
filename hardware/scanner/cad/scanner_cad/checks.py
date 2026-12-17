@@ -8,7 +8,7 @@ from .params import Design
 from .assembly import build, Pose
 
 # parts that move but sit on the hub, below everything else (checked separately)
-HUB = ("hub_disc", "hub_rim_belt", "phi_home_dog", "arm_root_plate")
+HUB = ("hub_disc", "hub_rim_belt", "phi_home_dog", "arm_root_plate", "hub_bearing")
 
 
 def _compound(parts):
@@ -44,7 +44,7 @@ def nearest(parts_a, parts_b):
 def _sweep_one(args):
     d, ph, rr, zz = args
     m = build(d, Pose(ph, rr, zz), with_reference=False)
-    fixed = [q for q in m.parts if q.group == "fixed" and not q.name.startswith(("lazy_susan", "track_ring", "ring_key"))]
+    fixed = [q for q in m.parts if q.group == "fixed" and not q.name.startswith(("hub_bearing_spacer",))]
     mov = [q for q in m.parts if q.group == "moving" and not q.name.startswith(HUB)
            and q.name not in ("mic", "mic_holder", "boom_carbon_12mm")]
     g = nearest(mov, fixed)
@@ -85,8 +85,8 @@ def run(d: Design, log=print):
     w("| Item | Height |\n|---|---|")
     for k, v in [("Base cross top", d.base.cross_top), ("Drive plate top", d.collar_top),
                  ("Hub disc top", d.disc_top), ("Arm underside (on the root plate)", d.arm_bottom), ("Arm top", d.arm_top),
-                 ("R carriage plate top / mast foot", d.mast_bottom), ("Column top", d.column_top),
-                 ("Neck top", d.neck_top), ("Speaker seat (cabinet bottom)", d.speaker_seat),
+                 ("R carriage plate top / mast foot", d.mast_bottom), ("Upper hub plate top", d.hub.upper_plate_bottom + d.hub.upper_plate_t),
+                 ("Post top", d.column_top), ("Seat flange top", d.neck_top), ("Speaker seat (cabinet bottom)", d.speaker_seat),
                  ("Cabinet centre (room mid-height)", sp.centre_z), ("Cabinet top", sp.top_z),
                  ("Mast top", d.mast_top), ("Highest point (top bearing)", d.mast_top + 12)]:
         w(f"| {k} | {v:.0f} |")
@@ -130,7 +130,7 @@ def run(d: Design, log=print):
 
     # ---- PHI sweep -------------------------------------------------------------
     w("\n## PHI sweep (plus or minus 185 degrees, every 15 degrees)\n")
-    w("Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand. The tip wheel rolls on the floor, which is not modelled.\n")
+    w("Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand.\n")
     w("| R, Z | Smallest gap | Where |\n|---|---|---|")
     # the mic and boom are left out: below the cabinet they are kept out of the
     # stand by the scan grid's no-go zone (see the low-limit pose above)
@@ -164,15 +164,31 @@ def run(d: Design, log=print):
         k = 3 * E_al * I / Lm ** 3                        # N/mm
         f = math.sqrt(k * 1000 / m_top) / (2 * math.pi)
         w(f"- Mast above the braces ({Lm:.0f} free), {lab}: k = {k:.1f} N/mm, first mode about {f:.0f} Hz with the carriage at the top.")
-    level = 1.0
-    tilt = level / a.tip_wheel_r
-    w(f"- A {level:.1f} mm floor bump under the tip wheel tilts the arm {tilt * 1000:.2f} mrad. Uncorrected, the mic moves "
-      f"{tilt * (sp.top_z + 80 - d.arm_bottom):.1f} mm radially at the top cap and {tilt * (sp.bottom_z - 80 - d.arm_bottom):.1f} mm at the bottom cap.")
-    noise = 0.02                                          # mrad: ADXL355, 0.5 s average, 2 sensors combined
-    drift = 0.15                                          # mrad: worst-case offset drift over 1 degree C
-    h = sp.top_z + 80 - d.arm_bottom
-    w(f"- With the tilt correction: sensor noise after a 0.5 s average is about {noise:.2f} mrad ({noise * h / 1000:.2f} mm at the top cap); "
-      f"offset drift is at most about {drift:.2f} mrad per degree C ({drift * h / 1000:.1f} mm), so re-zero at the pointer pose each session.")
+    h = d.hub
+    span = (h.upper_plate_bottom + h.upper_plate_t - h.housing_body_h + h.bearing_w / 2) - (d.disc_bottom + h.bearing_w / 2)
+    play = 0.015                                          # mm, radial play of a 6008 (normal clearance)
+    tilt = 2 * play / span
+    htop = sp.top_z + 80 - d.arm_bottom
+    w(f"- Hub bearings {span:.0f} apart: {play * 1000:.0f} um radial play each allows {tilt * 1000:.3f} mrad of tilt, "
+      f"{tilt * htop:.2f} mm at the top cap. The arm's weight always loads them the same way, so it repeats.")
+    E_st = 200000.0
+    I_post = math.pi * d.column.post_dia ** 4 / 64
+    Mhub = 9.81 * (4.0 * r.r_max / 1000 + 1.48 * a.length / 1000 * (a.r_inner + a.length / 2) / 1000)   # N.m
+    z1 = d.disc_bottom - d.column_bottom
+    z2 = h.upper_plate_bottom - d.column_bottom
+    lean = Mhub * 1000 * (z1 + z2) / (2 * E_st * I_post)
+    w(f"- Post: arm moment up to about {Mhub:.0f} N.m bends the 40 mm shaft so the speaker leans {lean * 1000:.2f} mrad toward the arm "
+      f"({lean * (sp.centre_z - d.column_bottom):.1f} mm at the cabinet centre). It turns with the arm, so it is a fixed offset "
+      "in the arm's frame and the pointer calibration takes it out.")
+    xo = a.r_outer - 20
+    p0 = (0.0, h.stay_anchor_y, h.upper_plate_bottom + h.upper_plate_t + 22.0)
+    p1 = (xo, h.stay_tip_y, d.arm_bottom - 10)
+    Ls = math.dist(p0, p1)
+    sin_a = (p0[2] - p1[2]) / Ls
+    EA = 100000.0 * math.pi * (h.stay_dia / 2) ** 2      # wire rope, effective E about 100 GPa
+    k = 2 * EA / Ls * sin_a ** 2
+    w(f"- Stays: two {h.stay_dia:.0f} mm ropes, {Ls:.0f} long at {math.degrees(math.asin(sin_a)):.0f} degrees: about {k:.0f} N/mm vertical "
+      f"stiffness at the arm tip, so the 40 N moving load sags the tip about {40 / k:.2f} mm (calibrated out).")
     E_cf, I_t = 100000.0, math.pi / 64 * (d.boom.tube_od ** 4 - d.boom.tube_id ** 4)
     Lb = d.boom.tube_len + d.boom.holder_len
     sag = 1.0 * Lb ** 3 / (3 * E_cf * I_t)

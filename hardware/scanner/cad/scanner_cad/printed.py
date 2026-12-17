@@ -41,25 +41,6 @@ def phi_tension_block(d: Design):
     return blk
 
 
-def tip_fork(d: Design):
-    """Fork for the skate wheel at the arm tip. Frame: wheel axle on local X
-    at Z=0 (the axle is radial in the machine), top face at Z = top.
-    Bolts to the bottom of a 2020 leg (M5 into its centre bore)."""
-    a = d.arm
-    r = a.skate_wheel_dia / 2
-    top = 55.0
-    gap = a.skate_wheel_w + 2.0
-    cheek = 7.0
-    blk = cq.Workplane("XY").box(gap + 2 * cheek, 40, 22).translate((0, 0, top - 11))
-    for s in (-1, 1):
-        ch = cq.Workplane("XY").box(cheek, 40, top - 11 + 15).translate(
-            (s * (gap / 2 + cheek / 2), 0, (top - 22 - 15) / 2 + 0.0))
-        blk = blk.union(ch)
-    blk = blk.cut(cq.Workplane("YZ").circle(4.2).extrude(100, both=True))     # 8 mm axle
-    blk = blk.faces(">Z").workplane().hole(M5, 22)
-    return blk
-
-
 def belt_clamp_r(d: Design):
     """GT2 6 mm belt end clamp, one at each end of the arm. Frame: sits on
     the arm top (Z=0), belt runs along X at the R pinion's belt height.
@@ -204,20 +185,30 @@ def home_switch_mount(d: Design):
     return m
 
 
-def tilt_sensor_mount(d: Design):
-    """Rigid seat for the ADXL355 tilt sensor on the R carriage plate.
-    Frame: underside on Z=0 (plate top), local X radial. Two M3 into
-    tapped holes in the plate; the board sits on 4 bosses and is held by
-    2 M2.5 screws. Print flat, 100 % infill so it cannot creep."""
-    m = cq.Workplane("XY").rect(44.0, 28.0).extrude(4.0)
-    for sx in (-1, 1):
-        m = m.cut(cq.Workplane("XY").center(sx * 18.0, 0).circle(1.7).extrude(4.0))
-        m = m.cut(cq.Workplane("XY").workplane(offset=2.0).center(sx * 18.0, 0).circle(3.0).extrude(2.0))
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            m = m.union(cq.Workplane("XY").workplane(offset=4.0).center(sx * 12.5, sy * 7.0).circle(2.5).extrude(3.0))
-    m = m.cut(cq.Workplane("XY").pushPoints([(-12.5, 7.0), (12.5, -7.0)]).circle(1.1).extrude(7.0))
+def hub_bearing_housing(d: Design):
+    """Holds a 6008-2RS (40 x 68 x 15) in the rotating hub. Two used: one
+    in the hub disc (carries the hub's weight) and one in the upper hub
+    plate (radial only). Frame: flange underside on Z=0 (top of the disc
+    or plate); the body hangs below into a 100 mm hole, the bearing pocket
+    is open at the bottom and the lip above it takes the axial load.
+    6 x M4 through the flange. Print flange-down, 100 % infill; ream or
+    tune the 68 mm pocket for a light press fit."""
+    h = d.hub
+    body = cq.Workplane("XY").circle(h.housing_body / 2).extrude(-h.housing_body_h)
+    fl = cq.Workplane("XY").circle(h.housing_flange / 2).extrude(h.housing_flange_t)
+    m = body.union(fl)
+    m = m.cut(cq.Workplane("XY").workplane(offset=-h.housing_body_h).circle(h.bearing_od / 2).extrude(h.bearing_w))
+    m = m.cut(cq.Workplane("XY").workplane(offset=-h.housing_body_h).circle(26.0).extrude(h.housing_body_h + h.housing_flange_t))
+    m = m.cut(cq.Workplane("XY").polarArray(57.5, 30, 360, 6).circle(2.2).extrude(h.housing_flange_t))
     return m
+
+
+def hub_bearing_spacer(d: Design):
+    """Ring between the drive plate and the lower bearing's inner ring, so
+    the hub's weight goes into the fixed drive plate. Frame: Z=0 on the
+    drive plate top. Print flat, 100 % infill."""
+    g = d.disc_bottom - d.collar_top
+    return cq.Workplane("XY").circle(23.5).circle(20.3).extrude(g)
 
 
 def tray_bracket(d: Design):
@@ -244,7 +235,6 @@ PRINTED = [
     # (function, qty, filename, print note)
     (phi_tension_bar, 1, "phi_tension_bar", "flat, 100 % infill"),
     (phi_tension_block, 1, "phi_tension_block", "flat, 100 % infill"),
-    (tip_fork, 1, "tip_fork", "upside down"),
     (belt_clamp_r, 2, "r_belt_clamp", "flat"),
     (brace_end, 6, "brace_end", "flat"),
     (z_motor_mount, 1, "z_motor_mount", "on its back"),
@@ -253,7 +243,8 @@ PRINTED = [
     (boom_socket, 1, "boom_socket", "on its side"),
     (mic_holder, 1, "mic_holder", "upright, front sleeve in TPU optional"),
     (home_switch_mount, 3, "home_switch_mount", "flat"),
-    (tilt_sensor_mount, 2, "tilt_sensor_mount", "flat, 100 % infill"),
+    (hub_bearing_housing, 2, "hub_bearing_housing", "flange down, 100 % infill, ream the 68 mm pocket"),
+    (hub_bearing_spacer, 1, "hub_bearing_spacer", "flat, 100 % infill"),
     (tray_bracket, 6, "tray_bracket", "on its side"),
     (lip_free_top_pad, 1, "centring_gauge", "upside down"),
     (calibration_pointer, 1, "calibration_pointer", "upright, 0.12 mm layers"),

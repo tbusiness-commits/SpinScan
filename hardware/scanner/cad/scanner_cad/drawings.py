@@ -46,11 +46,11 @@ def sheet_general(d: Design, out):
     R.dim(ax, v, (xr + 160, 0, 0), (xr + 160, 0, d.mast_top + 12), 0, f"{d.mast_top + 12:.0f} overall")
     R.dim(ax, v, (-560, 0, sp.bottom_z), (-560, 0, sp.top_z), 30, f"{sp.height:.0f} box")
     R.dim(ax, v, (-560, 0, 0), (-560, 0, d.speaker_seat), 30, f"{d.speaker_seat:.0f} seat")
-    R.dim(ax, v, (0, 0, 120), (a.tip_wheel_r, 0, 120), -40, f"{a.tip_wheel_r:.0f} tip wheel radius")
+    R.dim(ax, v, (0, 0, 120), (a.r_outer, 0, 120), -40, f"{a.r_outer:.0f} arm tip radius")
     R.dim(ax, v, (0, 0, 1650), (700, 0, 1650), 20, "700 mast radius (R)")
     R.dim(ax, v, (700 - d.boom_reach, 0, sp.centre_z + 40), (700, 0, sp.centre_z + 40), 30, f"{d.boom_reach:.0f} boom reach")
     R.label(ax, v, (700 - d.boom_reach, 0, sp.centre_z), "mic tip", 30, -120)
-    R.label(ax, v, (0, 0, d.disc_bottom + 9), "PHI hub: 12 in lazy susan,\n400 ply disc, 634 T rim", -330, -160)
+    R.label(ax, v, (0, 0, d.disc_bottom + 9), "PHI hub: 2 x 6008 on a 40 mm post,\n400 ply disc, 634 T rim", -330, -160)
     R.label(ax, v, (700, 0, d.z.boom_min + 300), "Z: 2040 mast, TR8x2 screw,\n850 travel", 120, 120)
     R.label(ax, v, (900, 0, d.arm_top), "R: 2080 arm, fixed GT2 belt,\nmotor on the carriage", -260, 260)
     # top view
@@ -59,8 +59,8 @@ def sheet_general(d: Design, out):
     m2 = build(d, Pose(30, 700, d.speaker.centre_z))
     mesh2 = R.tessellate(m2, tol=1.5)
     R.draw(ax2, mesh2, v2, (0, 0, 0), 1200, (1500, 1500))
-    R.dim(ax2, v2, (-a.tip_wheel_r, -1170, 0), (a.tip_wheel_r, -1170, 0), 0,
-          f"{2 * a.tip_wheel_r:.0f} tip wheel path on the floor")
+    R.dim(ax2, v2, (-a.r_outer, -1170, 0), (a.r_outer, -1170, 0), 0,
+          f"{2 * a.r_outer:.0f} arm sweep")
     R.dim(ax2, v2, (-d.base.cross_len / 2, 640, 0), (d.base.cross_len / 2, 640, 0), 0, f"{d.base.cross_len:.0f} base cross")
     R.label(ax2, v2, (d.phi_motor_centre_dist * math.cos(math.radians(45)), d.phi_motor_centre_dist * math.sin(math.radians(45)), 200),
             f"PHI motor under the drive\nplate lobe, {d.phi_motor_centre_dist:.0f} from axis", 250, 120)
@@ -71,7 +71,7 @@ def sheet_general(d: Design, out):
         f"Largest speaker: {sp.width:.0f} W x {sp.depth:.0f} D x {sp.height:.0f} H, {sp.mass_kg:.0f} kg, cabinet centre on the axis at room mid-height ({sp.centre_z:.0f}).",
         f"Mic reach: radius {d.mic_radius(d.r.r_min):.0f} to {d.mic_radius(d.r.r_max):.0f}, height {d.z.boom_min:.0f} to {d.z.boom_max:.0f}. PHI plus or minus {d.phi.travel_deg:.0f} degrees.",
         f"PHI {d.phi_ratio:.1f}:1 closed GT2 loop, {d.phi.microsteps_per_rev * d.phi_ratio / 360:.0f} steps/degree. R 80 steps/mm. Z 1600 steps/mm (TR8x2, self-locking).",
-        "No track ring: the tip wheel rolls on the bare (hard) floor. Two ADXL355 tilt sensors, one on the R carriage and one under the drive plate, let SpinScan correct floor bumps at every point. Nothing is levelled.",
+        "Arm support: two 6008 bearings about 410 mm apart on a 40 mm steel post carry the rotating hub; two stays with turnbuckles hold the arm tip. Nothing touches the floor and nothing is levelled.",
         "Colours: blue and orange are printed PETG; tan is plywood; grey is aluminium; dark grey is steel.",
     ]
     for i, t in enumerate(notes):
@@ -83,16 +83,16 @@ def sheet_general(d: Design, out):
 def sheet_stand(d: Design, out):
     m = build(d, Pose(0, 700, 1140))
     stand = [x for x in R.tessellate(m, tol=0.6, groups=("fixed", "moving"))
-             if x[0].name.startswith(("hub", "phi", "base", "column", "collar", "lazy", "neck", "top_", "leveling",
+             if x[0].name.startswith(("hub", "phi", "base", "post", "drive", "seat", "top_", "leveling", "stay",
                                       "ballast", "electronics", "psu", "driver", "estop", "arm_2080", "arm_root"))]
-    fig = _sheet("Stand, column and PHI drive", 2, d)
+    fig = _sheet("Stand, bearing hub and PHI drive", 2, d)
     ax = _ax(fig, [0.01, 0.05, 0.50, 0.86], "Side view (looking +Y)")
     R.draw(ax, stand, "side", (0, 0, 470), 520, (1200, 1450))
     v = "side"
     zz = [(d.base.cross_bottom, "cross underside"), (d.base.cross_top, "cross top"), (d.base.plate_top, "base plate top"),
-          (d.column.collar_bottom, "drive plate"), (d.collar_top, "lazy susan"), (d.disc_bottom, "hub disc"),
-          (d.disc_top, "hub disc top"), (d.arm_bottom, "arm underside"), (d.column_top, "column top"), (d.neck_bottom, "neck foot"),
-          (d.neck_top, "top plate"), (d.speaker_seat, "cabinet bottom")]
+          (d.column.collar_bottom, "drive plate"), (d.collar_top, "bearing spacer"), (d.disc_bottom, "hub disc, lower bearing"),
+          (d.disc_top, "hub disc top"), (d.arm_bottom, "arm underside"), (d.hub.upper_plate_bottom, "upper hub plate"),
+          (d.column_top, "post top"), (d.neck_top, "top plate"), (d.speaker_seat, "cabinet bottom")]
     last = -1e9
     for i, (z, lab) in enumerate(zz):
         ty = max(z, last + 16)          # spread labels that would overlap
@@ -102,12 +102,13 @@ def sheet_stand(d: Design, out):
         ax.plot([x0 - 60, x0 - 40], [ty, z], color=R.DIM, lw=0.4)
         ax.text(x0 - 65, ty, f"{z:.0f}  {lab}", color=R.DIM, fontsize=7, ha="right", va="center",
                 bbox=dict(fc=R.BG, ec="none", pad=0.4))
-    R.dim(ax, v, (-40, 0, d.column_bottom), (-40, 0, d.column_top), 0, f"{d.column.length:.0f} column (2 x 4080)")
-    R.dim(ax, v, (20, 0, d.neck_bottom), (20, 0, d.neck_top), -80, f"{d.column.neck_len:.0f} neck 4040")
+    R.dim(ax, v, (-20, 0, d.column_bottom), (-20, 0, d.column_top), 0, f"{d.post_len:.0f} post, 40 mm shaft")
+    R.dim(ax, v, (80, 0, d.disc_bottom), (80, 0, d.hub.upper_plate_bottom + d.hub.upper_plate_t), -120,
+          f"{d.hub.upper_plate_bottom + d.hub.upper_plate_t - d.disc_bottom:.0f} hub")
     R.dim(ax, v, (-d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), (d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), 0, "400.35 hub disc")
     R.dim(ax, v, (-d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), (d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), 0, "200 top plate")
     ax2 = _ax(fig, [0.52, 0.42, 0.47, 0.50], "PHI drive, plan")
-    mesh2 = [x for x in stand if not x[0].name.startswith(("arm_2080", "arm_root", "neck", "top_", "column_adapter", "electronics", "psu", "driver", "estop"))]
+    mesh2 = [x for x in stand if not x[0].name.startswith(("arm_2080", "arm_root", "top_", "seat", "electronics", "psu", "driver", "estop", "hub_post", "hub_upper", "hub_bearing_housing_upper", "hub_bearing_6008_upper", "stay"))]
     R.draw(ax2, mesh2, "top", (120, 120, 0), 330, (1300, 1000))
     c = d.phi_motor_centre_dist
     ang = math.radians(d.phi.motor_angle_deg)
@@ -116,13 +117,14 @@ def sheet_stand(d: Design, out):
     axn = _ax(fig, [0.52, 0.05, 0.47, 0.33])
     notes = [
         f"Base: one 1200 and two 560 lengths of 4080 lying flat, tied by the {d.base.plate_size:.0f} square 6 mm steel plate (8 x M8 T-nuts).",
-        "Column: two 4080 bolted face to face (80 x 80), 4 cast brackets to the plate. Drive plate on 4 brackets.",
-        f"Neck: 4040 on an 8 mm adapter plate. {d.column.neck_len:.0f} for 0.6 m boxes, 400 for 0.3 m boxes (cabinet centre stays near mid-height).",
-        "Lazy susan: bottom ring screwed to the drive plate, top ring to the plywood hub disc.",
+        f"Post: 40 mm hardened shaft, {d.post_len:.0f} long, in three SHF40 clamp flanges (base plate, under the drive plate, under the seat). For 0.3 m boxes slide the seat flange up a longer shaft.",
+        "Drive plate: on its SHF40 and 4 standoffs to the base plate, so belt pull can't twist it.",
+        "Hub: lower 6008 in a printed housing in the hub disc, resting on a spacer on the drive plate (carries the weight); upper 6008 in the upper hub plate (radial only, floats). 4 x 2020 posts join them.",
+        "Stays: eye bolts on the upper hub plate, M6 turnbuckles at a 2020 outrigger under the arm tip. Square the arm to the post once at build.",
         "PHI: NEMA 23 hangs under the drive plate lobe on 4 radial slots; an M5 screw pulls it out to tension the belt.",
         "Rim belt: cut to 634 teeth and glue teeth-out with the ends butted tooth to tooth (printed clamp).",
         "Arm: 2080 bolted through the hub disc with 6 x M5 into T-nuts; large washers under the disc.",
-        "Electronics: enclosure, supplies and CL57T on the column faces between the arm sweep and the column top.",
+        "Electronics: one enclosure with the supplies and CL57T on the -X cross arm, under the arm sweep (its ballast plate moves to the enclosure).",
     ]
     for i, t in enumerate(notes):
         axn.text(0.0, 0.96 - i * 0.12, "- " + t, color=R.INK, fontsize=8.2, transform=axn.transAxes, va="top", wrap=True)
@@ -148,8 +150,8 @@ def sheet_carriages(d: Design, out):
     R.draw(ax2, mov, ((-0.8, -1, -0.7), (0, 0, 1)), (760, 0, 260), 170, (1100, 900))
     ax3 = _ax(fig, [0.68, 0.50, 0.32, 0.43], "Z carriage and boom root, iso")
     R.draw(ax3, mov, ((-0.7, -1, -0.5), (0, 0, 1)), (690, 0, pz), 120, (1100, 900))
-    ax4 = _ax(fig, [0.36, 0.05, 0.32, 0.43], "Tip wheel on the floor")
-    R.draw(ax4, mov, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.tip_wheel_r, 0, 110), 120, (1100, 900))
+    ax4 = _ax(fig, [0.36, 0.05, 0.32, 0.43], "Arm tip: outrigger and stay turnbuckles")
+    R.draw(ax4, mov, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.r_outer - 40, 0, 230), 140, (1100, 900))
     axn = _ax(fig, [0.69, 0.04, 0.30, 0.44])
     notes = [
         "R carriage: 6 mm plate on 4 solid V-wheels riding the arm's side grooves (vertical axles, 29 mm spacers), "
@@ -194,11 +196,11 @@ def sheet_coverage(d: Design, out):
         ax.add_patch(Rectangle((-rr, sp.bottom_z - off), 2 * rr, sp.height + 2 * off, fc="none", ec=col, lw=0.8, ls="--"))
     ax.text(sp.corner_radius + 85, sp.top_z + 85, "scan shell: cabinet + 30 and + 80", color=R.DIM, fontsize=8)
     # stand outline
-    ax.add_patch(Rectangle((-40, d.column_bottom), 80, d.column.length, fc="#55595f"))
-    ax.add_patch(Rectangle((-20, d.neck_bottom), 40, d.column.neck_len, fc="#55595f"))
+    ax.add_patch(Rectangle((-20, d.column_bottom), 40, d.post_len, fc="#55595f"))
+    ax.add_patch(Rectangle((-51, d.neck_top - 40), 102, 40, fc="#55595f"))
     ax.add_patch(Rectangle((-100, d.neck_top), 200, 11, fc="#55595f"))
     ax.add_patch(Rectangle((-63 - 30, sp.bottom_z - 80), 2 * (63 + 30), 80, fc=(0.8, 0.1, 0.1, 0.15), ec="#c03030", lw=0.8))
-    ax.text(0, sp.bottom_z - 100, "no-go: neck brackets + 30", color="#e06060", fontsize=7, ha="center", va="top")
+    ax.text(0, sp.bottom_z - 100, "no-go: seat flange + 30", color="#e06060", fontsize=7, ha="center", va="top")
     # near-field points
     for (x, z, lab) in [(sp.depth / 2 + 8, sp.bottom_z + sp.woofer_z_from_bottom, "woofer (front, 8 mm)"),
                         (-(sp.depth / 2 + 8), sp.bottom_z + sp.rear_port_z_from_bottom, "rear port (PHI 180)")]:
@@ -219,7 +221,7 @@ def sheet_coverage(d: Design, out):
     ax2.set_xlim(-100, rm.width + 100); ax2.set_ylim(-100, rm.length + 100); ax2.set_aspect("equal")
     ax2.add_patch(Rectangle((0, 0), rm.width, rm.length, fc="none", ec=R.INK, lw=1.2))
     cx, cy = rm.width / 2, rm.axis_from_end_wall
-    ro = d.arm.tip_wheel_r + d.arm.skate_wheel_dia / 2
+    ro = d.arm.r_outer + 10
     ax2.add_patch(Circle((cx, cy), ro, fc=(0.86, 0.72, 0.5, 0.25), ec="#d8b880"))
     ax2.add_patch(Circle((cx, cy), ro + 500, fc="none", ec="#666", ls=":"))
     ax2.add_patch(Rectangle((cx - sp.width / 2, cy - sp.depth / 2), sp.width, sp.depth, fc="#6b4a32"))
@@ -236,7 +238,7 @@ def sheet_coverage(d: Design, out):
     notes = [
         f"Top of rig {d.mast_top + 12:.0f}, {d.room.ceiling - d.mast_top - 12:.0f} below the ceiling.",
         f"Only {cx - ro:.0f} between the arm tip and each side wall: load and work from the open end (see design review).",
-        "Bottom cap stops at the neck no-go circle; HALS fills the gap from the outer layers.",
+        "Bottom cap stops at the seat flange no-go circle; HALS fills the gap from the outer layers.",
         "Near-field pass: radial mic reaches front, rear and side drivers and ports. Down- or up-firing ports need the 90 degree mic holder (open item).",
     ]
     for i, t in enumerate(notes):

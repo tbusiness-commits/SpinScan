@@ -27,8 +27,7 @@ def _arc_poly(msp, ri, ro, a0, a1, ox, oy, rot):
 
 
 def plywood_sheet(d: Design, path):
-    """Hub disc on a 610 x 610 (2 x 2 ft) 18 mm birch panel. The track ring
-    is gone: the tip wheel rolls on the floor and the tilt sensors correct."""
+    """Hub disc on a 610 x 610 (2 x 2 ft) 18 mm birch panel."""
     doc = _new(); msp = doc.modelspace()
     msp.add_lwpolyline([(0, 0), (610, 0), (610, 610), (0, 610)], close=True, dxfattribs={"layer": "SHEET"})
     hub_r = d.phi.disc_rim_dia / 2
@@ -37,9 +36,12 @@ def plywood_sheet(d: Design, path):
     msp.add_circle((hx, hy), d.phi.disc_hole / 2, dxfattribs={"layer": "CUT"})
     for k in range(6):   # arm bolts, M5, along the arm footprint
         msp.add_circle((hx + 90 + (k // 2) * 35, hy + (-25 if k % 2 else 25)), 2.75, dxfattribs={"layer": "HOLES"})
-    for k in range(8):   # lazy susan top ring screws
-        an = math.radians(k * 45 + 22.5)
-        msp.add_circle((hx + 140 * math.cos(an), hy + 140 * math.sin(an)), 2.2, dxfattribs={"layer": "HOLES"})
+    for k in range(6):   # lower bearing housing flange, M4
+        an = math.radians(k * 60 + 30)
+        msp.add_circle((hx + 57.5 * math.cos(an), hy + 57.5 * math.sin(an)), 2.2, dxfattribs={"layer": "HOLES"})
+    for sx in (-1, 1):   # hub posts, M5 into the 2020 centre bores
+        for sy in (-1, 1):
+            msp.add_circle((hx + sx * d.hub.post_xy, hy + sy * d.hub.post_xy), 2.75, dxfattribs={"layer": "HOLES"})
     msp.add_text("HUB DISC 400.35 (634 GT2 teeth on the rim)", dxfattribs={"layer": "ENGRAVE", "height": 12}).set_placement((hx - 150, hy - 60))
     doc.saveas(path)
     return {"panel": "610 x 610", "hub_disc": 2 * hub_r, "fits": 2 * hub_r + 20 < 610}
@@ -58,25 +60,29 @@ def plates(d: Design, path):
 
     b = d.base
     s = b.plate_size
-    holes = [(s / 2 + dx, s / 2 + dy, 8.5) for dx in (-30, 30) for dy in (-30, 30)]
-    holes += [(20, 20, 8.5), (s - 20, 20, 8.5), (20, s - 20, 8.5), (s - 20, s - 20, 8.5)]
+    holes = [(s / 2 + dx, s / 2, 10.5) for dx in (-40, 40)]                          # SHF40, M10
+    holes += [(s / 2 + d.column.standoff_r * math.cos(math.radians(90 * k)),
+               s / 2 + d.column.standoff_r * math.sin(math.radians(90 * k)), 8.5) for k in range(4)]   # standoffs
+    holes += [(s / 2 + dx, s / 2 + dy, 8.5) for dx in (-70, 70) for dy in (-70, 70)]  # T-nuts into the cross
     rect(s, s, x, 0, holes, f"BASE PLATE {s:.0f} x {s:.0f} x 6 STEEL"); x += s + 40
     c = d.column
     msp.add_text("DRIVE PLATE (collar + PHI motor lobe): see drive_plate.dxf", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((x, -14))
     x += 40
-    A = c.adapter_size
-    rect(A, A, x, 0, [(A / 2 + dx, A / 2 + dy, 8.5) for dx in (-20, 20) for dy in (-20, 20)]
-         + [(A / 2 + dx, A / 2 + dy, 8.5) for dx in (-45, 45) for dy in (0,)], "ADAPTER 120 x 120 x 8 AL"); x += A + 40
     Rt = c.top_plate_dia / 2
     msp.add_circle((x + Rt, Rt), Rt, dxfattribs={"layer": "CUT"})
-    for k in range(4):
-        an = math.radians(k * 90 + 45)
-        msp.add_circle((x + Rt + 30 * math.cos(an), Rt + 30 * math.sin(an)), 8.5 / 2, dxfattribs={"layer": "HOLES"})
-    msp.add_text("TOP PLATE 200 DIA x 8 AL, CSK M8", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((x, -14))
+    for dx in (-40, 40):
+        msp.add_circle((x + Rt + dx, Rt), 10.5 / 2, dxfattribs={"layer": "HOLES"})
+    msp.add_text("TOP PLATE 200 DIA x 8 AL, 2 x CSK M10 into the SHF40", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((x, -14))
     x += 2 * Rt + 40
     a = d.arm
     rect(a.root_plate_len, a.width, x, 0, [(a.root_plate_len / 2 + dx, a.width / 2 + dy, 5.5) for dx in (-35, 0, 35) for dy in (-25, 25)],
          f"ARM ROOT PLATE {a.root_plate_len:.0f} x 80 x 8 AL"); x += a.root_plate_len + 40
+    h = d.hub
+    hp = [(h.upper_plate_x / 2 + sx * h.post_xy, h.upper_plate_y / 2 + sy * h.post_xy, 5.5) for sx in (-1, 1) for sy in (-1, 1)]
+    hp += [(h.upper_plate_x / 2, h.upper_plate_y / 2 + sy * h.stay_anchor_y, 6.5) for sy in (-1, 1)]
+    hp += [(h.upper_plate_x / 2, h.upper_plate_y / 2, 100.0)]
+    hp += [(h.upper_plate_x / 2 + 57.5 * math.cos(math.radians(k * 60 + 30)), h.upper_plate_y / 2 + 57.5 * math.sin(math.radians(k * 60 + 30)), 4.4) for k in range(6)]
+    rect(h.upper_plate_x, h.upper_plate_y, x, 0, hp, f"UPPER HUB PLATE {h.upper_plate_x:.0f} x {h.upper_plate_y:.0f} x 6 AL"); x += h.upper_plate_x + 40
     r = d.r
     holes = [(r.plate_len / 2 + sx * r.wheel_pitch / 2, r.plate_w / 2 + sy * (d.arm.width + 19.7) / 2, 5.2) for sx in (-1, 1) for sy in (-1, 1)]
     mx = r.plate_len / 2 + r.motor_offset
@@ -86,7 +92,6 @@ def plates(d: Design, path):
     holes += [(px, r.plate_w / 2 + dy, 5.5) for dy in (-70, 70)] + [(r.plate_len - 30, r.plate_w / 2, 5.5)]
     holes += [(r.plate_len - 30 + dx, r.plate_w / 2, 5.5) for dx in (-13, 13)]
     holes += [(mx + dx, r.plate_w / 2 - 12 + 9.7, 5.2) for dx in (-18, 18)]
-    holes += [(r.plate_len / 2 + dx, r.plate_w / 2 + 50, 2.5) for dx in (-18, 18)]   # tilt sensor, tap M3
     rect(r.plate_len, r.plate_w, x, 0, holes, "R CARRIAGE 220 x 180 x 6 AL"); x += r.plate_len + 40
     for k in range(2):
         rect(120, 20, x, k * 40, [(60 + sx * 40, 10, 5.2) for sx in (-1, 1)], "R LOWER STRIP x2" if k == 0 else "")

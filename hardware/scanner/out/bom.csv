@@ -1,29 +1,32 @@
 Section,Item,Unit,Qty,Unit price USD,Total USD,Notes
-Frame,"4080 aluminium extrusion, 40 series slot 8",m,3.49,28.0,97.61,"cut list: 1 x 1200, 2 x 560, 2 x 500 mm; budget T-slot; 80/20 brand about 2x"
-Frame,"4040 aluminium extrusion, 40 series slot 8 (neck)",m,0.26,15.0,3.94,cut list: 1 x 250 mm; cut a 400 mm second neck for 0.3 m boxes
+Frame,"4080 aluminium extrusion, 40 series slot 8",m,2.44,28.0,68.21,"cut list: 1 x 1200, 2 x 560 mm; budget T-slot; 80/20 brand about 2x"
 Motion,V-Slot 2080 linear rail (arm),m,1.05,20.0,21.0,cut list: 1 x 1000 mm; OpenBuilds profile
 Motion,V-Slot 2040 linear rail (mast),m,1.47,13.0,19.11,cut list: 1 x 1400 mm; OpenBuilds profile
-Motion,"V-Slot 2020 (tip leg, 3 braces)",m,0.79,7.0,5.54,"cut list: 1 x 231, 2 x 205, 1 x 113 mm"
+Motion,"V-Slot 2020 (hub posts, braces, tip outrigger)",m,2.64,7.0,18.46,"cut list: 4 x 405, 1 x 250, 1 x 231, 2 x 205 mm"
 Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,
-Frame,"Barbell plate 10 lb, 1 in hole (used)",ea,4,9.0,36.0,"on the cross arms, M8 stud + T-nut"
-Plates,"Base centre plate 300 x 300 x 6 steel, 8 x M8",ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
+Frame,"Barbell plate 10 lb, 1 in hole (used)",ea,3,9.0,27.0,"on the cross arms, M8 stud + T-nut"
+Plates,Base centre plate 300 x 300 x 6 steel,ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
 Plates,Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc),ea,1,10.0,10.0,
 Plates,"Drive plate 6 aluminium: 320 dia collar with PHI motor lobe, 81 square hole, slotted motor holes",ea,1,40.0,40.0,"laser cut, DXF in out/dxf/drive_plate.dxf"
-Plates,Column-to-neck plate 120 x 120 x 8 aluminium,ea,1,12.0,12.0,
 Plates,Speaker top plate 200 dia x 8 aluminium,ea,1,20.0,20.0,
 Plates,R carriage plate 220 x 180 x 6 aluminium,ea,1,20.0,20.0,
 Plates,R carriage lower strip 120 x 20 x 6 aluminium,ea,2,4.0,8.0,
 Plates,"Z carriage plate 80 x 100 x 6 aluminium (front, back)",ea,2,6.0,12.0,
-Frame,"Cast corner bracket 40 series, with T-nuts",ea,16,2.5,40.0,
 Motion,"Cast corner bracket 20 series, with T-nuts",ea,4,1.0,4.0,
-PHI,"Lazy susan bearing 12 in (305 OD, 160 ID, 8 thick)",ea,1,25.0,25.0,"steel ball ring, about 1000 lb static"
+Frame,"Hardened chrome linear shaft 40 mm (h6), cut to length",ea,1,55.0,55.0,buy cut to length; hardened shaft is hard to saw
+Frame,SHF40 flange shaft support (clamp flange),ea,3,15.0,45.0,"base, drive plate, speaker seat"
+Frame,"M8 threaded rod in a 20 mm aluminium tube spacer, 102 long",ea,4,3.0,12.0,drive plate to base plate
+PHI,6008-2RS bearing 40 x 68 x 15,ea,2,6.0,12.0,"hub, lower and upper"
+Plates,Upper hub plate 160 x 200 x 6 aluminium,ea,1,15.0,15.0,"laser cut, DXF in out/dxf"
+PHI,M6 eye bolt with nut,ea,2,2.0,4.0,stay anchors
+PHI,4 mm stainless wire rope with thimbles and clamps,m,2,3.0,6.0,"two stays, about 1.1 m each"
+PHI,"M6 hook-and-eye turnbuckle, stainless",ea,2,5.0,10.0,squares the arm to the post
 Frame,Rubber pad 200 dia x 3,ea,1,5.0,5.0,
 PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,23HS30-5004D-E1000
 Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,included in the NEMA 23 kit
 PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,
 PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,sets the motor centre distance
 PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,buy 2 m
-Motion,Skate wheel 54 x 32 with 2 x 608 and M8 axle,ea,1,8.0,8.0,
 Electronics,"Aluminium U channel 22 x 52, 1 m (R cable tray)",ea,1,15.0,15.0,
 Motion,"OpenBuilds Solid V-Wheel kit (2 x 625, spacer, M5)",ea,8,2.5,20.0,4 eccentric + 4 plain spacers
 Motion,"Aluminium spacer 10 OD, 5.2 ID, cut to 29 mm",ea,4,1.0,4.0,or stack 6 mm spacers
@@ -38,13 +41,11 @@ Motion,608-2RS bearing,ea,1,1.0,1.0,
 Electronics,"Mini drag chain 7 x 7, 2 m (R and Z)",ea,1,12.0,12.0,
 Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to 280),ea,1,12.0,12.0,
 Electronics,KW12 roller micro switch,ea,3,2.0,6.0,"PHI, R, Z home"
-Electronics,ABS enclosure 250 x 250 x 90,ea,1,25.0,25.0,"on the column, above the arm"
+Electronics,ABS enclosure 400 x 250 x 90,ea,1,30.0,30.0,"on the -X cross arm, under the arm sweep; supplies and CL57T inside"
 Electronics,"E-stop mushroom switch, latching",ea,1,12.0,12.0,
 Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,
 Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
-Electronics,"Analog Devices EVAL-ADXL355-PMDZ tilt sensor (low-noise accelerometer, SPI)",ea,2,60.0,120.0,"one on the R carriage, one under the drive plate as reference; about CA$85 at Digi-Key"
 Plywood,"18 mm birch plywood, 2 x 2 ft project panel",ea,1,20.0,20.0,"hub disc only, DXF in out/dxf"
-Electronics,"Raspberry Pi Pico (reads both tilt sensors, USB to SpinScan)",ea,1,5.0,5.0,in the enclosure; carriage sensor cable runs in the R drag chain
 Electronics,grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class),ea,1,60.0,60.0,"or custom Arduino, still open"
 Electronics,"Wiring, connectors, cable glands",lot,1,25.0,25.0,
 Fasteners,"M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors",kit,1,45.0,45.0,"about 40 M8 and 90 M5 with T-nuts, plus M3 for motors"
@@ -54,7 +55,6 @@ Printed,PETG filament,kg,1,20.0,20.0,printed parts list below
 Printed,Part,Qty,Grams each (est.),Print orientation
 Printed,phi_tension_bar,1,4,"flat, 100 % infill"
 Printed,phi_tension_block,1,4,"flat, 100 % infill"
-Printed,tip_fork,1,50,upside down
 Printed,r_belt_clamp,2,20,flat
 Printed,brace_end,6,13,flat
 Printed,z_motor_mount,1,21,on its back
@@ -63,7 +63,8 @@ Printed,z_nut_block,1,16,flange seat up
 Printed,boom_socket,1,21,on its side
 Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
 Printed,home_switch_mount,3,4,flat
-Printed,tilt_sensor_mount,2,3,"flat, 100 % infill"
+Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, ream the 68 mm pocket"
+Printed,hub_bearing_spacer,1,2,"flat, 100 % infill"
 Printed,tray_bracket,6,7,on its side
 Printed,centring_gauge,1,91,upside down
 Printed,calibration_pointer,1,25,"upright, 0.12 mm layers"

@@ -172,12 +172,6 @@ def lazy_susan(od, idia, t):
     return cq.Workplane("XY").circle(od / 2).circle(idia / 2).extrude(t)
 
 
-def skate_wheel(dia=54.0, w=32.0):
-    """54 x 32 mm urethane skate wheel with 2 x 608."""
-    return (cq.Workplane("XY").circle(dia / 2).circle(4.0).extrude(w)
-            .edges().fillet(4.0).translate((0, 0, -w / 2)))
-
-
 def leveling_foot():
     """M8 x 60 levelling foot, 40 mm swivel base. Base on Z=0, stud up."""
     f = cq.Workplane("XY").circle(20).extrude(8)
@@ -235,14 +229,40 @@ def box(x, y, z):
     return cq.Workplane("XY").box(x, y, z).translate((0, 0, z / 2))
 
 
-def tilt_sensor_adxl355():
-    """Analog Devices EVAL-ADXL355-PMDZ (ADXL355 3-axis low-noise MEMS
-    accelerometer on a Pmod board, SPI). Approximate outline 32 x 20 x 1.6
-    PCB, chip on top, 6-pin right-angle header on the -X end. Frame: PCB
-    underside on Z=0, centred."""
-    b = cq.Workplane("XY").rect(32.0, 20.0).extrude(1.6)
-    b = b.union(cq.Workplane("XY").workplane(offset=1.6).center(4, 0).rect(6, 6).extrude(1.5))
-    b = b.union(cq.Workplane("XY").workplane(offset=1.6).center(-13.5, 0).rect(5, 15.5).extrude(2.6))
-    b = b.union(cq.Workplane("YZ").workplane(offset=-16.0).center(0, 3.0).rect(15.5, 2.5).extrude(-6.0))
+def linear_shaft(dia, length):
+    """Hardened chrome linear shaft (h6). Z=0 at the bottom end."""
+    return cq.Workplane("XY").circle(dia / 2).extrude(length)
+
+
+def shf40():
+    """SHF40 flange-type shaft support (aluminium): flange 102 x 67 x 16
+    with rounded ends, boss 56 dia, 40 overall, 40 bore, 2 x M10 at 80,
+    one clamp screw across a slit. Approximate outline from a seller's
+    table; check your supplier's drawing. Frame: flange face on Z=0,
+    boss along +Z."""
+    f = cq.Workplane("XY").slot2D(102.0, 67.0).extrude(16.0)
+    f = f.union(cq.Workplane("XY").circle(28.0).extrude(40.0))
+    f = f.cut(cq.Workplane("XY").circle(20.0).extrude(40.0))
+    f = f.cut(cq.Workplane("XY").pushPoints([(-40, 0), (40, 0)]).circle(5.5).extrude(16.0))
+    f = f.cut(cq.Workplane("XY").workplane(offset=16.0).center(0, 24.0).rect(2.0, 10.0).extrude(24.0))
+    return f
+
+
+def shaft_collar_40():
+    """Two-piece clamp collar, 40 bore, 64 OD, 17 wide. Z=0 at one face."""
+    return cq.Workplane("XY").circle(32.0).circle(20.0).extrude(17.0)
+
+
+def turnbuckle_m6():
+    """M6 hook-and-eye turnbuckle body, about 110 long closed. Along +Z."""
+    b = cq.Workplane("XY").circle(6.0).extrude(70.0).translate((0, 0, 20))
+    b = b.union(cq.Workplane("XY").circle(3.0).extrude(110.0))
     return b
+
+
+def eye_bolt_m6():
+    """M6 eye bolt with nut, eye 25 OD. Z=0 at the plate face, eye up."""
+    e = cq.Workplane("XY").circle(3.0).extrude(10.0)
+    e = e.union(cq.Workplane("XZ").center(0, 22.0).circle(12.5).circle(7.0).extrude(3.0, both=True))
+    return e
 

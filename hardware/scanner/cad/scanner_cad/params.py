@@ -79,26 +79,49 @@ class Base:
 
 @dataclass
 class Column:
-    length: float = 500.0              # two 4080 face to face = 80 x 80 post
-    collar_bottom: float = 173.0       # underside of the 6 mm collar plate (sets PHI belt height)
+    """Centre post: a 40 mm hardened linear shaft held by SHF40 clamp
+    flanges (base plate, under the drive plate, under the speaker seat)."""
+    post_dia: float = 40.0             # h6 chrome shaft, bought cut to length
+    collar_bottom: float = 173.0       # underside of the 6 mm drive plate (sets PHI belt height)
     collar_t: float = 6.0
     collar_dia: float = 320.0
-    adapter_t: float = 8.0             # plate between column top and neck
-    adapter_size: float = 120.0
-    neck_len: float = 250.0            # 4040; 250 for 0.6 m boxes, 400 for 0.3 m
+    standoff_r: float = 125.0          # 4 standoffs tie the drive plate to the base plate
+    top_plate_bottom: float = 829.0    # speaker seat plate, on an SHF40 under it
     top_plate_dia: float = 200.0
     top_plate_t: float = 8.0
     rubber_t: float = 3.0
+    shf_flange_t: float = 16.0         # SHF40: flange 102 x 67 x 16, boss 56 dia, 40 overall
+    shf_height: float = 40.0
+
+
+@dataclass
+class Hub:
+    """Rotating hub: two 6008-2RS bearings (40 x 68 x 15) about 420 mm apart
+    on the post, printed housings, 4 x 2020 posts, two stays to the arm tip."""
+    bearing_od: float = 68.0
+    bearing_w: float = 15.0
+    housing_body: float = 99.5         # sits in a 100 mm hole
+    housing_flange: float = 130.0
+    housing_body_h: float = 18.0
+    housing_flange_t: float = 5.0
+    post_xy: float = 60.0              # 2020 posts at (+/-60, +/-60)
+    upper_plate_bottom: float = 610.0
+    upper_plate_t: float = 6.0
+    upper_plate_x: float = 160.0
+    upper_plate_y: float = 200.0
+    stay_anchor_y: float = 88.0        # eye bolts on the upper plate
+    stay_tip_y: float = 115.0          # outrigger ends under the arm tip
+    outrigger_len: float = 250.0
+    stay_dia: float = 4.0              # 4 mm stainless wire rope or M4 rod
 
 
 @dataclass
 class Phi:
-    lazy_susan_od: float = 305.0       # 12 in steel ball-bearing ring
-    lazy_susan_id: float = 160.0
-    lazy_susan_t: float = 8.0
+    lazy_susan_t: float = 8.0          # gap drive plate to hub disc (bearing spacer height)
+    home_r: float = 147.5              # PHI home switch radius
     disc_rim_dia: float = 400.35       # sized for a whole number of rim teeth
     disc_t: float = 18.0               # birch plywood
-    disc_hole: float = 150.0
+    disc_hole: float = 100.0           # lower bearing housing
     rim_teeth: int = 634               # GT2 belt glued teeth-out on the rim
     pulley_teeth: int = 20
     loop_belt_len: float = 1300.0      # closed GT2 10 mm loop, 650 T
@@ -117,9 +140,6 @@ class Arm:
     length: float = 1000.0             # 2080 V-slot, flat (80 wide, 20 tall)
     width: float = 80.0
     height: float = 20.0
-    tip_wheel_r: float = 1040.0        # skate wheel path radius; the wheel rolls on the bare floor
-    skate_wheel_dia: float = 54.0
-    skate_wheel_w: float = 32.0
 
     @property
     def r_outer(self):
@@ -182,6 +202,7 @@ class Design:
     speaker: Speaker = field(default_factory=Speaker)
     base: Base = field(default_factory=Base)
     column: Column = field(default_factory=Column)
+    hub: Hub = field(default_factory=Hub)
     phi: Phi = field(default_factory=Phi)
     arm: Arm = field(default_factory=Arm)
     r: RAxis = field(default_factory=RAxis)
@@ -195,7 +216,12 @@ class Design:
 
     @property
     def column_top(self):
-        return self.column_bottom + self.column.length
+        """Top of the 40 mm post (inside the seat flange boss)."""
+        return self.column.top_plate_bottom - 4.0
+
+    @property
+    def post_len(self):
+        return self.column_top - self.column_bottom
 
     @property
     def collar_top(self):
@@ -234,12 +260,8 @@ class Design:
         return self.mast_bottom + self.z.mast_len
 
     @property
-    def neck_bottom(self):
-        return self.column_top + self.column.adapter_t
-
-    @property
     def neck_top(self):
-        return self.neck_bottom + self.column.neck_len
+        return self.column.top_plate_bottom
 
     @property
     def speaker_seat(self):
