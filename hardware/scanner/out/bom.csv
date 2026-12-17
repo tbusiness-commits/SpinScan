@@ -14,6 +14,7 @@ Plates,R carriage lower strip 120 x 20 x 6 aluminium,ea,2,4.0,8.0,
 Plates,"Z carriage plate 80 x 100 x 6 aluminium (front, back)",ea,2,6.0,12.0,
 Motion,"Cast corner bracket 20 series, with T-nuts",ea,4,1.0,4.0,
 Frame,"Hardened chrome linear shaft 40 mm (h6), cut to length",ea,1,55.0,55.0,buy cut to length; hardened shaft is hard to saw
+Sensing,"Laser distance module, serial, +/-1 mm, 0.05 m min range (DFRobot SEN0366 class)",ea,1,45.0,45.0,under the boom; locates the speaker before each scan
 Frame,40 mm two-piece shaft collar,ea,1,12.0,12.0,under the seat flange: positive stop for the speaker load
 Frame,SHF40 flange shaft support (clamp flange),ea,3,15.0,45.0,"base, drive plate, speaker seat"
 Frame,"M8 threaded rod in a 20 mm aluminium tube spacer, 102 long",ea,4,3.0,12.0,drive plate to base plate
@@ -46,6 +47,7 @@ Electronics,ABS enclosure 400 x 250 x 90,ea,1,30.0,30.0,"on the -X cross arm, un
 Electronics,"E-stop mushroom switch, latching",ea,1,12.0,12.0,
 Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,
 Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
+Sensing,"USB to TTL serial adapter (CP2102 or CH340), 3.3 V",ea,1,6.0,6.0,laser module to the PC; cable runs in the R tray and Z drag chain
 Plywood,"18 mm birch plywood, 2 x 2 ft project panel",ea,1,20.0,20.0,"hub disc only, DXF in out/dxf"
 Electronics,grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class),ea,1,60.0,60.0,"or custom Arduino, still open"
 Electronics,"Wiring, connectors, cable glands",lot,1,25.0,25.0,
@@ -62,6 +64,7 @@ Printed,z_motor_mount,1,21,on its back
 Printed,z_top_bearing,1,38,upside down
 Printed,z_nut_block,1,16,flange seat up
 Printed,boom_socket,1,21,on its side
+Printed,laser_bracket,1,9,on its back
 Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
 Printed,home_switch_mount,3,4,flat
 Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, ream the 68 mm pocket"

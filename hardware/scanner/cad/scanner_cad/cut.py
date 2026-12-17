@@ -97,10 +97,11 @@ def plates(d: Design, path):
         rect(120, 20, x, k * 40, [(60 + sx * 40, 10, 5.2) for sx in (-1, 1)], "R LOWER STRIP x2" if k == 0 else "")
     x += 160
     z = d.z
-    for k, lab in enumerate(("Z FRONT PLATE (boom socket M3 x4)", "Z BACK PLATE (nut block M3 x2)")):
+    for k, lab in enumerate(("Z FRONT PLATE (boom socket M3 x4, laser bracket tap M3 x2)", "Z BACK PLATE (nut block M3 x2)")):
         hs = [(z.plate_w / 2 + sy * 59.7 / 2, z.plate_h / 2 + sz * z.wheel_pitch / 2, 5.2) for sy in (-1, 1) for sz in (-1, 1)]
         if k == 0:
             hs += [(z.plate_w / 2 + dy, z.plate_h / 2 + dz, 3.4) for dy in (-22, 22) for dz in (-12, 12)]
+            hs += [(z.plate_w / 2 + dy, z.plate_h / 2 - 31, 2.5) for dy in (-15, 15)]   # laser bracket, tap M3
         else:
             hs += [(z.plate_w / 2 + dy, z.plate_h / 2 - 10, 3.4) for dy in (-10, 10)]
         rect(z.plate_w, z.plate_h, x, 0, hs, lab); x += z.plate_w + 40

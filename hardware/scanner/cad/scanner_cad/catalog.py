@@ -266,3 +266,13 @@ def eye_bolt_m6():
     e = e.union(cq.Workplane("XZ").center(0, 22.0).circle(12.5).circle(7.0).extrude(3.0, both=True))
     return e
 
+
+
+def laser_module():
+    """Serial laser distance module, DFRobot SEN0366 class (48 x 42 x 18,
+    about 60 g). Beam along -X from the face at X=0; base on Z=0,
+    centred in Y. Lens positions are approximate: check the real module."""
+    b = cq.Workplane("XY").box(48, 42, 18).translate((24, 0, 9))
+    for y in (-9, 9):
+        b = b.cut(cq.Workplane("YZ").center(y, 9).circle(4.0).extrude(1.0))
+    return b

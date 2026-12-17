@@ -23,6 +23,7 @@ CATALOG = OrderedDict([
     ("bracket_40", ("Frame", "Cast corner bracket 40 series, with T-nuts", "ea", 2.5, "")),
     ("bracket_20", ("Motion", "Cast corner bracket 20 series, with T-nuts", "ea", 1.0, "")),
     ("shaft40", ("Frame", "Hardened chrome linear shaft 40 mm (h6), cut to length", "ea", 55.0, "buy cut to length; hardened shaft is hard to saw")),
+    ("laser_module", ("Sensing", "Laser distance module, serial, +/-1 mm, 0.05 m min range (DFRobot SEN0366 class)", "ea", 45.0, "under the boom; locates the speaker before each scan")),
     ("collar40", ("Frame", "40 mm two-piece shaft collar", "ea", 12.0, "under the seat flange: positive stop for the speaker load")),
     ("shf40", ("Frame", "SHF40 flange shaft support (clamp flange)", "ea", 15.0, "base, drive plate, speaker seat")),
     ("standoff", ("Frame", "M8 threaded rod in a 20 mm aluminium tube spacer, 102 long", "ea", 3.0, "drive plate to base plate")),
@@ -58,6 +59,7 @@ CATALOG = OrderedDict([
 ])
 
 EXTRAS = [
+    ("Sensing", "USB to TTL serial adapter (CP2102 or CH340), 3.3 V", "ea", 1, 6.0, "laser module to the PC; cable runs in the R tray and Z drag chain"),
     ("Plywood", "18 mm birch plywood, 2 x 2 ft project panel", "ea", 1, 20.0, "hub disc only, DXF in out/dxf"),
     ("Electronics", "grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class)", "ea", 1, 60.0, "or custom Arduino, still open"),
     ("Electronics", "Wiring, connectors, cable glands", "lot", 1, 25.0, ""),

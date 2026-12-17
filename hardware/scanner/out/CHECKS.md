@@ -78,4 +78,4 @@ Whole moving machine (arm, carriages, mast; not the boom and mic) against the fi
 
 - Speaker: 45.4 kg (100 lb), 445 N on the seat plate. It rests on the SHF40 seat flange; a 40 mm shaft collar clamped under the flange is a positive stop if the flange clamp ever slips.
 - Rough masses from the model: stand 47 kg (incl. 18 kg of ballast), moving machine 16 kg, speaker 45 kg: 108 kg in all.
-- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 113 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 232 N (24 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.
+- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 114 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 232 N (24 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.

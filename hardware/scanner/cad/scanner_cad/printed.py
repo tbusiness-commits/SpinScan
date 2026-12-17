@@ -212,6 +212,22 @@ def hub_bearing_spacer(d: Design):
     return cq.Workplane("XY").circle(23.5).circle(20.3).extrude(g)
 
 
+def laser_bracket(d: Design):
+    """Cradle for the laser distance module under the boom socket on the Z
+    front plate. Frame: plate face at X=0, cradle floor top at Z=0, module
+    reaching along -X. Two M3 into tapped holes in the Z plate, module held
+    by two zip ties through the slots. Print on its back."""
+    back = cq.Workplane("XY").box(4, 46, 29).translate((-2, 0, 5.5))   # clears the wheel bolt heads
+    floor = cq.Workplane("XY").box(46, 50, 3).translate((-4 - 23, 0, -1.5))
+    lip = cq.Workplane("XY").box(3, 50, 6).translate((-4 - 46 + 1.5, 0, 1.5))
+    b = back.union(floor).union(lip)
+    b = b.cut(cq.Workplane("YZ").pushPoints([(-15, 10), (15, 10)]).circle(M3 / 2).extrude(-10))
+    for x in (-15, -38):
+        b = b.cut(cq.Workplane("XY").box(4, 54, 3).translate((x, 0, -1.5)).cut(
+            cq.Workplane("XY").box(4, 44, 3).translate((x, 0, -1.5))))
+    return b
+
+
 def tray_bracket(d: Design):
     """Clips the R cable tray (20 x 50 mm U channel, 1 m) to the arm side
     slot. Frame: arm side face at Y=0 (tray to -Y), arm centre height Z=0."""
@@ -242,6 +258,7 @@ PRINTED = [
     (z_top_bearing, 1, "z_top_bearing", "upside down"),
     (z_nut_block, 1, "z_nut_block", "flange seat up"),
     (boom_socket, 1, "boom_socket", "on its side"),
+    (laser_bracket, 1, "laser_bracket", "on its back"),
     (mic_holder, 1, "mic_holder", "upright, front sleeve in TPU optional"),
     (home_switch_mount, 3, "home_switch_mount", "flat"),
     (hub_bearing_housing, 2, "hub_bearing_housing", "flange down, 100 % infill, ream the 68 mm pocket"),

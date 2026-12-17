@@ -19,6 +19,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Plates | Z carriage plate 80 x 100 x 6 aluminium (front, back) | 2 | ea | $6.00 | $12.00 |  |
 | Motion | Cast corner bracket 20 series, with T-nuts | 4 | ea | $1.00 | $4.00 |  |
 | Frame | Hardened chrome linear shaft 40 mm (h6), cut to length | 1 | ea | $55.00 | $55.00 | buy cut to length; hardened shaft is hard to saw |
+| Sensing | Laser distance module, serial, +/-1 mm, 0.05 m min range (DFRobot SEN0366 class) | 1 | ea | $45.00 | $45.00 | under the boom; locates the speaker before each scan |
 | Frame | 40 mm two-piece shaft collar | 1 | ea | $12.00 | $12.00 | under the seat flange: positive stop for the speaker load |
 | Frame | SHF40 flange shaft support (clamp flange) | 3 | ea | $15.00 | $45.00 | base, drive plate, speaker seat |
 | Frame | M8 threaded rod in a 20 mm aluminium tube spacer, 102 long | 4 | ea | $3.00 | $12.00 | drive plate to base plate |
@@ -51,13 +52,14 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Electronics | E-stop mushroom switch, latching | 1 | ea | $12.00 | $12.00 |  |
 | Electronics | 24 V 150 W supply (Mean Well LRS-150-24) | 1 | ea | $25.00 | $25.00 |  |
 | Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | from the panel below |
+| Sensing | USB to TTL serial adapter (CP2102 or CH340), 3.3 V | 1 | ea | $6.00 | $6.00 | laser module to the PC; cable runs in the R tray and Z drag chain |
 | Plywood | 18 mm birch plywood, 2 x 2 ft project panel | 1 | ea | $20.00 | $20.00 | hub disc only, DXF in out/dxf |
 | Electronics | grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class) | 1 | ea | $60.00 | $60.00 | or custom Arduino, still open |
 | Electronics | Wiring, connectors, cable glands | 1 | lot | $25.00 | $25.00 |  |
 | Fasteners | M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors | 1 | kit | $45.00 | $45.00 | about 40 M8 and 90 M5 with T-nuts, plus M3 for motors |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 |  |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | printed parts list below |
-| | **Total** | | | | **$1026** | |
+| | **Total** | | | | **$1077** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -71,6 +73,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | z_top_bearing | 1 | 38 | upside down |
 | z_nut_block | 1 | 16 | flange seat up |
 | boom_socket | 1 | 21 | on its side |
+| laser_bracket | 1 | 9 | on its back |
 | mic_holder | 1 | 13 | upright, front sleeve in TPU optional |
 | home_switch_mount | 3 | 4 | flat |
 | hub_bearing_housing | 2 | 94 | flange down, 100 % infill, ream the 68 mm pocket |
@@ -79,4 +82,4 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | centring_gauge | 1 | 186 | upside down |
 | calibration_pointer | 1 | 25 | upright, 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 7 | flat |
-| **Total filament** | | **697 g** | |
+| **Total filament** | | **706 g** | |

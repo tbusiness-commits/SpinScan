@@ -443,6 +443,10 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     # ---- boom and mic -----------------------------------------------------
     xf = R - hd - z.plate_gap - z.plate_t
     mv("boom_socket", pr.boom_socket(d), T(xf, 0, zb), PETG_O, "pr_boom_socket", "printed")
+    # laser distance module under the boom (locates the speaker before a scan)
+    lz = zb - 41.0
+    mv("laser_bracket", pr.laser_bracket(d), T(xf, 0, lz), PETG_O, "pr_laser_bracket", "printed")
+    mv("laser_distance_module", cat.laser_module(), T(xf - 4 - 48, 0, lz), BLACK, "laser_module", "bought")
     t0 = xf - bm.socket_len
     mv("boom_carbon_12mm", cat.carbon_tube(bm.tube_od, bm.tube_id, bm.tube_len + bm.socket_len),
        L((xf, 0, zb), (0, 1, 0), (-1, 0, 0)), CF, "cf_tube", "bought")

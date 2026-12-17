@@ -158,6 +158,7 @@ def sheet_carriages(d: Design, out):
         "with lower strips tying the axle ends. The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm "
         "belt that is clamped at both arm ends (omega drive).",
         "Mast: V-slot 40x40 on 4 brackets, braced by three 2020 struts to the plate corners. Z wheels run on the side faces; longer spacers between the Z plates.",
+        "Laser: serial distance module in a printed cradle under the boom socket (2 x M3 into the Z front plate), beam along the boom, 32 mm below it. Locates the speaker before each scan.",
         "Z carriage: front and back plates sandwich the wheels (through-axles). Back plate carries the anti-backlash nut; "
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
         "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "
