@@ -1,0 +1,242 @@
+"""3D-printed parts (PETG, 4 walls, 40 % infill unless noted).
+
+Each function returns the part in its own frame. The docstring says where
+that frame sits in the machine; assembly.py places it. STL files are
+exported in this frame, so lay them flat in the slicer as noted.
+"""
+import math
+import cadquery as cq
+from .params import Design
+
+M3, M5, M8 = 3.4, 5.5, 8.5
+
+
+def phi_motor_tower(d: Design):
+    """Holds the NEMA 23 shaft-up under the hub disc rim.
+    Frame: motor axis on Z, Z=0 on the base plate top, top deck underside at
+    the motor face. Slots in the feet run radially (local +X = outward)
+    for belt tension. Print upright, 100 % infill around the feet."""
+    zf = (d.collar_top - 2.5) - d.base.plate_top        # motor face above plate
+    W, wall, deck = 78.0, 6.0, 6.0
+    body = cq.Workplane("XY").rect(W, W).extrude(zf + deck)
+    body = body.cut(cq.Workplane("XY").rect(W - 2 * wall, W + 2).extrude(zf))   # open front/back
+    body = body.faces(">Z").workplane().hole(39.0)
+    body = (body.faces(">Z").workplane().rect(47.14, 47.14, forConstruction=True)
+            .vertices().hole(5.5))
+    # feet with radial slots
+    for sy in (-1, 1):
+        foot = cq.Workplane("XY").center(0, sy * (W / 2 + 14)).rect(W, 28).extrude(8)
+        foot = foot.cut(cq.Workplane("XY").center(-18, sy * (W / 2 + 14)).slot2D(20, M8).extrude(8))
+        foot = foot.cut(cq.Workplane("XY").center(18, sy * (W / 2 + 14)).slot2D(20, M8).extrude(8))
+        body = body.union(foot)
+    return body
+
+
+def tip_fork(d: Design):
+    """Fork for the skate wheel at the arm tip. Frame: wheel axle on local X
+    at Z=0 (the axle is radial in the machine), top face at Z = top.
+    Bolts to the bottom of a 2020 leg (M5 into its centre bore)."""
+    a = d.arm
+    r = a.skate_wheel_dia / 2
+    top = 55.0
+    gap = a.skate_wheel_w + 2.0
+    cheek = 7.0
+    blk = cq.Workplane("XY").box(gap + 2 * cheek, 40, 22).translate((0, 0, top - 11))
+    for s in (-1, 1):
+        ch = cq.Workplane("XY").box(cheek, 40, top - 11 + 15).translate(
+            (s * (gap / 2 + cheek / 2), 0, (top - 22 - 15) / 2 + 0.0))
+        blk = blk.union(ch)
+    blk = blk.cut(cq.Workplane("YZ").circle(4.2).extrude(100, both=True))     # 8 mm axle
+    blk = blk.faces(">Z").workplane().hole(M5, 22)
+    return blk
+
+
+def belt_clamp_r(d: Design):
+    """GT2 6 mm belt end clamp, one at each end of the arm. Frame: sits on
+    the arm top (Z=0), belt runs along X at the R pinion's belt height.
+    Two M5 into the arm's top slots."""
+    h = d.r.plate_gap - 4.0
+    c = cq.Workplane("XY").box(30, 50, h).translate((0, 0, h / 2))
+    c = c.cut(cq.Workplane("XY").box(32, 1.6, 7).translate((0, -18, 8 + 3.5)))   # belt slot
+    c = c.cut(cq.Workplane("XY").box(10, 1.2, 7).translate((-6, -16.4, 8 + 3.5)))  # tooth lock
+    for y in (-20 + 20, 20):
+        c = c.cut(cq.Workplane("XY").center(0, y - 10).circle(M5 / 2).extrude(h))
+    return c
+
+
+def r_idler_block(d: Design):
+    """Not separate: the R pinion idlers bolt straight to the carriage plate
+    on M5 x 30 with spacers. Kept as a function so the BOM stays explicit."""
+    return None
+
+
+def brace_end(d: Design):
+    """Brace end for the 2020 mast braces: a hinge block that takes the
+    angle. Frame: base on Z=0 bolts to plate or mast (2 x M5), 2020 brace
+    socket on top. Print flat."""
+    b = cq.Workplane("XY").box(40, 24, 8).translate((0, 0, 4))
+    b = b.union(cq.Workplane("XY").box(24, 24, 20).translate((0, 0, 18)))
+    b = b.cut(cq.Workplane("XZ").circle(2.75).extrude(20, both=True).translate((0, 0, 20)))
+    for x in (-13, 13):
+        b = b.cut(cq.Workplane("XY").center(x, 0).circle(M5 / 2).extrude(8))
+    return b
+
+
+def z_motor_mount(d: Design):
+    """NEMA 17 shaft-up under the Z lead screw, bolted to the mast's back
+    face. Frame: motor axis on Z at X=0, deck top at Z=0, mast back face at
+    X = -(screw_offset - 10). Print on its back."""
+    off = d.z.screw_offset - 10.0
+    deck = cq.Workplane("XY").box(off + 26, 50, 6).translate(((26 - off) / 2, 0, -3))
+    deck = deck.cut(cq.Workplane("XY").circle(11.5).extrude(-6))
+    deck = (deck.faces(">Z").workplane().rect(31, 31, forConstruction=True)
+            .vertices().hole(M3))
+    leg = cq.Workplane("XY").box(6, 40, 60).translate((-off + 3, 0, -30))
+    leg = leg.cut(cq.Workplane("YZ").pushPoints([(0, -15), (0, -45)])
+                  .circle(M5 / 2).extrude(-100, both=True).translate((-off, 0, 0)))
+    gus = (cq.Workplane("XZ").polyline([(-off + 6, -6), (-off + 30, -6), (-off + 6, -50)])
+           .close().extrude(4).translate((0, 2, 0)))
+    gus2 = gus.translate((0, -24, 0))
+    return deck.union(leg).union(gus).union(gus2)
+
+
+def z_top_bearing(d: Design):
+    """608 bearing holder at the top of the lead screw, clamps the mast top.
+    Frame: mast top face at Z=0, mast centre at X=0 (back face +X)."""
+    off = d.z.screw_offset
+    b = cq.Workplane("XY").box(off + 32, 44, 12).translate(((off + 32) / 2 - 16, 0, 6))
+    b = b.cut(cq.Workplane("XY").center(off, 0).circle(11.1).extrude(7))      # 608 pocket
+    b = b.cut(cq.Workplane("XY").center(off, 0).circle(5.0).extrude(12))
+    skirt = cq.Workplane("XY").box(28, 44, 30).translate((0, 0, -15))
+    skirt = skirt.cut(cq.Workplane("XY").box(20.4, 40.4, 30).translate((0, 0, -15)))
+    b = b.union(skirt)
+    b = b.cut(cq.Workplane("XY").center(0, 0).circle(M5 / 2).extrude(12))
+    return b
+
+
+def z_nut_block(d: Design):
+    """Holds the anti-backlash nut on the Z back plate. Frame: back plate
+    outer face at X=0, screw axis at X = screw_offset - 19, nut flange
+    seat at Z=0."""
+    sx = d.z.screw_offset - 19.0
+    b = cq.Workplane("XY").box(sx + 16, 34, 20).translate(((sx + 16) / 2, 0, -10))
+    b = b.cut(cq.Workplane("XY").center(sx, 0).circle(5.6).extrude(-20))
+    b = (b.faces(">Z").workplane().center(sx - (sx + 16) / 2, 0)
+         .polarArray(8.0, 45, 360, 4).hole(3.0, 12))
+    b = b.cut(cq.Workplane("YZ").pushPoints([(-10, -10), (10, -10)]).circle(M3 / 2)
+              .extrude(8))
+    return b
+
+
+def boom_socket(d: Design):
+    """Clamps the carbon boom square to the Z front plate. Frame: plate
+    face at X=0, boom axis along -X at Y=Z=0. Print on its side."""
+    L = d.boom.socket_len
+    s = cq.Workplane("YZ").rect(30, 30).extrude(-L)
+    s = s.union(cq.Workplane("YZ").rect(60, 40).extrude(-5))           # flange
+    s = s.cut(cq.Workplane("YZ").circle(d.boom.tube_od / 2 + 0.15).extrude(-L))
+    s = s.cut(cq.Workplane("XY").box(L, 1.5, 15).translate((-L / 2 - 5, 0, 7.5 + 4)))  # clamp slit
+    s = s.cut(cq.Workplane("YZ").pushPoints([(-22, -12), (22, -12), (-22, 12), (22, 12)])
+              .circle(M3 / 2).extrude(-5))
+    return s
+
+
+def mic_holder(d: Design):
+    """Joins the boom tip to the mic, coaxial. Rear sleeve over the tube,
+    middle cavity for a right-angle XLR plug (cable exits the slot
+    downward), front bore with a TPU sleeve for the mic body.
+    Frame: rear face at X=0, axis along -X."""
+    b = d.boom
+    L, D = b.holder_len, b.holder_dia
+    h = cq.Workplane("YZ").circle(D / 2).extrude(-L)
+    h = h.cut(cq.Workplane("YZ").circle(b.tube_od / 2 + 0.15).extrude(-b.holder_overlap))
+    h = h.cut(cq.Workplane("YZ").workplane(offset=-b.holder_overlap - 2)
+              .circle(D / 2 - 2.5).extrude(-(L - b.holder_overlap - 22)))
+    h = h.cut(cq.Workplane("XY").box(L - b.holder_overlap - 24, 10, D)
+              .translate((-(b.holder_overlap + 2 + (L - b.holder_overlap - 24) / 2), 0, -D / 2)))
+    h = h.cut(cq.Workplane("YZ").workplane(offset=-L + 20)
+              .circle(b.mic_body_dia / 2 + 1.0).extrude(-20))
+    return h
+
+
+def lip_free_top_pad(d: Design):
+    """Printed centring gauge: drops on the 200 mm top plate, its cross
+    hairs mark the axis on the cabinet bottom and its 4 pins give the
+    calibration pointer a target. Frame: plate top at Z=0."""
+    c = d.column
+    g = cq.Workplane("XY").circle(c.top_plate_dia / 2 + 4).circle(c.top_plate_dia / 2 + 0.3).extrude(12)
+    g = g.union(cq.Workplane("XY").circle(c.top_plate_dia / 2 + 4).extrude(3).translate((0, 0, 12)))
+    g = g.cut(cq.Workplane("XY").rect(4, 120).extrude(15).translate((0, 0, 0)))
+    g = g.cut(cq.Workplane("XY").rect(120, 4).extrude(15))
+    for a in range(4):
+        x, y = 90 * math.cos(a * math.pi / 2), 90 * math.sin(a * math.pi / 2)
+        g = g.union(cq.Workplane("XY").center(x, y).circle(3).extrude(25).translate((0, 0, 0)))
+    return g
+
+
+def calibration_pointer(d: Design):
+    """Replaces the mic in the holder: same body diameter, fine cone tip at
+    the mic's acoustic centre. Frame: axis along +Z, tip at Z = length."""
+    b = d.boom
+    p = cq.Workplane("XY").circle(b.mic_body_dia / 2).extrude(b.mic_len_exposed - 25)
+    p = p.union(cq.Workplane("XY").workplane(offset=b.mic_len_exposed - 25)
+                .circle(b.mic_body_dia / 2).workplane(offset=25).circle(0.4).loft())
+    return p
+
+
+def home_switch_mount(d: Design):
+    """Adjustable mount for a KW12 micro switch: slotted foot for an M5
+    T-nut, two M2.5 holes at 9.5 mm. Frame: foot on Z=0."""
+    m = cq.Workplane("XY").box(40, 20, 5).translate((0, 0, 2.5))
+    m = m.cut(cq.Workplane("XY").slot2D(24, M5).extrude(5))
+    m = m.union(cq.Workplane("XY").box(30, 4, 22).translate((0, 8, 16)))
+    m = m.cut(cq.Workplane("XZ").pushPoints([(-4.75, 18), (4.75, 18)]).circle(1.3)
+              .extrude(-20).translate((0, 0, 0)))
+    return m
+
+
+def ring_key(d: Design):
+    """Butterfly key that joins two track ring segments (in a matching
+    routed pocket, 6 mm deep). Frame: flat on Z=0, long axis X."""
+    return (cq.Workplane("XY").polyline([(-40, -22), (-40, 22), (0, 8), (40, 22), (40, -22), (0, -8)])
+            .close().extrude(6))
+
+
+def tray_bracket(d: Design):
+    """Clips the R cable tray (20 x 50 mm U channel, 1 m) to the arm side
+    slot. Frame: arm side face at Y=0 (tray to -Y), arm centre height Z=0."""
+    b = cq.Workplane("XY").box(20, 8, 20).translate((0, -4, 0))
+    b = b.union(cq.Workplane("XY").box(20, 36, 4).translate((0, -25, -12)))
+    b = b.union(cq.Workplane("XY").box(20, 4, 54).translate((0, -40, 13)))
+    b = b.cut(cq.Workplane("XZ").circle(M5 / 2).extrude(-10))
+    return b
+
+
+def rim_belt_gluing_clamp(d: Design):
+    """Holds the two ends of the rim belt tooth-to-tooth while the glue
+    cures. Frame: inner face on the rim at Y=0 (curved to the rim radius)."""
+    R = d.phi.disc_rim_dia / 2
+    c = cq.Workplane("XY").circle(R + 12).circle(R).extrude(d.phi.disc_t)
+    wedge = (cq.Workplane("XY").polyline([(0, 0), (R + 30, -25), (R + 30, 25)]).close()
+             .extrude(d.phi.disc_t))
+    return c.intersect(wedge).translate((-R, 0, 0))
+
+
+PRINTED = [
+    # (function, qty, filename, print note)
+    (phi_motor_tower, 1, "phi_motor_tower", "upright, 100 % infill in the feet"),
+    (tip_fork, 1, "tip_fork", "upside down"),
+    (belt_clamp_r, 2, "r_belt_clamp", "flat"),
+    (brace_end, 6, "brace_end", "flat"),
+    (z_motor_mount, 1, "z_motor_mount", "on its back"),
+    (z_top_bearing, 1, "z_top_bearing", "upside down"),
+    (z_nut_block, 1, "z_nut_block", "flange seat up"),
+    (boom_socket, 1, "boom_socket", "on its side"),
+    (mic_holder, 1, "mic_holder", "upright, front sleeve in TPU optional"),
+    (home_switch_mount, 3, "home_switch_mount", "flat"),
+    (ring_key, 8, "ring_key", "flat, 100 % infill"),
+    (tray_bracket, 6, "tray_bracket", "on its side"),
+    (lip_free_top_pad, 1, "centring_gauge", "upside down"),
+    (calibration_pointer, 1, "calibration_pointer", "upright, 0.12 mm layers"),
+    (rim_belt_gluing_clamp, 1, "rim_belt_gluing_clamp", "flat"),
+]

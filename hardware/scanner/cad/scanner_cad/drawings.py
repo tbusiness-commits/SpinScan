@@ -1,0 +1,267 @@
+"""Drawing sheets: shaded orthographic views with dimensions, from the model."""
+import math
+import os
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle, Circle, Polygon
+
+from .params import Design
+from .assembly import build, Pose
+from . import render as R
+
+W, H = 17.0, 11.0   # inches, ANSI B landscape
+
+
+def _sheet(title, number, d: Design):
+    fig = R.figure(W, H)
+    fig.text(0.012, 0.975, "SpinScan Scanner", color=R.NOTE, fontsize=13, weight="bold", va="top")
+    fig.text(0.012, 0.948, title, color=R.INK, fontsize=11, va="top")
+    fig.text(0.988, 0.975, f"Sheet {number}", color=R.INK, fontsize=10, ha="right", va="top")
+    fig.text(0.988, 0.952, "Dimensions in mm. Generated from the parametric model (hardware/scanner/cad).",
+             color="#8a939b", fontsize=8, ha="right", va="top")
+    return fig
+
+
+def _ax(fig, rect, title=None):
+    ax = fig.add_axes(rect)
+    R.style(ax, title)
+    return ax
+
+
+def sheet_general(d: Design, out):
+    m = build(d, Pose(0, 700, d.speaker.centre_z))
+    mesh = R.tessellate(m, tol=1.0)
+    fig = _sheet("General arrangement (mic on the front baffle, mid-height)", 1, d)
+    # side view: looking along +Y, X to the right
+    ax = _ax(fig, [0.01, 0.05, 0.47, 0.86], "Side view")
+    v = "side"
+    R.draw(ax, mesh, v, (420, 0, 860), 920, (1500, 1500))
+    sp, a = d.speaker, d.arm
+    xr = 1150
+    for z0, z1, lab in [(0, d.arm_bottom, None), (0, d.speaker_seat, None), (0, sp.centre_z, None),
+                        (0, sp.top_z, None), (0, d.mast_top + 12, None)]:
+        pass
+    R.dim(ax, v, (xr, 0, 0), (xr, 0, d.arm_bottom), 0, f"{d.arm_bottom:.0f}")
+    R.dim(ax, v, (xr + 80, 0, 0), (xr + 80, 0, sp.centre_z), 0, f"{sp.centre_z:.0f} cabinet centre")
+    R.dim(ax, v, (xr + 160, 0, 0), (xr + 160, 0, d.mast_top + 12), 0, f"{d.mast_top + 12:.0f} overall")
+    R.dim(ax, v, (-560, 0, sp.bottom_z), (-560, 0, sp.top_z), 30, f"{sp.height:.0f} box")
+    R.dim(ax, v, (-560, 0, 0), (-560, 0, d.speaker_seat), 30, f"{d.speaker_seat:.0f} seat")
+    R.dim(ax, v, (0, 0, 120), (a.tip_wheel_r, 0, 120), -40, f"{a.tip_wheel_r:.0f} tip wheel radius")
+    R.dim(ax, v, (0, 0, 1650), (700, 0, 1650), 20, "700 mast radius (R)")
+    R.dim(ax, v, (700 - d.boom_reach, 0, sp.centre_z + 40), (700, 0, sp.centre_z + 40), 30, f"{d.boom_reach:.0f} boom reach")
+    R.label(ax, v, (700 - d.boom_reach, 0, sp.centre_z), "mic tip", 30, -120)
+    R.label(ax, v, (0, 0, d.disc_bottom + 9), "PHI hub: 12 in lazy susan,\n400 ply disc, 634 T rim", -330, -160)
+    R.label(ax, v, (700, 0, d.z.boom_min + 300), "Z: 2040 mast, TR8x2 screw,\n850 travel", 120, 120)
+    R.label(ax, v, (900, 0, d.arm_top), "R: 2080 arm, fixed GT2 belt,\nmotor on the carriage", -260, 260)
+    # top view
+    ax2 = _ax(fig, [0.50, 0.30, 0.49, 0.62], "Plan view")
+    v2 = "top"
+    m2 = build(d, Pose(30, 700, d.speaker.centre_z))
+    mesh2 = R.tessellate(m2, tol=1.5)
+    R.draw(ax2, mesh2, v2, (0, 0, 0), 1200, (1500, 1500))
+    R.dim(ax2, v2, (-a.tip_wheel_r - a.ring_width / 2, -1170, 0), (a.tip_wheel_r + a.ring_width / 2, -1170, 0), 0,
+          f"{2 * (a.tip_wheel_r + a.ring_width / 2):.0f} track ring OD")
+    R.dim(ax2, v2, (-d.base.cross_len / 2, 640, 0), (d.base.cross_len / 2, 640, 0), 0, f"{d.base.cross_len:.0f} base cross")
+    R.label(ax2, v2, (d.phi_motor_centre_dist * math.cos(math.radians(45)), d.phi_motor_centre_dist * math.sin(math.radians(45)), 200),
+            f"PHI motor tower,\n{d.phi_motor_centre_dist:.0f} from axis", 250, 120)
+    R.label(ax2, v2, (-110, 0, 400), "electronics on the column\n(above the arm sweep)", -600, -350)
+    # notes
+    axn = _ax(fig, [0.50, 0.04, 0.49, 0.24])
+    notes = [
+        f"Largest speaker: {sp.width:.0f} W x {sp.depth:.0f} D x {sp.height:.0f} H, {sp.mass_kg:.0f} kg, cabinet centre on the axis at room mid-height ({sp.centre_z:.0f}).",
+        f"Mic reach: radius {d.mic_radius(d.r.r_min):.0f} to {d.mic_radius(d.r.r_max):.0f}, height {d.z.boom_min:.0f} to {d.z.boom_max:.0f}. PHI plus or minus {d.phi.travel_deg:.0f} degrees.",
+        f"PHI {d.phi_ratio:.1f}:1 closed GT2 loop, {d.phi.microsteps_per_rev * d.phi_ratio / 360:.0f} steps/degree. R 80 steps/mm. Z 1600 steps/mm (TR8x2, self-locking).",
+        "Track ring: 8 plywood segments, 18 mm, shim level to plus or minus 0.5 mm (see design review).",
+        "Colours: blue and orange are printed PETG; tan is plywood; grey is aluminium; dark grey is steel.",
+    ]
+    for i, t in enumerate(notes):
+        axn.text(0.0, 0.92 - i * 0.2, "- " + t, color=R.INK, fontsize=8.5, transform=axn.transAxes, va="top")
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
+def sheet_stand(d: Design, out):
+    m = build(d, Pose(0, 700, 1140))
+    stand = [x for x in R.tessellate(m, tol=0.6, groups=("fixed", "moving"))
+             if x[0].name.startswith(("hub", "phi", "base", "column", "collar", "lazy", "neck", "top_", "leveling",
+                                      "ballast", "electronics", "psu", "driver", "estop", "arm_2080", "arm_root"))]
+    fig = _sheet("Stand, column and PHI drive", 2, d)
+    ax = _ax(fig, [0.01, 0.05, 0.50, 0.86], "Side view (looking +Y)")
+    R.draw(ax, stand, "side", (0, 0, 470), 520, (1200, 1450))
+    v = "side"
+    zz = [(d.base.cross_bottom, "cross underside"), (d.base.cross_top, "cross top"), (d.base.plate_top, "base plate top"),
+          (d.column.collar_bottom, "collar plate"), (d.collar_top, "lazy susan"), (d.disc_bottom, "hub disc"),
+          (d.disc_top, "hub disc top"), (d.arm_bottom, "arm underside"), (d.column_top, "column top"), (d.neck_bottom, "neck foot"),
+          (d.neck_top, "top plate"), (d.speaker_seat, "cabinet bottom")]
+    last = -1e9
+    for i, (z, lab) in enumerate(zz):
+        ty = max(z, last + 16)          # spread labels that would overlap
+        last = ty
+        x0 = R.project(v, (-300, 0, z))[0]
+        ax.plot([x0 - 40, R.project(v, (-210, 0, z))[0]], [z, z], color=R.DIM, lw=0.4)
+        ax.plot([x0 - 60, x0 - 40], [ty, z], color=R.DIM, lw=0.4)
+        ax.text(x0 - 65, ty, f"{z:.0f}  {lab}", color=R.DIM, fontsize=7, ha="right", va="center",
+                bbox=dict(fc=R.BG, ec="none", pad=0.4))
+    R.dim(ax, v, (-40, 0, d.column_bottom), (-40, 0, d.column_top), 0, f"{d.column.length:.0f} column (2 x 4080)")
+    R.dim(ax, v, (20, 0, d.neck_bottom), (20, 0, d.neck_top), -80, f"{d.column.neck_len:.0f} neck 4040")
+    R.dim(ax, v, (-d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), (d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), 0, "400.35 hub disc")
+    R.dim(ax, v, (-d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), (d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), 0, "200 top plate")
+    ax2 = _ax(fig, [0.52, 0.42, 0.47, 0.50], "PHI drive, plan")
+    mesh2 = [x for x in stand if not x[0].name.startswith(("arm_2080", "arm_root", "neck", "top_", "column_adapter", "electronics", "psu", "driver", "estop"))]
+    R.draw(ax2, mesh2, "top", (120, 120, 0), 330, (1300, 1000))
+    c = d.phi_motor_centre_dist
+    ang = math.radians(d.phi.motor_angle_deg)
+    R.dim(ax2, "top", (0, 0, 300), (c * math.cos(ang), c * math.sin(ang), 300), 40, f"{c:.1f} belt centre distance")
+    R.label(ax2, "top", (0, d.phi.disc_rim_dia / 2, 200), "GT2 10 mm belt glued teeth-out\non the rim (634 T), closed\n1300 mm loop to the 20 T pulley", -260, 60)
+    axn = _ax(fig, [0.52, 0.05, 0.47, 0.33])
+    notes = [
+        "Base: one 1200 and two 560 lengths of 4080 lying flat, tied by the 400 x 400 x 6 steel plate (8 x M8 T-nuts).",
+        "Column: two 4080 bolted face to face (80 x 80), 4 cast brackets to the plate. Collar plate on 4 brackets.",
+        f"Neck: 4040 on an 8 mm adapter plate. {d.column.neck_len:.0f} for 0.6 m boxes, 400 for 0.3 m boxes (cabinet centre stays near mid-height).",
+        "Lazy susan: bottom ring screwed to the collar plate, top ring to the plywood hub disc.",
+        "PHI: NEMA 23 closed loop in a printed tower on the plate corner; slotted feet set belt tension.",
+        "Rim belt: cut to 634 teeth and glue teeth-out with the ends butted tooth to tooth (printed clamp).",
+        "Arm: 2080 bolted through the hub disc with 6 x M5 into T-nuts; large washers under the disc.",
+        "Electronics: enclosure, supplies and CL57T on the column faces between the arm sweep and the column top.",
+    ]
+    for i, t in enumerate(notes):
+        axn.text(0.0, 0.96 - i * 0.12, "- " + t, color=R.INK, fontsize=8.2, transform=axn.transAxes, va="top", wrap=True)
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
+def sheet_carriages(d: Design, out):
+    pz = 1000
+    m = build(d, Pose(0, 700, pz))
+    mov = [x for x in R.tessellate(m, tol=0.4, groups=("moving",))
+           if not x[0].name.startswith(("hub", "phi"))]
+    fig = _sheet("Arm, R carriage, mast, Z carriage and boom", 3, d)
+    ax = _ax(fig, [0.0, 0.04, 0.36, 0.85], "Side view, R = 700, mic at 1000")
+    v = "side"
+    R.draw(ax, mov, v, (560, 0, 760), 760, (900, 1500))
+    R.dim(ax, v, (700, 0, d.mast_bottom), (700, 0, d.mast_top), -150, f"{d.z.mast_len:.0f} mast 2040")
+    R.dim(ax, v, (700 + d.z.screw_offset, 0, d.z.screw_bottom), (700 + d.z.screw_offset, 0, d.z.screw_bottom + d.z.screw_len), 60,
+          f"{d.z.screw_len:.0f} TR8x2")
+    R.dim(ax, v, (700 - d.boom_reach, 0, pz + 60), (700, 0, pz + 60), 0, f"{d.boom_reach:.0f} reach")
+    R.dim(ax, v, (700, 0, d.mast_bottom), (700, 0, d.mast_bottom + d.z.brace_top), 90, f"{d.z.brace_top:.0f}")
+    ax2 = _ax(fig, [0.36, 0.50, 0.32, 0.43], "R carriage, iso")
+    R.draw(ax2, mov, ((-0.8, -1, -0.7), (0, 0, 1)), (760, 0, 260), 170, (1100, 900))
+    ax3 = _ax(fig, [0.68, 0.50, 0.32, 0.43], "Z carriage and boom root, iso")
+    R.draw(ax3, mov, ((-0.7, -1, -0.5), (0, 0, 1)), (690, 0, pz), 120, (1100, 900))
+    ax4 = _ax(fig, [0.36, 0.05, 0.32, 0.43], "Tip wheel on the track ring")
+    fx = [x for x in R.tessellate(m, tol=0.5, groups=("fixed",)) if x[0].name.startswith(("track_ring", "ring_key"))]
+    R.draw(ax4, mov + fx, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.tip_wheel_r, 0, 110), 120, (1100, 900))
+    axn = _ax(fig, [0.69, 0.04, 0.30, 0.44])
+    notes = [
+        "R carriage: 6 mm plate on 4 solid V-wheels riding the arm's side grooves (vertical axles, 29 mm spacers), "
+        "with lower strips tying the axle ends. The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm "
+        "belt that is clamped at both arm ends (omega drive).",
+        "Mast: 2040 on 4 brackets, braced by three 2020 struts to the plate corners. Z wheels run on the 20 mm faces.",
+        "Z carriage: front and back plates sandwich the wheels (through-axles). Back plate carries the anti-backlash nut; "
+        "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
+        "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "
+        "with a right-angle XLR inside.",
+        "Cables: R in a 1 m U-channel tray on the trailing side of the arm, Z in a mini drag chain on the mast's -Y face.",
+    ]
+    for i, t in enumerate(notes):
+        axn.text(0.0, 0.98 - i * 0.2, "- " + t, color=R.INK, fontsize=7.8, transform=axn.transAxes, va="top", wrap=True)
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
+def sheet_coverage(d: Design, out):
+    """Scan shell, near-field targets and mic reach, in the side plane."""
+    sp = d.speaker
+    fig = _sheet("Scan coverage, near-field targets and room", 4, d)
+    ax = _ax(fig, [0.04, 0.07, 0.55, 0.84], "Reach in a vertical plane through the axis (PHI covers the full circle)")
+    ax.set_xlim(-450, 1500); ax.set_ylim(-50, d.room.ceiling + 50)
+    ax.set_aspect("equal")
+    ax.add_patch(Rectangle((-450, d.room.ceiling), 1950, 30, color="#3a4048"))
+    ax.text(1450, d.room.ceiling + 40, f"ceiling {d.room.ceiling:.0f} (7.5 ft)", color=R.INK, fontsize=8, ha="right")
+    ax.add_patch(Rectangle((-450, -30), 1950, 30, color="#3a4048"))
+    # mic reach envelope
+    rmin, rmax = d.mic_radius(d.r.r_min), d.mic_radius(d.r.r_max)
+    ax.add_patch(Rectangle((rmin, d.z.boom_min), rmax - rmin, d.z.boom_max - d.z.boom_min,
+                           fc=(0.016, 0.6, 0.9, 0.12), ec=R.NOTE, lw=1))
+    ax.add_patch(Rectangle((-rmax, d.z.boom_min), rmax - rmin, d.z.boom_max - d.z.boom_min,
+                           fc=(0.016, 0.6, 0.9, 0.06), ec=R.NOTE, lw=0.6, ls=":"))
+    ax.text(rmax - 10, d.z.boom_max + 15, "mic reach (dotted: same reach at PHI + 180)", color=R.NOTE, fontsize=8, ha="right")
+    # cabinet half-sections: front (depth/2) and corner
+    for half, lab, ls in ((sp.depth / 2, "front/back face", "-"), (sp.corner_radius, "corner", ":")):
+        ax.add_patch(Rectangle((-half, sp.bottom_z), 2 * half, sp.height, fc="none", ec="#a07050", ls=ls, lw=1))
+    # shells
+    for off, col in ((30, "#E67A00"), (80, "#E67A00")):
+        rr = sp.corner_radius + off
+        ax.add_patch(Rectangle((-rr, sp.bottom_z - off), 2 * rr, sp.height + 2 * off, fc="none", ec=col, lw=0.8, ls="--"))
+    ax.text(sp.corner_radius + 85, sp.top_z + 85, "scan shell: cabinet + 30 and + 80", color=R.DIM, fontsize=8)
+    # stand outline
+    ax.add_patch(Rectangle((-40, d.column_bottom), 80, d.column.length, fc="#55595f"))
+    ax.add_patch(Rectangle((-20, d.neck_bottom), 40, d.column.neck_len, fc="#55595f"))
+    ax.add_patch(Rectangle((-100, d.neck_top), 200, 11, fc="#55595f"))
+    ax.add_patch(Rectangle((-63 - 30, sp.bottom_z - 80), 2 * (63 + 30), 80, fc=(0.8, 0.1, 0.1, 0.15), ec="#c03030", lw=0.8))
+    ax.text(0, sp.bottom_z - 100, "no-go: neck brackets + 30", color="#e06060", fontsize=7, ha="center", va="top")
+    # near-field points
+    for (x, z, lab) in [(sp.depth / 2 + 8, sp.bottom_z + sp.woofer_z_from_bottom, "woofer (front, 8 mm)"),
+                        (-(sp.depth / 2 + 8), sp.bottom_z + sp.rear_port_z_from_bottom, "rear port (PHI 180)")]:
+        ax.add_patch(Circle((x, z), 12, color=R.DIM))
+        ax.text(x + (25 if x > 0 else -25), z, lab, color=R.DIM, fontsize=8, ha="left" if x > 0 else "right", va="center")
+    ax.axvline(0, color="#666", lw=0.5, ls="-.")
+    ax.text(5, 30, "axis", color="#888", fontsize=7)
+    ax.tick_params(colors="#8a939b", labelsize=7)
+    for s in ax.spines.values():
+        s.set_color("#444")
+    ax.axis("on")
+    ax.grid(color="#2a2f35", lw=0.5)
+    ax.set_xlabel("radius from the axis (mm)", color="#8a939b", fontsize=8)
+    ax.set_ylabel("height (mm)", color="#8a939b", fontsize=8)
+    # room plan
+    ax2 = _ax(fig, [0.63, 0.30, 0.35, 0.62], "Room plan, 10 x 15 ft")
+    rm = d.room
+    ax2.set_xlim(-100, rm.width + 100); ax2.set_ylim(-100, rm.length + 100); ax2.set_aspect("equal")
+    ax2.add_patch(Rectangle((0, 0), rm.width, rm.length, fc="none", ec=R.INK, lw=1.2))
+    cx, cy = rm.width / 2, rm.axis_from_end_wall
+    ro = d.arm.tip_wheel_r + d.arm.ring_width / 2
+    ax2.add_patch(Circle((cx, cy), ro, fc=(0.86, 0.72, 0.5, 0.25), ec="#d8b880"))
+    ax2.add_patch(Circle((cx, cy), ro + 500, fc="none", ec="#666", ls=":"))
+    ax2.add_patch(Rectangle((cx - sp.width / 2, cy - sp.depth / 2), sp.width, sp.depth, fc="#6b4a32"))
+    my = cy + sp.depth / 2 + 1000
+    ax2.plot([cx, cx], [cy + sp.depth / 2, my], color=R.NOTE, lw=0.8, ls="--")
+    ax2.add_patch(Circle((cx, my), 25, color=R.NOTE))
+    ax2.text(cx + 40, my, "stand check mic, 1 m from the baffle", color=R.NOTE, fontsize=8, va="center")
+    ax2.text(cx + 120, cy - ro - 140, f"ring {2 * ro:.0f}; dotted = keep clear 0.5 m", color=R.INK, fontsize=7.5, ha="left", va="top")
+    for (x0, y0, x1, y1, t) in [(0, cy, cx - ro, cy, f"{cx - ro:.0f}"), (cx, 0, cx, cy - ro, f"{cy - ro:.0f}")]:
+        ax2.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="<->", color=R.DIM, lw=0.6))
+        ax2.text((x0 + x1) / 2, (y0 + y1) / 2 + 30, t, color=R.DIM, fontsize=7.5, ha="center")
+    ax2.text(rm.width / 2, rm.length + 40, "front of speaker faces the long open side", color="#8a939b", fontsize=7.5, ha="center")
+    axn = _ax(fig, [0.63, 0.04, 0.35, 0.22])
+    notes = [
+        f"Top of rig {d.mast_top + 12:.0f}, {d.room.ceiling - d.mast_top - 12:.0f} below the ceiling.",
+        f"Only {cx - ro:.0f} between the ring and each side wall: load and work from the open end (see design review).",
+        "Bottom cap stops at the neck no-go circle; HALS fills the gap from the outer layers.",
+        "Near-field pass: radial mic reaches front, rear and side drivers and ports. Down- or up-firing ports need the 90 degree mic holder (open item).",
+    ]
+    for i, t in enumerate(notes):
+        axn.text(0.0, 0.95 - i * 0.24, "- " + t, color=R.INK, fontsize=8, transform=axn.transAxes, va="top", wrap=True)
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
+def hero(d: Design, out, pose=None, view=((-1, -0.9, -0.55), (0, 0, 1)), centre=(0, 0, 820), half=980, px=(1800, 1300)):
+    m = build(d, pose or Pose(25, 700, d.speaker.centre_z))
+    mesh = R.tessellate(m, tol=0.8)
+    fig = R.figure(px[0] / 150, px[1] / 150)
+    ax = fig.add_axes([0, 0, 1, 1]); R.style(ax)
+    R.draw(ax, mesh, view, centre, half, px)
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
+def all_sheets(d: Design, out_dir):
+    os.makedirs(out_dir, exist_ok=True)
+    files = []
+    for i, f in enumerate((sheet_general, sheet_stand, sheet_carriages, sheet_coverage), 1):
+        p = os.path.join(out_dir, f"sheet{i}_{f.__name__.replace('sheet_', '')}.png")
+        f(d, p)
+        files.append(p)
+    p = os.path.join(out_dir, "hero_iso.png"); hero(d, p); files.append(p)
+    return files

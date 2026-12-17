@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpinScan Scanner 3D model</title>
+<meta name="claude:search" content="Interactive 3D model of a compact near-field loudspeaker scanning rig built from aluminium T-slot, plywood and printed parts. Orbit the machine, drive its rotation, radius and height axes with sliders, jump to scan and near-field poses, and read the mic position and clearance. Dark engineering viewer with blue and orange accents, like a CAD design review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14171a;--panel:#1c2024;--line:#2c3238;--ink:#e3e7ea;--mute:#9aa3ab;--blue:#049AE5;--orange:#E67A00;--red:#e5484d}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f3;--panel:#ffffff;--line:#d5dade;--ink:#15191c;--mute:#5b656d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:baseline;padding:18px 20px 10px;max-width:1500px;margin:auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800}
+h1 span{color:var(--blue)}
+header p{margin:0;color:var(--mute);font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 20px 20px;max-width:1500px;margin:auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+#view{position:relative;background:#101316;border:1px solid var(--line);border-radius:6px;height:min(76vh,820px);min-height:420px;overflow:hidden}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+#hud{position:absolute;left:12px;bottom:10px;font-size:13px;color:#cfd5da;background:rgba(16,19,22,.8);padding:6px 10px;border-radius:4px}
+aside{display:flex;flex-direction:column;gap:14px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px}
+h2{font-size:16px;margin:0 0 10px;font-weight:700}
+label{display:block;font-size:14px;color:var(--mute);margin-top:8px}
+label b{color:var(--ink);font-weight:600;float:right}
+input[type=range]{width:100%;height:28px;accent-color:var(--orange)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:14px;min-height:38px;padding:6px 10px;border-radius:4px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tog{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-top:6px}
+.tog input{width:18px;height:18px;accent-color:var(--blue)}
+.read{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.read dt{color:var(--mute)}.read dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.warn{color:var(--red)}.ok{color:#3fb37f}
+.facts{max-width:1500px;margin:auto;padding:0 20px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.fact{border-top:3px solid var(--blue);padding-top:8px}
+.fact strong{display:block;font-size:26px;font-stretch:112%;line-height:1.1}
+.fact span{color:var(--mute);font-size:14px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SpinScan <span>Scanner</span> 3D model</h1>
+  <p>Compact near-field scan rig for speakers up to 350 x 450 x 600 mm and 40 kg. Drag to orbit, scroll to zoom, right-drag to pan.</p>
+</header>
+<main>
+  <div id="view"><div id="load">Loading model…</div><div id="hud"></div></div>
+  <aside>
+    <section>
+      <h2>Drive the axes</h2>
+      <label for="phi">PHI rotation <b id="phiV"></b></label>
+      <input id="phi" type="range" min="-185" max="185" step="1" value="30">
+      <label for="mr">Mic radius from axis <b id="mrV"></b></label>
+      <input id="mr" type="range" min="-74" max="401" step="1" value="226">
+      <label for="mz">Mic height <b id="mzV"></b></label>
+      <input id="mz" type="range" min="710" max="1560" step="1" value="1140">
+    </section>
+    <section>
+      <h2>Go to a pose</h2>
+      <div class="btns" id="poses"></div>
+    </section>
+    <section>
+      <h2>Mic tip</h2>
+      <dl class="read" id="read"></dl>
+    </section>
+    <section>
+      <h2>Show</h2>
+      <label class="tog"><input type="checkbox" id="tSpk" checked> Reference speaker 350 x 450 x 600</label>
+      <label class="tog"><input type="checkbox" id="tShell" checked> Scan shell (cabinet + 30 and + 80)</label>
+      <label class="tog"><input type="checkbox" id="tStand" checked> Stand and ring</label>
+      <div class="legend" style="margin-top:10px">
+        <span><i style="background:#049AE5"></i>printed PETG</span><span><i style="background:#E67A00"></i>printed PETG</span>
+        <span><i style="background:#c7ccd2"></i>aluminium</span><span><i style="background:#5a5c60"></i>steel</span><span><i style="background:#dbb880"></i>plywood</span>
+      </div>
+    </section>
+  </aside>
+</main>
+<div class="facts">
+  <div class="fact"><strong>2.2 m ring, 1.67 m tall</strong><span>Fits a 7.5 ft ceiling with 0.6 m to spare; 424 mm to the side walls in a 10 ft room.</span></div>
+  <div class="fact"><strong>-74 to 401 mm, 710 to 1560 mm</strong><span>Mic radius and height reach: both cap centres, the corner shell, and 8 mm close-miking of woofers and ports.</span></div>
+  <div class="fact"><strong>352 steps per degree</strong><span>PHI 31.7:1 closed GT2 loop on a 634-tooth plywood rim. R 80 steps/mm. Z 1600 steps/mm on a self-locking TR8x2.</span></div>
+  <div class="fact"><strong>CAD in the repo</strong><span>CadQuery source, STEP assembly and parts, STL, DXF, BOM and drawings: hardware/scanner in the SpinScan repo, branch claude/scanner-cad.</span></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+// geometry constants from the model (mm)
+const REACH = 474, R0 = 700, Z0 = 1140, PHI0 = 0;
+const SPK = {w:350, d:450, h:600, zb:840};
+const NOGO_R = 93;  // neck brackets + 30
+
+const view = document.getElementById('view');
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x101316);
+const cam = new THREE.PerspectiveCamera(35, 1, 10, 50000);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x404850, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(2000, 4000, 3000); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(-3000, 1500, -2000); scene.add(fill);
+
+// world: model is Z-up in mm; root node already turns it Y-up
+const grid = new THREE.GridHelper(4000, 40, 0x2d343a, 0x1f252a); scene.add(grid);
+
+let hub, rc, zc, stand = [], ref = [];
+const shell = new THREE.Group(); scene.add(shell);
+{
+  const cr = Math.hypot(SPK.w/2, SPK.d/2);
+  for (const [off, col] of [[30, 0xE67A00],[80, 0xE67A00]]) {
+    const g = new THREE.CylinderGeometry(cr+off, cr+off, SPK.h+2*off, 48, 1, true);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:col, wireframe:true, transparent:true, opacity:0.18}));
+    m.position.y = SPK.zb + SPK.h/2; shell.add(m);
+  }
+}
+const tip = new THREE.Mesh(new THREE.SphereGeometry(7, 16, 12), new THREE.MeshBasicMaterial({color:0x049AE5}));
+scene.add(tip);
+
+function size(){ const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); cam.aspect = w/h; cam.updateProjectionMatrix(); }
+new ResizeObserver(size).observe(view);
+
+const $ = id => document.getElementById(id);
+const S = {phi:+$('phi').value, mr:+$('mr').value, mz:+$('mz').value};
+
+function apply(){
+  $('phiV').textContent = S.phi + '°';
+  $('mrV').textContent = S.mr + ' mm';
+  $('mzV').textContent = S.mz + ' mm';
+  if (hub) {
+    hub.rotation.z = THREE.MathUtils.degToRad(S.phi - PHI0);
+    rc.position.x = (S.mr + REACH) - R0;
+    zc.position.z = S.mz - Z0;
+  }
+  const a = THREE.MathUtils.degToRad(S.phi);
+  const x = S.mr*Math.cos(a), y = S.mr*Math.sin(a), z = S.mz;
+  tip.position.set(x, z, -y);
+  // distance from mic tip to the cabinet box (box axis-aligned, front +X)
+  const dx = Math.max(Math.abs(x) - SPK.d/2, 0), dy = Math.max(Math.abs(y) - SPK.w/2, 0);
+  const dz = Math.max(SPK.zb - z, z - (SPK.zb + SPK.h), 0);
+  const inside = !dx && !dy && !dz;
+  const gap = inside ? 0 : Math.hypot(dx, dy, dz);
+  const underNeck = z < SPK.zb && Math.abs(S.mr) < NOGO_R;
+  const mast = S.mr + REACH;
+  const st = inside ? '<span class="warn">inside the cabinet</span>' : underNeck ? '<span class="warn">in the neck no-go zone</span>'
+           : gap < 5 ? '<span class="warn">touching</span>' : '<span class="ok">clear</span>';
+  $('read').innerHTML = `<dt>Position</dt><dd>${Math.round(x)}, ${Math.round(y)}, ${z}</dd>
+    <dt>Gap to cabinet</dt><dd>${gap.toFixed(0)} mm</dd><dt>Status</dt><dd>${st}</dd>
+    <dt>Mast radius (R axis)</dt><dd>${mast} mm</dd><dt>Boom height (Z axis)</dt><dd>${z} mm</dd>`;
+  $('hud').textContent = `PHI ${S.phi}°   R ${mast} mm   Z ${z} mm`;
+}
+for (const k of ['phi','mr','mz']) $(k).addEventListener('input', e => { S[k] = +e.target.value; apply(); });
+
+const POSES = [
+  ['Front shell', 0, 255, 1140], ['Corner shell, outer', 38, 365, 1140],
+  ['Top cap centre', 0, 0, 1470], ['Bottom cap, by the neck', 0, 93, 810],
+  ['Woofer, 8 mm', 0, 233, 990], ['Rear port, 8 mm', 180, 233, 960], ['Side, 8 mm', 90, 183, 1140],
+  ['R and Z low limits', 0, -74, 710], ['R and Z high limits', 0, 401, 1560],
+];
+$('poses').innerHTML = POSES.map((p, i) => `<button data-i="${i}">${p[0]}</button>`).join('');
+let anim = null;
+$('poses').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const [, phi, mr, mz] = POSES[+b.dataset.i];
+  const from = {...S}, to = {phi, mr, mz}, t0 = performance.now();
+  const dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900;
+  anim = t => { const k = dur ? Math.min((t - t0)/dur, 1) : 1, e2 = k<.5 ? 2*k*k : 1-((-2*k+2)**2)/2;
+    for (const q of ['phi','mr','mz']) { S[q] = Math.round(from[q] + (to[q]-from[q])*e2); $(q).value = S[q]; }
+    apply(); if (k >= 1) anim = null; };
+});
+$('tSpk').addEventListener('change', e => ref.forEach(o => o.visible = e.target.checked));
+$('tShell').addEventListener('change', e => shell.visible = e.target.checked);
+$('tStand').addEventListener('change', e => stand.forEach(o => o.visible = e.target.checked));
+
+cam.position.set(2300, 1900, 2300); ctl.target.set(0, 800, 0);
+size();
+(function loop(t){ requestAnimationFrame(loop); if (anim) anim(t); ctl.update(); renderer.render(scene, cam); })();
+
+fetch('scanner_glb.js').then(r => {
+  const n = +r.headers.get('Content-Length') || 0, rd = r.body.getReader(), parts = []; let got = 0;
+  const pump = () => rd.read().then(({done, value}) => {
+    if (done) return new Blob(parts).text();
+    parts.push(value); got += value.length;
+    $('load').textContent = `Loading model… ${(got/1048576).toFixed(1)}${n ? ' of ' + (n/1048576).toFixed(1) : ''} MB`;
+    return pump();
+  });
+  return pump();
+}).then(txt => {
+  const b64 = txt.slice(txt.indexOf('"') + 1, txt.lastIndexOf('"'));
+  const bin = atob(b64), buf = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+  return buf.buffer;
+}).then(buf => new THREE.GLTFLoader().parse(buf, '', g => {
+  scene.add(g.scene);
+  hub = g.scene.getObjectByName('phi_hub');
+  rc = g.scene.getObjectByName('r_carriage');
+  zc = g.scene.getObjectByName('z_carriage');
+  const fx = g.scene.getObjectByName('fixed'), rf = g.scene.getObjectByName('reference');
+  if (fx) stand.push(fx);
+  if (rf) { ref.push(rf); rf.traverse(o => { if (o.material) { o.material.transparent = true; o.material.opacity = 0.28; o.material.depthWrite = false; } }); }
+  g.scene.traverse(o => { if (o.isMesh && o.material) { o.material.side = THREE.DoubleSide; } });
+  $('load').remove();
+  apply();
+}, err => { $('load').textContent = 'Could not load the model: ' + err; }))
+.catch(err => { $('load').textContent = 'Could not load the model: ' + err; });
+apply();
+}
+</script>
+</body>
+</html>

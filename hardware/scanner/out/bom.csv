@@ -1,0 +1,68 @@
+Section,Item,Unit,Qty,Unit price USD,Total USD,Notes
+Frame,"4080 aluminium extrusion, 40 series slot 8",m,3.49,28.0,97.61,"cut list: 1 x 1200, 2 x 560, 2 x 500 mm; budget T-slot; 80/20 brand about 2x"
+Frame,"4040 aluminium extrusion, 40 series slot 8 (neck)",m,0.26,15.0,3.94,cut list: 1 x 250 mm; cut a 400 mm second neck for 0.3 m boxes
+Motion,V-Slot 2080 linear rail (arm),m,1.05,20.0,21.0,cut list: 1 x 1000 mm; OpenBuilds profile
+Motion,V-Slot 2040 linear rail (mast),m,1.47,13.0,19.11,cut list: 1 x 1400 mm; OpenBuilds profile
+Motion,"V-Slot 2020 (tip leg, 3 braces)",m,0.79,7.0,5.54,"cut list: 1 x 231, 2 x 205, 1 x 113 mm"
+Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,
+Frame,"Barbell plate 10 lb, 1 in hole (used)",ea,4,9.0,36.0,"on the cross arms, M8 stud + T-nut"
+Plates,"Base centre plate 400 x 400 x 6 steel, 8 x M8",ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
+Plates,Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc),ea,1,10.0,10.0,
+Plates,"Collar plate 320 dia x 6 aluminium, 81 square hole",ea,1,30.0,30.0,"laser cut, DXF in out/dxf"
+Plates,Column-to-neck plate 120 x 120 x 8 aluminium,ea,1,12.0,12.0,
+Plates,Speaker top plate 200 dia x 8 aluminium,ea,1,20.0,20.0,
+Plates,R carriage plate 220 x 180 x 6 aluminium,ea,1,20.0,20.0,
+Plates,R carriage lower strip 120 x 20 x 6 aluminium,ea,2,4.0,8.0,
+Plates,"Z carriage plate 80 x 100 x 6 aluminium (front, back)",ea,2,6.0,12.0,
+Frame,"Cast corner bracket 40 series, with T-nuts",ea,16,2.5,40.0,
+Motion,"Cast corner bracket 20 series, with T-nuts",ea,4,1.0,4.0,
+PHI,"Lazy susan bearing 12 in (305 OD, 160 ID, 8 thick)",ea,1,25.0,25.0,"steel ball ring, about 1000 lb static"
+Frame,Rubber pad 200 dia x 3,ea,1,5.0,5.0,
+PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,23HS30-5004D-E1000
+Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,included in the NEMA 23 kit
+PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,
+PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,sets the motor centre distance
+PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,buy 2 m
+Motion,Skate wheel 54 x 32 with 2 x 608 and M8 axle,ea,1,8.0,8.0,
+Electronics,"Aluminium U channel 22 x 52, 1 m (R cable tray)",ea,1,15.0,15.0,
+Motion,"OpenBuilds Solid V-Wheel kit (2 x 625, spacer, M5)",ea,8,2.5,20.0,4 eccentric + 4 plain spacers
+Motion,"Aluminium spacer 10 OD, 5.2 ID, cut to 29 mm",ea,4,1.0,4.0,or stack 6 mm spacers
+Motion,"NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft",ea,2,14.0,28.0,R and Z
+Motion,"GT2 20 T pulley, 6 mm belt, 5 mm bore",ea,1,3.0,3.0,
+Motion,"GT2 smooth idler 6 mm belt, 5 mm bore",ea,2,3.0,6.0,
+Motion,GT2 6 mm open belt,m,2,3.0,6.0,"about 0.9 m needed, buy 2 m"
+Motion,"TR8x2 lead screw 1000 mm, single start",ea,1,18.0,18.0,self-locking; TR8x8 is not
+Motion,TR8x2 POM anti-backlash nut,ea,1,6.0,6.0,
+Motion,"Flexible coupler 5 to 8 mm, D19 x L25",ea,1,3.0,3.0,
+Motion,608-2RS bearing,ea,1,1.0,1.0,
+Electronics,"Mini drag chain 7 x 7, 2 m (R and Z)",ea,1,12.0,12.0,
+Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to 280),ea,1,12.0,12.0,
+Electronics,KW12 roller micro switch,ea,3,2.0,6.0,"PHI, R, Z home"
+Electronics,ABS enclosure 250 x 250 x 90,ea,1,25.0,25.0,"on the column, above the arm"
+Electronics,"E-stop mushroom switch, latching",ea,1,12.0,12.0,
+Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,
+Plywood,"Track ring segment, 18 mm birch ply",ea,8,0.0,0.0,from the sheet below
+Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the sheet below
+Plywood,"18 mm birch plywood, 4 x 8 ft sheet",ea,1,70.0,70.0,"ring segments and hub disc, nest in cut/"
+Electronics,grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class),ea,1,60.0,60.0,"or custom Arduino, still open"
+Electronics,"Wiring, connectors, cable glands",lot,1,25.0,25.0,
+Fasteners,"M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors",kit,1,45.0,45.0,"about 40 M8 and 90 M5 with T-nuts, plus M3 for motors"
+Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,
+Printed,PETG filament,kg,1,20.0,20.0,printed parts list below
+
+Printed,Part,Qty,Grams each (est.),Print orientation
+Printed,phi_motor_tower,1,110,"upright, 100 % infill in the feet"
+Printed,tip_fork,1,50,upside down
+Printed,r_belt_clamp,2,20,flat
+Printed,brace_end,6,13,flat
+Printed,z_motor_mount,1,21,on its back
+Printed,z_top_bearing,1,32,upside down
+Printed,z_nut_block,1,16,flange seat up
+Printed,boom_socket,1,21,on its side
+Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
+Printed,home_switch_mount,3,4,flat
+Printed,ring_key,8,10,"flat, 100 % infill"
+Printed,tray_bracket,6,7,on its side
+Printed,centring_gauge,1,91,upside down
+Printed,calibration_pointer,1,25,"upright, 0.12 mm layers"
+Printed,rim_belt_gluing_clamp,1,7,flat
