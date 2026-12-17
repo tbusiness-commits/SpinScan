@@ -100,6 +100,7 @@ class Hub:
     on the post, printed housings, 4 x 2020 posts, two stays to the arm tip."""
     bearing_od: float = 68.0
     bearing_w: float = 15.0
+    pocket_dia: float = 68.1           # printed pocket for the 68 mm outer ring; set from the fit coupon
     housing_body: float = 99.5         # sits in a 100 mm hole
     housing_flange: float = 130.0
     housing_body_h: float = 18.0
@@ -134,12 +135,15 @@ class Phi:
 
 @dataclass
 class Arm:
-    r_inner: float = 70.0              # inner end of the 2080 (clears column)
-    root_plate_t: float = 8.0          # aluminium plate under the arm root (clears the PHI pulley)
-    root_plate_len: float = 125.0       # stays inside the disc rim, over the PHI belt
-    length: float = 1080.0             # 2080 V-slot, flat (80 wide, 20 tall)
+    r_inner: float = 70.0              # inner end of the arm (clears the hub housing)
+    root_plate_t: float = 10.0         # aluminium root plate on the disc: carries the arm and the 4 hub posts
+    root_x0: float = -80.0             # root plate extent (machine frame at PHI 0), inside the disc rim
+    root_x1: float = 180.0
+    root_w: float = 160.0
+    root_hole: float = 132.0           # clears the lower bearing housing flange (130)
+    length: float = 1080.0             # 40 x 80 T-slot (8 mm slot, 40 series), lying flat (80 wide, 40 tall)
     width: float = 80.0
-    height: float = 20.0
+    height: float = 40.0
 
     @property
     def r_outer(self):
@@ -148,10 +152,16 @@ class Arm:
 
 @dataclass
 class RAxis:
-    plate_len: float = 220.0           # radial
-    plate_w: float = 180.0             # tangential
+    plate_len: float = 240.0           # radial
+    plate_w: float = 200.0             # tangential
     plate_t: float = 6.0
-    plate_gap: float = 24.0            # arm top to plate underside (belt runs here)
+    plate_gap: float = 28.0            # arm top to plate underside = HGR15 rail + HGH15CA block height
+    rail_y: float = 20.0               # HGR15 rail over the arm's +Y top slot
+    rail_x0: float = 350.0             # rail start (radius) and length
+    rail_len: float = 760.0
+    block_pitch: float = 90.0          # two HGH15CA blocks, centre to centre
+    belt_y: float = -30.0              # fixed GT2 belt line (over the -Y slot side)
+    motor_y: float = -18.0             # R motor/pinion, tangential offset on the plate
     mast_offset: float = -55.0         # mast centre relative to plate centre (radial)
     motor_offset: float = 55.0         # R motor centre relative to plate centre
     wheel_pitch: float = 80.0          # along the arm
@@ -165,16 +175,21 @@ class RAxis:
 
 @dataclass
 class ZAxis:
-    mast_len: float = 1710.0           # V-slot 40 x 40 (20 series), so it is stiff both ways
+    mast_len: float = 1690.0           # 40 x 40 T-slot (8 mm slot), HGR15 rail on its outer (+R) face
     mast_d: float = 40.0               # radial depth of the mast (tangential width is always 40)
+    rail_h: float = 28.0               # rail + block height on the mast's outer face
+    rail_bottom: float = 630.0         # Z rail start height (above the Z motor mount)
+    block_pitch: float = 66.0          # two blocks on the back plate
+    tie_y: float = 30.0                # 4 M5 tie rods join the front and back plates beside the mast
+    tie_z: float = 50.0
     plate_w: float = 80.0              # tangential
-    plate_h: float = 100.0
+    plate_h: float = 130.0
     plate_t: float = 6.0
     plate_gap: float = 3.0             # mast face to plate
     wheel_pitch: float = 60.0          # vertical
     screw_len: float = 1310.0          # TR8x2 lead screw (buy 1500, cut)
     screw_bottom: float = 640.0
-    screw_offset: float = 49.0         # screw axis behind mast centre (radial)
+    screw_offset: float = 75.0         # screw axis behind mast centre (radial), outside the rail and back plate
     boom_min: float = 710.0            # boom/mic height limits
     boom_max: float = 1870.0
     brace_top: float = 250.0           # brace meets mast this far above plate
@@ -191,10 +206,10 @@ class Boom:
     holder_len: float = 70.0
     holder_overlap: float = 25.0
     holder_dia: float = 26.0
-    # generic measurement mic (EMM-6 / ECM8000 class). Measure yours.
-    mic_len_exposed: float = 130.0
-    mic_body_dia: float = 20.0
-    mic_tip_dia: float = 9.0
+    # iSEMcon EMX-7150 (19 dia x 152, 7 mm tip), 20 mm of it inside the holder
+    mic_len_exposed: float = 132.0
+    mic_body_dia: float = 19.0
+    mic_tip_dia: float = 7.0
 
 
 @dataclass

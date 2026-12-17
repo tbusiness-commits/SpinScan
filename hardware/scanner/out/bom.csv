@@ -1,75 +1,87 @@
 Section,Item,Unit,Qty,Unit price USD,Total USD,Notes
-Frame,"4080 aluminium extrusion, 40 series slot 8",m,2.44,28.0,68.21,"cut list: 1 x 1200, 2 x 560 mm; budget T-slot; 80/20 brand about 2x"
-Motion,V-Slot 2080 linear rail (arm),m,1.13,20.0,22.68,cut list: 1 x 1080 mm; OpenBuilds profile
-Motion,V-Slot 40x40 linear rail (mast),m,1.8,22.0,39.5,cut list: 1 x 1710 mm; OpenBuilds profile
-Motion,"V-Slot 2020 (hub posts, braces, tip outrigger)",m,2.63,7.0,18.42,"cut list: 4 x 405, 1 x 250, 1 x 226, 2 x 205 mm"
-Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,
-Frame,"Barbell plate 10 lb, 1 in hole (used)",ea,3,9.0,27.0,"on the cross arms, M8 stud + T-nut"
-Plates,Base centre plate 300 x 300 x 6 steel,ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
-Plates,Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc),ea,1,10.0,10.0,
-Plates,"Drive plate 6 aluminium: 320 dia collar with PHI motor lobe, 81 square hole, slotted motor holes",ea,1,40.0,40.0,"laser cut, DXF in out/dxf/drive_plate.dxf"
-Plates,Speaker top plate 200 dia x 8 aluminium,ea,1,20.0,20.0,
-Plates,R carriage plate 220 x 180 x 6 aluminium,ea,1,20.0,20.0,
-Plates,R carriage lower strip 120 x 20 x 6 aluminium,ea,2,4.0,8.0,
-Plates,"Z carriage plate 80 x 100 x 6 aluminium (front, back)",ea,2,6.0,12.0,
-Motion,"Cast corner bracket 20 series, with T-nuts",ea,4,1.0,4.0,
-Frame,"Hardened chrome linear shaft 40 mm (h6), cut to length",ea,1,55.0,55.0,buy cut to length; hardened shaft is hard to saw
-Sensing,"Laser distance module, serial, +/-1 mm, 0.05 m min range (DFRobot SEN0366 class)",ea,1,45.0,45.0,under the boom; locates the speaker before each scan
-Frame,40 mm two-piece shaft collar,ea,1,12.0,12.0,under the seat flange: positive stop for the speaker load
-Frame,SHF40 flange shaft support (clamp flange),ea,3,15.0,45.0,"base, drive plate, speaker seat"
-Frame,"M8 threaded rod in a 20 mm aluminium tube spacer, 102 long",ea,4,3.0,12.0,drive plate to base plate
-PHI,6008-2RS bearing 40 x 68 x 15,ea,2,6.0,12.0,"hub, lower and upper"
-Plates,Upper hub plate 160 x 200 x 6 aluminium,ea,1,15.0,15.0,"laser cut, DXF in out/dxf"
-PHI,M6 eye bolt with nut,ea,2,2.0,4.0,stay anchors
-PHI,4 mm stainless wire rope with thimbles and clamps,m,2,3.0,6.0,"two stays, about 1.1 m each"
-PHI,"M6 hook-and-eye turnbuckle, stainless",ea,2,5.0,10.0,squares the arm to the post
-Frame,Rubber pad 200 dia x 3,ea,1,5.0,5.0,
+Frame,"40x80 T-slot, 8 mm slot (40 series), base cross",m,2.44,30.0,73.08,"cut list: 1 x 1200, 2 x 560 mm; Amazon European 4080 slot 8, or McMaster cut to length"
+Motion,"40x80 T-slot, 8 mm slot, arm (cut to length, both ends tapped M8)",m,1.13,60.0,68.04,"cut list: 1 x 1080 mm; McMaster metric T-slotted rail, 40 x 80 single, order cut and end-tapped"
+Motion,"40x40 T-slot, 8 mm slot, mast (cut to length, top end tapped M8)",m,1.77,36.0,63.88,"cut list: 1 x 1690 mm; McMaster metric T-slotted rail, 40 x 40; Amazon stops at 1.5 m"
+Motion,"2020 T-slot, 6 mm slot (hub posts, braces, tip outrigger; ends tapped M5)",m,2.59,8.0,20.73,"cut list: 4 x 395, 1 x 250, 1 x 224, 2 x 207 mm; Amazon 2020 European"
+Motion,"HGR15 linear rail with 2 x HGH15CA blocks, R axis",ea,1,45.0,45.0,"Amazon; buy 800 mm, cut to length shown"
+Motion,"HGR15 linear rail with 2 x HGH15CA blocks, Z axis",ea,1,55.0,55.0,"Amazon; buy 1400 mm, cut to length shown"
+Motion,HGH15CA carriage block,ea,4,0.0,0.0,included with the rails
+Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,Amazon
+Frame,"Barbell plate 10 lb, 1 in hole",ea,3,9.0,27.0,"used, or Amazon; on the cross arms on an M8 stud + T-nut"
+Plates,"Base plate 300 x 300 x 6 steel, holes per FAB.md",ea,1,45.0,45.0,"laser-cut service from DXF, or McMaster cut-to-size steel and drill"
+Plates,"Arm root plate 260 x 160 x 10 aluminium, 132 bore",ea,1,30.0,30.0,laser/waterjet from DXF
+Plates,Drive plate 6 aluminium: 320 dia with PHI motor lobe,ea,1,40.0,40.0,laser/waterjet from DXF (shape too complex to cut by hand)
+Plates,"Speaker seat plate 300 dia x 8 aluminium, 2 x M10 tapped",ea,1,30.0,30.0,laser/waterjet from DXF
+Plates,R carriage plate 240 x 200 x 6 aluminium,ea,1,20.0,20.0,"McMaster 6061 cut to size, drill per drawing"
+Plates,Z front plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,"McMaster 6061 bar 80 x 6, cut and drill"
+Plates,Z back plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,same bar
+Plates,Upper hub plate 160 x 200 x 6 aluminium,ea,1,15.0,15.0,"McMaster 6061 cut to size, drill per drawing"
+Frame,"Cast corner bracket 40 series, with M6 T-nuts",ea,4,4.0,16.0,Amazon
+Frame,"40 mm hardened linear shaft, 750 long (McMaster 6767N144, -0.010/0), cut to length",ea,1,110.0,110.0,"abrasive cut-off, chamfer; price estimated"
+Sensing,"Laser distance module, serial, +/-1 mm (DFRobot SEN0366)",ea,1,45.0,45.0,DFRobot or Amazon
+Frame,40 mm two-piece clamp collar,ea,1,15.0,15.0,McMaster
+Frame,SHF40 flange shaft support (clamp type),ea,3,15.0,45.0,"Amazon (SHF40); check bolt spacing 80, M10"
+Frame,"Standoff: 20 mm aluminium round bar x 102, both ends tapped M8 x 16",ea,4,3.0,12.0,"cut from a 20 mm (or 3/4 in) rod, McMaster or Home Depot"
+Motion,"Spacer: 10 mm OD aluminium tube, 5.2 ID, 71 long",ea,4,1.5,6.0,cut from tube (McMaster) or stack spacers
+PHI,6008-2RS bearing 40 x 68 x 15,ea,2,8.0,16.0,McMaster or Amazon
+PHI,M6 eye bolt with nut,ea,2,2.0,4.0,Home Depot / McMaster
+PHI,"4 mm (5/32 in) 7x19 stainless wire rope, thimbles, 2 clamps per end",m,2,3.0,6.0,Home Depot / Lowe's by the foot
+PHI,"M6 (1/4 in) hook-and-eye turnbuckle, stainless",ea,2,6.0,12.0,Home Depot / Lowe's
+Frame,Rubber pad 300 dia x 3 (cut from sheet),ea,1,8.0,8.0,Home Depot / McMaster neoprene sheet
 PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,23HS30-5004D-E1000
 Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,included in the NEMA 23 kit
-PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,
-PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,sets the motor centre distance
+PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,Amazon
+PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,Amazon; sets the motor centre distance
 PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,buy 2 m
-Electronics,"Aluminium U channel 22 x 52, 1 m (R cable tray)",ea,1,15.0,15.0,
-Motion,"OpenBuilds Solid V-Wheel kit (2 x 625, spacer, M5)",ea,8,2.5,20.0,4 eccentric + 4 plain spacers
-Motion,"Aluminium spacer 10 OD, 5.2 ID, cut to 29 mm",ea,4,1.0,4.0,or stack 6 mm spacers
-Motion,"NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft",ea,2,14.0,28.0,R and Z
-Motion,"GT2 20 T pulley, 6 mm belt, 5 mm bore",ea,1,3.0,3.0,
-Motion,"GT2 smooth idler 6 mm belt, 5 mm bore",ea,2,3.0,6.0,
+Electronics,"Aluminium U channel 22 x 52, 1 m (R cable tray)",ea,1,15.0,15.0,Home Depot / Lowe's
+Motion,"NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft",ea,2,14.0,28.0,Amazon (StepperOnline 17HS19 class)
+Motion,"GT2 20 T pulley, 6 mm belt, 5 mm bore",ea,1,3.0,3.0,Amazon
+Motion,"GT2 smooth idler 6 mm belt, 5 mm bore",ea,2,3.0,6.0,Amazon
 Motion,GT2 6 mm open belt,m,2,3.0,6.0,"about 0.9 m needed, buy 2 m"
-Motion,"TR8x2 lead screw 1500 mm, single start",ea,1,26.0,26.0,cut to 1310; self-locking; TR8x8 is not
-Motion,TR8x2 POM anti-backlash nut,ea,1,6.0,6.0,
-Motion,"Flexible coupler 5 to 8 mm, D19 x L25",ea,1,3.0,3.0,
-Motion,608-2RS bearing,ea,1,1.0,1.0,
-Electronics,"Mini drag chain 7 x 7, 2 m (R and Z)",ea,1,12.0,12.0,
-Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to 280),ea,1,12.0,12.0,
-Electronics,KW12 roller micro switch,ea,3,2.0,6.0,"PHI, R, Z home"
-Electronics,ABS enclosure 400 x 250 x 90,ea,1,30.0,30.0,"on the -X cross arm, under the arm sweep; supplies and CL57T inside"
-Electronics,"E-stop mushroom switch, latching",ea,1,12.0,12.0,
-Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,
+Motion,"TR8x2 lead screw 1500 mm, single start",ea,1,26.0,26.0,Amazon; cut to length; self-locking; TR8x8 is not
+Motion,TR8x2 POM anti-backlash nut,ea,1,6.0,6.0,Amazon
+Motion,"Flexible coupler 5 to 8 mm, D19 x L25",ea,1,3.0,3.0,Amazon
+Motion,608-2RS bearing,ea,1,1.0,1.0,Amazon
+Electronics,"Drag chain 10 x 15 inner, 2 m (R and Z)",ea,1,14.0,14.0,Amazon
+Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to length),ea,1,12.0,12.0,Amazon
+Electronics,"KW12 roller micro switch (R and Z home, wired NC)",ea,2,2.0,4.0,Amazon
+Electronics,"A3144 hall switch module (KY-003 class), PHI home",ea,1,2.0,2.0,Amazon
+PHI,Neodymium disc magnet 6 x 3 mm N52,ea,1,1.0,1.0,Amazon / McMaster
+Electronics,ABS enclosure about 400 x 250 x 90,ea,1,30.0,30.0,Amazon; on the -X cross arm
+Electronics,"E-stop mushroom, latching, 2 x NC contacts",ea,1,15.0,15.0,Amazon
+Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,Amazon
 Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
-Sensing,"USB to TTL serial adapter (CP2102 or CH340), 3.3 V",ea,1,6.0,6.0,laser module to the PC; cable runs in the R tray and Z drag chain
-Plywood,"18 mm birch plywood, 2 x 2 ft project panel",ea,1,20.0,20.0,"hub disc only, DXF in out/dxf"
-Electronics,grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class),ea,1,60.0,60.0,"or custom Arduino, still open"
-Electronics,"Wiring, connectors, cable glands",lot,1,25.0,25.0,
-Fasteners,"M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors",kit,1,45.0,45.0,"about 40 M8 and 90 M5 with T-nuts, plus M3 for motors"
+Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc
+Electronics,BIGTREETECH SKR 2 board (grblHAL),ea,1,55.0,55.0,Amazon
+Electronics,"TMC2209 stepper drivers, pack of 2+ (R and Z)",ea,1,20.0,20.0,Amazon
+Electronics,74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V),ea,1,8.0,8.0,Amazon
+Electronics,"Fused, switched IEC C14 inlet module + cord",ea,1,12.0,12.0,Amazon
+Sensing,"USB to TTL serial adapter (CP2102), 3.3/5 V",ea,1,6.0,6.0,Amazon; laser module to the PC
+Electronics,"Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap",lot,1,45.0,45.0,Amazon / Home Depot
+Fasteners,"Screws, nuts, T-nuts and washers per FASTENERS.md",kit,1,70.0,70.0,McMaster (metric) or Amazon assortments
 Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,
 Printed,PETG filament,kg,1,20.0,20.0,printed parts list below
+Measurement,"iSEMcon EMX-7150 measurement mic (XLR, individually calibrated)",ea,1,337.5,337.5,Rational Acoustics list price; keep the UMIK-1 for stand checks
+Measurement,"Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing)",ea,1,90.0,90.0,Amazon
+Measurement,XLR cable 6 m + short TRS loopback cable,ea,1,20.0,20.0,Amazon
 
 Printed,Part,Qty,Grams each (est.),Print orientation
 Printed,phi_tension_bar,1,4,"flat, 100 % infill"
 Printed,phi_tension_block,1,4,"flat, 100 % infill"
-Printed,r_belt_clamp,2,20,flat
+Printed,r_belt_clamp,2,15,flat
 Printed,brace_end,6,13,flat
-Printed,z_motor_mount,1,21,on its back
-Printed,z_top_bearing,1,38,upside down
+Printed,z_motor_mount,1,27,on its back
+Printed,z_top_bearing,1,47,upside down
 Printed,z_nut_block,1,16,flange seat up
 Printed,boom_socket,1,21,on its side
 Printed,laser_bracket,1,9,on its back
 Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
-Printed,home_switch_mount,3,4,flat
+Printed,home_switch_mount,2,4,flat
+Printed,phi_hall_holder,1,1,flat
+Printed,TEST_bearing_fit_coupon,1,25,"flat, same settings as the hub housings; print first"
 Printed,hub_bearing_housing,2,94,"flange down, 100 % infill, ream the 68 mm pocket"
 Printed,hub_bearing_spacer,1,2,"flat, 100 % infill"
 Printed,tray_bracket,6,7,on its side
-Printed,centring_gauge,1,186,upside down
-Printed,calibration_pointer,1,25,"upright, 0.12 mm layers"
+Printed,centring_gauge_bar,2,21,"on its side, diagonally on the bed (238 mm diagonal span)"
+Printed,calibration_pointer,1,23,"upright, 0.12 mm layers"
 Printed,rim_belt_gluing_clamp,1,7,flat

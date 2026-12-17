@@ -8,7 +8,7 @@ from .params import Design
 from .assembly import build, Pose
 
 # parts that move but sit on the hub, below everything else (checked separately)
-HUB = ("hub_disc", "hub_rim_belt", "phi_home_dog", "arm_root_plate", "hub_bearing")
+HUB = ("hub_disc", "hub_rim_belt", "phi_home_magnet", "arm_root_plate", "hub_bearing")
 
 
 def _compound(parts):
@@ -117,7 +117,7 @@ def run(d: Design, log=print):
         cab = [q for q in m.parts if q.group == "reference"]
         fixed = [q for q in m.parts if q.group == "fixed"]
         mov = [q for q in m.parts if q.group == "moving" and not q.name.startswith(HUB)
-               and q.name not in ("arm_2080",) and not q.name.startswith(("tip_", "r_belt", "r_cable_tray", "tray_bracket", "r_home"))]
+               and q.name not in ("arm_4080",) and not q.name.startswith(("tip_", "r_belt", "r_cable_tray", "tray_bracket", "r_home", "r_rail"))]
         mic = [q for q in m.parts if q.name == "mic"]
         rest = [q for q in mov if q.name != "mic"]
         g_mic = nearest(mic, cab)
@@ -156,14 +156,7 @@ def run(d: Design, log=print):
          else "**Not self-locking** (multi-start): the carriage can slide down with the power off."))
 
     w("\n## Stiffness and accuracy estimates (hand calculations)\n")
-    E_al = 69000.0
-    I_2040_strong, I_2040_weak = (70000.0, 20000.0) if z.mast_d < 30 else (110000.0, 110000.0)  # mm^4, V-slot 2040 / 4040 approx
-    Lm = d.mast_top - (d.mast_bottom + z.brace_top)
-    m_top = 0.9                                           # kg: Z carriage, boom, mic, top bearing
-    for lab, I in (("tangential (along PHI)", I_2040_strong), ("radial", I_2040_weak)):
-        k = 3 * E_al * I / Lm ** 3                        # N/mm
-        f = math.sqrt(k * 1000 / m_top) / (2 * math.pi)
-        w(f"- Mast above the braces ({Lm:.0f} free), {lab}: k = {k:.1f} N/mm, first mode about {f:.0f} Hz with the carriage at the top.")
+    w("Sway, bounce and settle time come from the frame model in the next section; these are the remaining hand checks.\n")
     h = d.hub
     span = (h.upper_plate_bottom + h.upper_plate_t - h.housing_body_h + h.bearing_w / 2) - (d.disc_bottom + h.bearing_w / 2)
     play = 0.015                                          # mm, radial play of a 6008 (normal clearance)
@@ -173,7 +166,7 @@ def run(d: Design, log=print):
       f"{tilt * htop:.2f} mm at the top cap. The arm's weight always loads them the same way, so it repeats.")
     E_st = 200000.0
     I_post = math.pi * d.column.post_dia ** 4 / 64
-    Mhub = 9.81 * (4.0 * r.r_max / 1000 + 1.48 * a.length / 1000 * (a.r_inner + a.length / 2) / 1000)   # N.m
+    Mhub = 9.81 * (4.0 * r.r_max / 1000 + 4.53 * a.length / 1000 * (a.r_inner + a.length / 2) / 1000)   # N.m
     z1 = d.disc_bottom - d.column_bottom
     z2 = h.upper_plate_bottom - d.column_bottom
     lean = Mhub * 1000 * (z1 + z2) / (2 * E_st * I_post)
@@ -216,6 +209,16 @@ def run(d: Design, log=print):
     w(f"- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits {e:.0f} mm toward the arm; "
       f"the edge between the feet is {edge:.0f} mm from the axis. A sideways push of about {F:.0f} N ({F / 9.81:.0f} kgf) at the "
       "cabinet centre would tip it. Fine in use, but don't lean on the speaker.")
+    from . import fem
+    w("")
+    from . import holes as _hl
+    probs = _hl.fab_check(d)
+    w("\n## Flat parts: hole spacing\n")
+    w("Every hole pair at least 1.5 mm apart (countersinks and counterbores included), every hole at least 3 mm from an edge, "
+      "and no R plate screw exits over a rail block: " + ("**OK**" if not probs else "**PROBLEMS**") + "\n")
+    for t in probs:
+        w(f"- {t}\n")
+    w(fem.report(d))
     return "\n".join(out) + "\n"
 
 
@@ -233,7 +236,7 @@ def _mass(q):
         return 0.0
     if "SHF" in n:
         rho = 2.7
-    elif n.startswith(("post_", "base_plate", "z_lead", "b6008", "b608", "seat_stop")):
+    elif n.startswith(("post_", "base_plate", "z_lead", "b6008", "b608", "seat_stop", "r_block", "z_block")) or "HGR15" in n:
         rho = 7.85
     elif q.kind in ("extrusion", "plate"):
         rho = 2.7

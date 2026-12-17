@@ -11,6 +11,7 @@ import cadquery as cq
 from .params import Design
 from . import catalog as cat
 from . import printed as pr
+from . import holes as hl
 
 
 # --------------------------------------------------------------------------
@@ -162,11 +163,10 @@ def drive_plate(d):
         lobe = lobe.cut(cq.Workplane("XY").center(bx, sy * 11.0).circle(2.75).extrude(t))
     lobe = lobe.rotate((0, 0, 0), (0, 0, 1), ph.motor_angle_deg)
     plate_ = disc(c.collar_dia, t).union(lobe).cut(cq.Workplane("XY").circle(20.5).extrude(t))
-    plate_ = plate_.cut(cq.Workplane("XY").pushPoints([(-40, 0), (40, 0)]).circle(5.5).extrude(t))      # SHF40, M10
-    plate_ = plate_.cut(cq.Workplane("XY").pushPoints([(c.standoff_r * math.cos(math.radians(90 * k)),
-                                                        c.standoff_r * math.sin(math.radians(90 * k))) for k in range(4)])
-                        .circle(4.25).extrude(t))                                                     # standoffs, M8
-    return plate_
+    part = hl.FlatPart("plate_drive", "Drive plate", "6061 aluminium", t, ("rect", 1, 1), hl.drive_plate_holes(d))
+    cutter = hl.make_plate(hl.FlatPart("", "", "", t, ("circle", 2 * reach + 400), part.holes))
+    blank = cq.Workplane("XY").circle(reach + 200).extrude(t)
+    return plate_.cut(blank.cut(cutter))
 
 def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     pose = pose or Pose()
@@ -194,11 +194,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
         m.add(f"ballast_{i}", cat.barbell_plate(b.ballast_dia, b.ballast_t, b.ballast_hole),
               T(x * b.ballast_r / foot_r, y * b.ballast_r / foot_r, b.cross_top), BLACK,
               "fixed", "ballast", "bought")
-    m.add("base_plate", plate(b.plate_size, b.plate_size, b.plate_t)
-          .faces(">Z").workplane().rarray(60, 60, 2, 2).hole(8.5)
-          .faces(">Z").workplane().rect(b.plate_size - 40, b.plate_size - 40, forConstruction=True)
-          .vertices().hole(8.5),
-          T(0, 0, b.cross_top), STEEL, "fixed", "plate_base", "plate")
+    m.add("base_plate", hl.make_plate(hl.base_plate(d)), T(0, 0, b.cross_top), STEEL, "fixed", "plate_base", "plate")
 
     # ======================= FIXED: centre post ============================
     z0 = d.column_bottom
@@ -208,19 +204,16 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("drive_flange_SHF40", cat.shf40(), T(0, 0, c.collar_bottom) * rotx(180), ALU_DK, "fixed",
           "shf40", "bought")
     m.add("drive_plate", drive_plate(d), T(0, 0, c.collar_bottom), ALU, "fixed", "plate_drive", "plate")
-    for k in range(4):
-        an = 90 * k
-        m.add(f"drive_standoff_{k}", cq.Workplane("XY").circle(10).circle(4.25).extrude(c.collar_bottom - z0),
-              rotz(an) * T(c.standoff_r, 0, z0), ALU_DK, "fixed", "standoff", "bought")
+    for k, (x, y) in enumerate(hl.standoff_xy(d)):
+        m.add(f"drive_standoff_{k}", cq.Workplane("XY").circle(10).circle(3.4).extrude(c.collar_bottom - z0),
+              T(x, y, z0), ALU_DK, "fixed", "standoff", "made")
     m.add("hub_bearing_spacer", pr.hub_bearing_spacer(d), T(0, 0, d.collar_top), PETG_O, "fixed",
           "pr_hub_bearing_spacer", "printed")
     m.add("seat_stop_collar_40", cat.shaft_collar_40(), T(0, 0, d.neck_top - c.shf_height - 17.0), STEEL, "fixed",
           "collar40", "bought")
     m.add("seat_flange_SHF40", cat.shf40(), T(0, 0, d.neck_top) * rotx(180), ALU_DK, "fixed",
           "shf40", "bought")
-    m.add("top_plate", disc(c.top_plate_dia, c.top_plate_t).faces(">Z").workplane()
-          .pushPoints([(-40, 0), (40, 0)]).cskHole(10.5, 20, 90),
-          T(0, 0, d.neck_top), ALU, "fixed", "plate_top", "plate")
+    m.add("top_plate", hl.make_plate(hl.top_plate(d)), T(0, 0, d.neck_top), ALU, "fixed", "plate_top", "plate")
     m.add("top_rubber", disc(c.top_plate_dia, c.rubber_t), T(0, 0, d.neck_top + c.top_plate_t),
           RUBBER, "fixed", "rubber_pad", "bought")
 
@@ -258,8 +251,10 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("phi_loop_belt", hull_band(d.rim_pitch_dia / 2 + 0.5, d.pulley_pitch_dia / 2 + 0.5, Cd,
                                      1.4, ph.belt_w),
           rotz(ma) * T(0, 0, belt_z), BLACK, "fixed", "gt2_loop_10", "bought")
-    m.add("phi_home_switch", cat.micro_switch(), rotz(-90) * T(ph.home_r, 0, d.collar_top),
-          BLACK, "fixed", "switch", "bought")
+    m.add("phi_home_hall_holder", pr.hall_holder(d), rotz(hl.phi_home_angle(d)) * T(ph.home_r, 0, d.collar_top),
+          PETG_O, "fixed", "pr_hall_holder", "printed")
+    m.add("phi_home_hall_sensor", cat.hall_module(), rotz(hl.phi_home_angle(d)) * T(ph.home_r, 0, d.collar_top + 2.0),
+          GREEN, "fixed", "hall", "bought")
 
     # ======================= MOVING (arm frame, then rotate) ===============
     P = rotz(pose.phi)
@@ -267,20 +262,19 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     def mv(name, shape, loc, color, bom, kind, length=0.0):
         return m.add(name, shape, P * loc, color, "moving", bom, kind, length)
 
-    m.add("hub_disc", disc(ph.disc_rim_dia, ph.disc_t, ph.disc_hole), P * T(0, 0, d.disc_bottom),
+    m.add("hub_disc", hl.make_plate(hl.hub_disc(d, hl.arm_root_holes(d))), P * T(0, 0, d.disc_bottom),
           PLY, "moving", "ply_hub_disc", "plywood")
     m.add("hub_rim_belt", cq.Workplane("XY").circle(ph.disc_rim_dia / 2 + ph.belt_t)
           .circle(ph.disc_rim_dia / 2).extrude(ph.belt_w), P * T(0, 0, belt_z), BLACK,
           "moving", "gt2_belt_10_open", "bought")
-    mv("phi_home_dog", cq.Workplane("XY").box(20, 10, 8), T(ph.home_r, -40, d.disc_bottom - 4) * rotz(0),
-       PETG_O, "", "printed")
+    mv("phi_home_magnet", cq.Workplane("XY").circle(3).extrude(3), rotz(-15.5) * T(ph.home_r, 0, d.disc_bottom + 0.5),
+       (0.6, 0.6, 0.65, 1), "magnet", "bought")
 
-    rootp = (plate(a.root_plate_len, a.width, a.root_plate_t).faces(">Z").workplane()
-             .rarray(35, 50, 3, 2).hole(5.5))
-    mv("arm_root_plate", rootp, T(a.r_inner + a.root_plate_len / 2, 0, d.disc_top), ALU, "plate_arm_root", "plate")
+    mv("arm_root_plate", hl.make_plate(hl.root_plate(d)), T(0, 0, d.disc_top), ALU, "plate_arm_root", "plate")
     arm_zc = d.arm_bottom + a.height / 2
-    mv("arm_2080", cat.extrusion(20, 4, 1, a.length), L((a.r_inner, 0, arm_zc), (0, 1, 0), (1, 0, 0)),
-       ALU, "ext_2080", "extrusion", a.length)
+    mv("arm_4080", cat.extrusion(40, 2, 1, a.length), L((a.r_inner, 0, arm_zc), (0, 1, 0), (1, 0, 0)),
+       ALU, "ext_4080_arm", "extrusion", a.length)
+    mv("r_rail_HGR15", cat.hgr15_rail(r.rail_len), T(r.rail_x0, r.rail_y, d.arm_top), STEEL, "rail_r", "bought", r.rail_len)
     # ---- rotating hub: lower bearing in the disc, 4 posts, upper plate and bearing
     h = d.hub
     mv("hub_bearing_housing_lower", pr.hub_bearing_housing(d), T(0, 0, d.disc_top), PETG_B,
@@ -289,16 +283,13 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
        T(0, 0, d.disc_bottom + h.bearing_w / 2), STEEL, "b6008", "bought")
     up_b = h.upper_plate_bottom
     up_t = up_b + h.upper_plate_t
-    post_len = up_b - d.disc_top
+    post_b = d.disc_top + a.root_plate_t
+    post_len = up_b - post_b
     for sx in (-1, 1):
         for sy in (-1, 1):
             mv(f"hub_post_{sx:+d}{sy:+d}", cat.extrusion(20, 1, 1, post_len),
-               T(sx * h.post_xy, sy * h.post_xy, d.disc_top), ALU, "ext_2020", "extrusion", post_len)
-    upl = (plate(h.upper_plate_x, h.upper_plate_y, h.upper_plate_t)
-           .cut(cq.Workplane("XY").circle(50.0).extrude(h.upper_plate_t))
-           .faces(">Z").workplane().rect(2 * h.post_xy, 2 * h.post_xy, forConstruction=True).vertices().hole(5.5)
-           .faces(">Z").workplane().pushPoints([(0, h.stay_anchor_y), (0, -h.stay_anchor_y)]).hole(6.5))
-    mv("hub_upper_plate", upl, T(0, 0, up_b), ALU, "plate_hub_upper", "plate")
+               T(sx * h.post_xy, sy * h.post_xy, post_b), ALU, "ext_2020", "extrusion", post_len)
+    mv("hub_upper_plate", hl.make_plate(hl.hub_upper_plate(d)), T(0, 0, up_b), ALU, "plate_hub_upper", "plate")
     mv("hub_bearing_housing_upper", pr.hub_bearing_housing(d), T(0, 0, up_t), PETG_B,
        "pr_hub_bearing_housing", "printed")
     mv("hub_bearing_6008_upper", cat.bearing(h.bearing_od, c.post_dia, h.bearing_w),
@@ -324,9 +315,9 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
         mv(f"stay_turnbuckle_{'+' if sy > 0 else '-'}", cat.turnbuckle_m6(),
            L(tuple(p0 + u * (Lst - tb)), _perp(u), tuple(u)), STEEL, "turnbuckle", "bought")
     # R belt (fixed to the arm) and its clamps
-    x_in, x_out = 300.0 + 15, a.r_outer - 15 - 10
+    x_in, x_out = r.rail_x0 - 35.0, a.r_outer - 20.0
     for nm, x in (("inner", x_in), ("outer", x_out)):
-        mv(f"r_belt_clamp_{nm}", pr.belt_clamp_r(d), T(x, 0, d.arm_top), PETG_O,
+        mv(f"r_belt_clamp_{nm}", pr.belt_clamp_r(d), T(x, -20.0, d.arm_top), PETG_O,
            "pr_r_belt_clamp", "printed")
     # R cable tray beside the arm (trailing side, -Y)
     tray = (cq.Workplane("XY").box(a.r_outer - 300, 22, 52).translate(((a.r_outer - 300) / 2, 0, 26))
@@ -341,52 +332,38 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     # ---- R carriage -------------------------------------------------------
     R = pose.r
     xp = R - r.mast_offset
-    rp = (plate(r.plate_len, r.plate_w, r.plate_t)
-          .faces(">Z").workplane().rect(r.wheel_pitch, a.width + 19.7, forConstruction=True)
-          .vertices().hole(5.2)
-          .faces(">Z").workplane().center(r.motor_offset, 0).hole(23.0)
-          .faces(">Z").workplane().center(r.motor_offset, 0)
-          .rect(31, 31, forConstruction=True).vertices().hole(3.4))
-    mv("r_carriage_plate", rp, T(xp, 0, d.rplate_bottom), ALU, "plate_r_carriage", "plate")
-    wy = a.width / 2 + 9.85
+    mv("r_carriage_plate", hl.make_plate(hl.r_carriage_plate(d)), T(xp, 0, d.rplate_bottom), ALU, "plate_r_carriage", "plate")
     for sx in (-1, 1):
-        for sy in (-1, 1):
-            mv(f"r_vwheel_{sx}{sy}", cat.v_wheel(), T(xp + sx * r.wheel_pitch / 2, sy * wy, arm_zc),
-               BLACK, "vwheel", "bought")
-            sp_top = d.rplate_bottom - (arm_zc + 5.2)
-            mv(f"r_spacer_{sx}{sy}", cq.Workplane("XY").circle(5).circle(2.6).extrude(sp_top),
-               T(xp + sx * r.wheel_pitch / 2, sy * wy, arm_zc + 5.2), ALU_DK, "spacer_r", "bought")
-    for sy in (-1, 1):
-        mv(f"r_lower_strip_{'+' if sy > 0 else '-'}", plate(120, 20, 6),
-           T(xp, sy * (a.width / 2 + 12), arm_zc - 5.2 - 4 - 6), ALU, "plate_r_strip", "plate")
-    mv("r_motor_NEMA17", cat.nema17(), T(xp + r.motor_offset, 0, d.rplate_top) * rotx(180), BLACK, "nema17", "bought")
+        mv(f"r_block_{sx:+d}", cat.hgh15ca_block(), T(xp + sx * r.block_pitch / 2, r.rail_y, d.arm_top), STEEL,
+           "block_hgh15", "bought")
+    mv("r_motor_NEMA17", cat.nema17(), T(xp + r.motor_offset, r.motor_y, d.rplate_top) * rotx(180), BLACK, "nema17", "bought")
     # pinion under the plate, and the omega belt
     pin_top = d.rplate_bottom - 1
-    mv("r_pinion_20T", cat.gt2_pulley_20t_6mm(), T(xp + r.motor_offset, 0, pin_top) * rotx(180),
-       ALU, "gt2_pulley_6", "bought")
+    xm, ym = xp + r.motor_offset, r.motor_y
+    mv("r_pinion_20T", cat.gt2_pulley_20t_6mm(), T(xm, ym, pin_top) * rotx(180), ALU, "gt2_pulley_6", "bought")
     bz = pin_top - 15
-    yl = -12.0
+    yl = r.belt_y
     for sx in (-1, 1):
-        mv(f"r_idler_{sx}", cat.idler_smooth_6mm(), T(xp + r.motor_offset + sx * 18, yl + 9 + 0.7, bz - 1.5),
+        mv(f"r_idler_{sx}", cat.idler_smooth_6mm(), T(xm + sx * 18, yl + 9 + 0.7, bz - 1.5),
            ALU, "gt2_idler_6", "bought")
-    xm = xp + r.motor_offset
     # straight run of the fixed belt (stays with the arm) ...
     mv("r_belt_gt2_6", segment_band([(x_in, yl), (x_out, yl)], 1.4, r.belt_w), T(0, 0, bz), BLACK,
        "gt2_belt_6_open", "bought", x_out - x_in + 60)
     # ... and the omega loop it makes round the pinion (travels with the carriage)
-    pts = [(xm - 27, yl), (xm - 18, yl), (xm - 9, yl + 12), (xm - 6.4, 7.4), (xm, 7.8),
-           (xm + 6.4, 7.4), (xm + 9, yl + 12), (xm + 18, yl), (xm + 27, yl)]
+    pts = [(xm - 27, yl), (xm - 18, yl), (xm - 9, yl + 12), (xm - 6.4, ym + 7.4), (xm, ym + 7.8),
+           (xm + 6.4, ym + 7.4), (xm + 9, yl + 12), (xm + 18, yl), (xm + 27, yl)]
     mv("r_belt_omega", segment_band(pts, 1.4, r.belt_w), T(0, 0, bz), BLACK, "", "bought")
 
     # ---- mast and braces ----------------------------------------------
     mb = d.mast_bottom
     hd = z.mast_d / 2
-    mv("mast_4040", cat.extrusion(20, 2, int(z.mast_d / 20), z.mast_len), L((R, 0, mb), (0, 1, 0), (0, 0, 1)), ALU,
-       "ext_4040v", "extrusion", z.mast_len)
-    for sx, rot in ((-1, 180), (1, 0)):
-        for sy in (-1, 1):
-            mv(f"mast_foot_bracket_{sx}{sy}", cat.corner_bracket_20(),
-               T(R + sx * hd, sy * 10, mb) * rotz(rot), ALU_DK, "bracket_20", "bought")
+    mv("mast_4040", cat.extrusion(40, 1, 1, z.mast_len), L((R, 0, mb), (0, 1, 0), (0, 0, 1)), ALU,
+       "ext_4040_mast", "extrusion", z.mast_len)
+    zr_len = d.mast_top - 32 - z.rail_bottom
+    mv("mast_rail_HGR15", cat.hgr15_rail(zr_len), L((R + hd, 0, z.rail_bottom), (0, 0, 1), (1, 0, 0)), STEEL,
+       "rail_z", "bought", zr_len)
+    for k, (dx, dy, rot) in enumerate(((hd, 0, 0), (0, hd, 90), (0, -hd, -90), (-hd, 0, 180))):
+        mv(f"mast_foot_bracket_{k}", cat.corner_bracket_40(), T(R + dx, dy, mb) * rotz(rot), ALU_DK, "bracket_40", "bought")
     bt = mb + z.brace_top
 
     def brace(name, p0, p1):
@@ -398,15 +375,15 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
             u = cq.Vector(1, 0, 0)
         mv(name, cat.extrusion(20, 1, 1, ln - 40), L(tuple(cq.Vector(*p0) + w * 20), tuple(u.normalized()), tuple(w)),
            ALU, "ext_2020", "extrusion", ln - 40)
-    brace("brace_radial", (R + hd + 10, 0, bt), (R + r.plate_len + r.mast_offset - 10 - 10, 0, d.rplate_top + 10))
+    brace("brace_radial", (R + hd + 10, 30, bt), (R + 150 - 10, 30, d.rplate_top + 10))
     for sy in (-1, 1):
-        brace(f"brace_tan_{'+' if sy > 0 else '-'}", (R, sy * 30, bt), (R, sy * (r.plate_w / 2 - 12), d.rplate_top + 10))
-    for k, (x, y, zz) in enumerate([(R + r.plate_len + r.mast_offset - 30, 0, d.rplate_top),
-                                    (R, r.plate_w / 2 - 22, d.rplate_top),
-                                    (R, -(r.plate_w / 2 - 22), d.rplate_top)]):
+        brace(f"brace_tan_{'+' if sy > 0 else '-'}", (R, sy * 30, bt), (R, sy * (80 + 10), d.rplate_top + 10))
+    for k, (x, y, zz) in enumerate([(R + 150, 30, d.rplate_top),
+                                    (R, 80, d.rplate_top),
+                                    (R, -80, d.rplate_top)]):
         mv(f"brace_end_plate_{k}", pr.brace_end(d), T(x, y, zz) * rotz(90 if k else 0), PETG_O,
            "pr_brace_end", "printed")
-    for k, (x, y, rz) in enumerate([(R + hd, 0, 0), (R, 20, 90), (R, -20, -90)]):
+    for k, (x, y, rz) in enumerate([(R + hd, 30, 0), (R, 20, 90), (R, -20, -90)]):
         # mast-end hinge blocks: base against the mast face, socket outward
         mv(f"brace_end_mast_{k}", pr.brace_end(d),
            T(x, y, bt) * rotz(rz) * cq.Location(cq.Vector(0, 0, 0), cq.Vector(0, 1, 0), 90),
@@ -423,15 +400,21 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     mv("z_coupler", cat.coupler_5_8(), T(sxw, 0, motor_face + 12), ALU, "coupler", "bought")
     mv("z_top_bearing", pr.z_top_bearing(d), T(R, 0, d.mast_top), PETG_B, "pr_z_top_bearing", "printed")
     mv("z_608_bearing", cat.bearing(22, 8, 7), T(sxw, 0, d.mast_top + 3.5), STEEL, "b608", "bought")
-    for nm, x0 in (("front", R - hd - z.plate_gap - z.plate_t), ("back", R + hd + z.plate_gap)):
-        zp = (cq.Workplane("YZ").rect(z.plate_w, z.plate_h).extrude(z.plate_t)
-              .faces(">X").workplane().rect(59.7, z.wheel_pitch, forConstruction=True).vertices().hole(5.2))
-        mv(f"z_plate_{nm}", zp, T(x0, 0, zb), ALU, "plate_z", "plate")
+    xb = R + hd + z.rail_h                       # back plate inner face
+    xfr = R - hd - z.plate_gap                    # front plate inner face
+    for nm, x0, part in (("front", xfr - z.plate_t, hl.z_front_plate(d)), ("back", xb, hl.z_back_plate(d))):
+        # plate frame: X tangential, Y up, Z through -> machine: X radial, Y tangential, Z up
+        zp = hl.make_plate(part)
+        mv(f"z_plate_{nm}", zp, L((x0, 0, zb), (0, 1, 0), (1, 0, 0)) if nm == "back" else
+           L((x0 + z.plate_t, 0, zb), (0, -1, 0), (-1, 0, 0)), ALU, f"plate_z_{nm}", "plate")
+    for sz in (-1, 1):
+        mv(f"z_block_{sz:+d}", cat.hgh15ca_block(), L((R + hd, 0, zb + sz * z.block_pitch / 2), (0, 0, 1), (1, 0, 0)),
+           STEEL, "block_hgh15", "bought")
     for sy in (-1, 1):
         for sz in (-1, 1):
-            mv(f"z_vwheel_{sy}{sz}", cat.v_wheel(), L((R, sy * 29.85, zb + sz * z.wheel_pitch / 2), (0, 1, 0), (1, 0, 0)),
-               BLACK, "vwheel", "bought")
-    mv("z_nut_block", pr.z_nut_block(d), T(R + hd + z.plate_gap + z.plate_t, 0, zb), PETG_B,
+            mv(f"z_tie_spacer_{sy:+d}{sz:+d}", cq.Workplane("YZ").circle(5).circle(2.75).extrude(xb - xfr),
+               T(xfr, sy * z.tie_y, zb + sz * z.tie_z), ALU_DK, "spacer_z", "made")
+    mv("z_nut_block", pr.z_nut_block(d), T(xb + z.plate_t, 0, zb), PETG_B,
        "pr_z_nut_block", "printed")
     mv("z_antibacklash_nut", cat.anti_backlash_nut(), T(sxw, 0, zb), BRASS, "tr8_nut", "bought")
     # Z cable chain envelope beside the mast (-Y side)

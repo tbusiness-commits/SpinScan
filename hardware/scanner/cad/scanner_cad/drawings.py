@@ -52,7 +52,7 @@ def sheet_general(d: Design, out):
     R.label(ax, v, (700 - d.boom_reach, 0, sp.centre_z), "mic tip", 30, -120)
     R.label(ax, v, (0, 0, d.disc_bottom + 9), "PHI hub: 2 x 6008 on a 40 mm post,\n400 ply disc, 634 T rim", -330, -160)
     R.label(ax, v, (700, 0, d.z.boom_min + 300), f"Z: {d.z.mast_d:.0f}40 mast, TR8x2 screw,\n{d.z.boom_max - d.z.boom_min:.0f} travel", 120, 120)
-    R.label(ax, v, (900, 0, d.arm_top), "R: 2080 arm, fixed GT2 belt,\nmotor on the carriage", -260, 260)
+    R.label(ax, v, (900, 0, d.arm_top), "R: 40x80 T-slot arm, HGR15 rail,\nfixed GT2 belt, motor on the carriage", -260, 260)
     # top view
     ax2 = _ax(fig, [0.50, 0.30, 0.49, 0.62], "Plan view")
     v2 = "top"
@@ -84,7 +84,7 @@ def sheet_stand(d: Design, out):
     m = build(d, Pose(0, 700, d.speaker.centre_z))
     stand = [x for x in R.tessellate(m, tol=0.6, groups=("fixed", "moving"))
              if x[0].name.startswith(("hub", "phi", "base", "post", "drive", "seat", "top_", "leveling", "stay",
-                                      "ballast", "electronics", "psu", "driver", "estop", "arm_2080", "arm_root"))]
+                                      "ballast", "electronics", "psu", "driver", "estop", "arm_4080", "arm_root", "r_rail"))]
     fig = _sheet("Stand, bearing hub and PHI drive", 2, d)
     ax = _ax(fig, [0.01, 0.05, 0.50, 0.86], "Side view (looking +Y)")
     R.draw(ax, stand, "side", (0, 0, 470), 520, (1200, 1450))
@@ -108,7 +108,7 @@ def sheet_stand(d: Design, out):
     R.dim(ax, v, (-d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), (d.phi.disc_rim_dia / 2, 0, d.disc_top + 30), 0, "400.35 hub disc")
     R.dim(ax, v, (-d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), (d.column.top_plate_dia / 2, 0, d.speaker_seat + 20), 0, "200 top plate")
     ax2 = _ax(fig, [0.52, 0.42, 0.47, 0.50], "PHI drive, plan")
-    mesh2 = [x for x in stand if not x[0].name.startswith(("arm_2080", "arm_root", "top_", "seat", "electronics", "psu", "driver", "estop", "hub_post", "hub_upper", "hub_bearing_housing_upper", "hub_bearing_6008_upper", "stay"))]
+    mesh2 = [x for x in stand if not x[0].name.startswith(("arm_4080", "arm_root", "r_rail", "top_", "seat", "electronics", "psu", "driver", "estop", "hub_post", "hub_upper", "hub_bearing_housing_upper", "hub_bearing_6008_upper", "stay"))]
     R.draw(ax2, mesh2, "top", (120, 120, 0), 330, (1300, 1000))
     c = d.phi_motor_centre_dist
     ang = math.radians(d.phi.motor_angle_deg)
@@ -123,7 +123,7 @@ def sheet_stand(d: Design, out):
         "Stays: eye bolts on the upper hub plate, M6 turnbuckles at a 2020 outrigger under the arm tip. Square the arm to the post once at build.",
         "PHI: NEMA 23 hangs under the drive plate lobe on 4 radial slots; an M5 screw pulls it out to tension the belt.",
         "Rim belt: cut to 634 teeth and glue teeth-out with the ends butted tooth to tooth (printed clamp).",
-        "Arm: 2080 bolted through the hub disc with 6 x M5 into T-nuts; large washers under the disc.",
+        "Arm: McMaster 40x80 T-slot lying flat, on a 10 mm aluminium root plate over the hub disc, 6 x M6 from below into T-nuts. Hub posts stand on the root plate.",
         "Electronics: one enclosure with the supplies and CL57T on the -X cross arm, under the arm sweep (its ballast plate moves to the enclosure).",
     ]
     for i, t in enumerate(notes):
@@ -154,12 +154,11 @@ def sheet_carriages(d: Design, out):
     R.draw(ax4, mov, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.r_outer - 40, 0, 230), 140, (1100, 900))
     axn = _ax(fig, [0.69, 0.04, 0.30, 0.44])
     notes = [
-        "R carriage: 6 mm plate on 4 solid V-wheels riding the arm's side grooves (vertical axles, 29 mm spacers), "
-        "with lower strips tying the axle ends. The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm "
-        "belt that is clamped at both arm ends (omega drive).",
-        "Mast: V-slot 40x40 on 4 brackets, braced by three 2020 struts to the plate corners. Z wheels run on the side faces; longer spacers between the Z plates.",
+        "R carriage: 6 mm aluminium plate on 2 HGH15CA blocks riding an HGR15 rail bolted to the arm top (M4 into T-nuts, "
+        "60 pitch). The NEMA 17 rides on the plate; its pinion and two idlers wrap a GT2 6 mm belt clamped at both arm ends (omega drive).",
+        "Mast: 40x40 T-slot on 4 corner brackets, braced by three 2020 struts. HGR15 rail on its outer face.",
         "Laser: serial distance module in a printed cradle under the boom socket (2 x M3 into the Z front plate), beam along the boom, 32 mm below it. Locates the speaker before each scan.",
-        "Z carriage: front and back plates sandwich the wheels (through-axles). Back plate carries the anti-backlash nut; "
+        "Z carriage: back plate on 2 HGH15CA blocks, front plate tied to it by 4 M5 rods through 71 mm spacers around the mast. Back plate carries the anti-backlash nut; "
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
         "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "
         "with a right-angle XLR inside.",

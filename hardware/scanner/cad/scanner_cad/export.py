@@ -10,10 +10,10 @@ def _safe(n):
     return re.sub(r"[^A-Za-z0-9_+\-]", "_", n)
 
 
-Z_CARRIAGE = ("z_plate_", "z_vwheel_", "z_nut_block", "z_antibacklash_nut", "boom_", "mic")
-R_CARRIAGE = ("r_carriage_plate", "r_vwheel_", "r_spacer_", "r_lower_strip_", "r_motor", "r_pinion", "r_idler_",
+Z_CARRIAGE = ("z_plate_", "z_block_", "z_tie_", "z_nut_block", "z_antibacklash_nut", "boom_", "mic")
+R_CARRIAGE = ("r_carriage_plate", "r_block_", "r_motor", "r_pinion", "r_idler_",
               "r_belt_omega", "mast_", "brace", "z_lead_screw", "z_motor", "z_coupler", "z_top_bearing", "z_608",
-              "z_cable_chain", "z_home_switch")
+              "z_cable_chain", "z_home_switch", "laser")
 
 
 def sub_group(p):

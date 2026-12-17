@@ -4,62 +4,72 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 
 | Section | Item | Qty | Unit | Each | Total | Notes |
 |---|---|---|---|---|---|---|
-| Frame | 4080 aluminium extrusion, 40 series slot 8 | 2.44 | m | $28.00 | $68.21 | cut list: 1 x 1200, 2 x 560 mm; budget T-slot; 80/20 brand about 2x |
-| Motion | V-Slot 2080 linear rail (arm) | 1.13 | m | $20.00 | $22.68 | cut list: 1 x 1080 mm; OpenBuilds profile |
-| Motion | V-Slot 40x40 linear rail (mast) | 1.8 | m | $22.00 | $39.50 | cut list: 1 x 1710 mm; OpenBuilds profile |
-| Motion | V-Slot 2020 (hub posts, braces, tip outrigger) | 2.63 | m | $7.00 | $18.42 | cut list: 4 x 405, 1 x 250, 1 x 226, 2 x 205 mm |
-| Frame | Levelling foot M8 x 60, 40 mm swivel base | 4 | ea | $5.00 | $20.00 |  |
-| Frame | Barbell plate 10 lb, 1 in hole (used) | 3 | ea | $9.00 | $27.00 | on the cross arms, M8 stud + T-nut |
-| Plates | Base centre plate 300 x 300 x 6 steel | 1 | ea | $45.00 | $45.00 | laser cut, DXF in out/dxf |
-| Plates | Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc) | 1 | ea | $10.00 | $10.00 |  |
-| Plates | Drive plate 6 aluminium: 320 dia collar with PHI motor lobe, 81 square hole, slotted motor holes | 1 | ea | $40.00 | $40.00 | laser cut, DXF in out/dxf/drive_plate.dxf |
-| Plates | Speaker top plate 200 dia x 8 aluminium | 1 | ea | $20.00 | $20.00 |  |
-| Plates | R carriage plate 220 x 180 x 6 aluminium | 1 | ea | $20.00 | $20.00 |  |
-| Plates | R carriage lower strip 120 x 20 x 6 aluminium | 2 | ea | $4.00 | $8.00 |  |
-| Plates | Z carriage plate 80 x 100 x 6 aluminium (front, back) | 2 | ea | $6.00 | $12.00 |  |
-| Motion | Cast corner bracket 20 series, with T-nuts | 4 | ea | $1.00 | $4.00 |  |
-| Frame | Hardened chrome linear shaft 40 mm (h6), cut to length | 1 | ea | $55.00 | $55.00 | buy cut to length; hardened shaft is hard to saw |
-| Sensing | Laser distance module, serial, +/-1 mm, 0.05 m min range (DFRobot SEN0366 class) | 1 | ea | $45.00 | $45.00 | under the boom; locates the speaker before each scan |
-| Frame | 40 mm two-piece shaft collar | 1 | ea | $12.00 | $12.00 | under the seat flange: positive stop for the speaker load |
-| Frame | SHF40 flange shaft support (clamp flange) | 3 | ea | $15.00 | $45.00 | base, drive plate, speaker seat |
-| Frame | M8 threaded rod in a 20 mm aluminium tube spacer, 102 long | 4 | ea | $3.00 | $12.00 | drive plate to base plate |
-| PHI | 6008-2RS bearing 40 x 68 x 15 | 2 | ea | $6.00 | $12.00 | hub, lower and upper |
-| Plates | Upper hub plate 160 x 200 x 6 aluminium | 1 | ea | $15.00 | $15.00 | laser cut, DXF in out/dxf |
-| PHI | M6 eye bolt with nut | 2 | ea | $2.00 | $4.00 | stay anchors |
-| PHI | 4 mm stainless wire rope with thimbles and clamps | 2 | m | $3.00 | $6.00 | two stays, about 1.1 m each |
-| PHI | M6 hook-and-eye turnbuckle, stainless | 2 | ea | $5.00 | $10.00 | squares the arm to the post |
-| Frame | Rubber pad 200 dia x 3 | 1 | ea | $5.00 | $5.00 |  |
+| Frame | 40x80 T-slot, 8 mm slot (40 series), base cross | 2.44 | m | $30.00 | $73.08 | cut list: 1 x 1200, 2 x 560 mm; Amazon European 4080 slot 8, or McMaster cut to length |
+| Motion | 40x80 T-slot, 8 mm slot, arm (cut to length, both ends tapped M8) | 1.13 | m | $60.00 | $68.04 | cut list: 1 x 1080 mm; McMaster metric T-slotted rail, 40 x 80 single, order cut and end-tapped |
+| Motion | 40x40 T-slot, 8 mm slot, mast (cut to length, top end tapped M8) | 1.77 | m | $36.00 | $63.88 | cut list: 1 x 1690 mm; McMaster metric T-slotted rail, 40 x 40; Amazon stops at 1.5 m |
+| Motion | 2020 T-slot, 6 mm slot (hub posts, braces, tip outrigger; ends tapped M5) | 2.59 | m | $8.00 | $20.73 | cut list: 4 x 395, 1 x 250, 1 x 224, 2 x 207 mm; Amazon 2020 European |
+| Motion | HGR15 linear rail with 2 x HGH15CA blocks, R axis | 1 | ea | $45.00 | $45.00 | Amazon; buy 800 mm, cut to length shown |
+| Motion | HGR15 linear rail with 2 x HGH15CA blocks, Z axis | 1 | ea | $55.00 | $55.00 | Amazon; buy 1400 mm, cut to length shown |
+| Motion | HGH15CA carriage block | 4 | ea | $0.00 | $0.00 | included with the rails |
+| Frame | Levelling foot M8 x 60, 40 mm swivel base | 4 | ea | $5.00 | $20.00 | Amazon |
+| Frame | Barbell plate 10 lb, 1 in hole | 3 | ea | $9.00 | $27.00 | used, or Amazon; on the cross arms on an M8 stud + T-nut |
+| Plates | Base plate 300 x 300 x 6 steel, holes per FAB.md | 1 | ea | $45.00 | $45.00 | laser-cut service from DXF, or McMaster cut-to-size steel and drill |
+| Plates | Arm root plate 260 x 160 x 10 aluminium, 132 bore | 1 | ea | $30.00 | $30.00 | laser/waterjet from DXF |
+| Plates | Drive plate 6 aluminium: 320 dia with PHI motor lobe | 1 | ea | $40.00 | $40.00 | laser/waterjet from DXF (shape too complex to cut by hand) |
+| Plates | Speaker seat plate 300 dia x 8 aluminium, 2 x M10 tapped | 1 | ea | $30.00 | $30.00 | laser/waterjet from DXF |
+| Plates | R carriage plate 240 x 200 x 6 aluminium | 1 | ea | $20.00 | $20.00 | McMaster 6061 cut to size, drill per drawing |
+| Plates | Z front plate 80 x 130 x 6 aluminium | 1 | ea | $8.00 | $8.00 | McMaster 6061 bar 80 x 6, cut and drill |
+| Plates | Z back plate 80 x 130 x 6 aluminium | 1 | ea | $8.00 | $8.00 | same bar |
+| Plates | Upper hub plate 160 x 200 x 6 aluminium | 1 | ea | $15.00 | $15.00 | McMaster 6061 cut to size, drill per drawing |
+| Frame | Cast corner bracket 40 series, with M6 T-nuts | 4 | ea | $4.00 | $16.00 | Amazon |
+| Frame | 40 mm hardened linear shaft, 750 long (McMaster 6767N144, -0.010/0), cut to length | 1 | ea | $110.00 | $110.00 | abrasive cut-off, chamfer; price estimated |
+| Sensing | Laser distance module, serial, +/-1 mm (DFRobot SEN0366) | 1 | ea | $45.00 | $45.00 | DFRobot or Amazon |
+| Frame | 40 mm two-piece clamp collar | 1 | ea | $15.00 | $15.00 | McMaster |
+| Frame | SHF40 flange shaft support (clamp type) | 3 | ea | $15.00 | $45.00 | Amazon (SHF40); check bolt spacing 80, M10 |
+| Frame | Standoff: 20 mm aluminium round bar x 102, both ends tapped M8 x 16 | 4 | ea | $3.00 | $12.00 | cut from a 20 mm (or 3/4 in) rod, McMaster or Home Depot |
+| Motion | Spacer: 10 mm OD aluminium tube, 5.2 ID, 71 long | 4 | ea | $1.50 | $6.00 | cut from tube (McMaster) or stack spacers |
+| PHI | 6008-2RS bearing 40 x 68 x 15 | 2 | ea | $8.00 | $16.00 | McMaster or Amazon |
+| PHI | M6 eye bolt with nut | 2 | ea | $2.00 | $4.00 | Home Depot / McMaster |
+| PHI | 4 mm (5/32 in) 7x19 stainless wire rope, thimbles, 2 clamps per end | 2 | m | $3.00 | $6.00 | Home Depot / Lowe's by the foot |
+| PHI | M6 (1/4 in) hook-and-eye turnbuckle, stainless | 2 | ea | $6.00 | $12.00 | Home Depot / Lowe's |
+| Frame | Rubber pad 300 dia x 3 (cut from sheet) | 1 | ea | $8.00 | $8.00 | Home Depot / McMaster neoprene sheet |
 | PHI | StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply | 1 | ea | $79.00 | $79.00 | 23HS30-5004D-E1000 |
 | Electronics | 36 V 200 W supply (Mean Well LRS-200-36) | 1 | ea | $0.00 | $0.00 | included in the NEMA 23 kit |
-| PHI | GT2 20 T pulley, 10 mm belt, 8 mm bore | 1 | ea | $6.00 | $6.00 |  |
-| PHI | GT2 closed loop belt 10 mm wide, 1300 mm (650 T) | 1 | ea | $12.00 | $12.00 | sets the motor centre distance |
+| PHI | GT2 20 T pulley, 10 mm belt, 8 mm bore | 1 | ea | $6.00 | $6.00 | Amazon |
+| PHI | GT2 closed loop belt 10 mm wide, 1300 mm (650 T) | 1 | ea | $12.00 | $12.00 | Amazon; sets the motor centre distance |
 | PHI | GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim | 1 | ea | $8.00 | $8.00 | buy 2 m |
-| Electronics | Aluminium U channel 22 x 52, 1 m (R cable tray) | 1 | ea | $15.00 | $15.00 |  |
-| Motion | OpenBuilds Solid V-Wheel kit (2 x 625, spacer, M5) | 8 | ea | $2.50 | $20.00 | 4 eccentric + 4 plain spacers |
-| Motion | Aluminium spacer 10 OD, 5.2 ID, cut to 29 mm | 4 | ea | $1.00 | $4.00 | or stack 6 mm spacers |
-| Motion | NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft | 2 | ea | $14.00 | $28.00 | R and Z |
-| Motion | GT2 20 T pulley, 6 mm belt, 5 mm bore | 1 | ea | $3.00 | $3.00 |  |
-| Motion | GT2 smooth idler 6 mm belt, 5 mm bore | 2 | ea | $3.00 | $6.00 |  |
+| Electronics | Aluminium U channel 22 x 52, 1 m (R cable tray) | 1 | ea | $15.00 | $15.00 | Home Depot / Lowe's |
+| Motion | NEMA 17, 48 mm, 0.45 N.m, 5 mm shaft | 2 | ea | $14.00 | $28.00 | Amazon (StepperOnline 17HS19 class) |
+| Motion | GT2 20 T pulley, 6 mm belt, 5 mm bore | 1 | ea | $3.00 | $3.00 | Amazon |
+| Motion | GT2 smooth idler 6 mm belt, 5 mm bore | 2 | ea | $3.00 | $6.00 | Amazon |
 | Motion | GT2 6 mm open belt | 2 | m | $3.00 | $6.00 | about 0.9 m needed, buy 2 m |
-| Motion | TR8x2 lead screw 1500 mm, single start | 1 | ea | $26.00 | $26.00 | cut to 1310; self-locking; TR8x8 is not |
-| Motion | TR8x2 POM anti-backlash nut | 1 | ea | $6.00 | $6.00 |  |
-| Motion | Flexible coupler 5 to 8 mm, D19 x L25 | 1 | ea | $3.00 | $3.00 |  |
-| Motion | 608-2RS bearing | 1 | ea | $1.00 | $1.00 |  |
-| Electronics | Mini drag chain 7 x 7, 2 m (R and Z) | 1 | ea | $12.00 | $12.00 |  |
-| Boom | Carbon fibre tube 12 OD x 10 ID x 500 (cut to 280) | 1 | ea | $12.00 | $12.00 |  |
-| Electronics | KW12 roller micro switch | 3 | ea | $2.00 | $6.00 | PHI, R, Z home |
-| Electronics | ABS enclosure 400 x 250 x 90 | 1 | ea | $30.00 | $30.00 | on the -X cross arm, under the arm sweep; supplies and CL57T inside |
-| Electronics | E-stop mushroom switch, latching | 1 | ea | $12.00 | $12.00 |  |
-| Electronics | 24 V 150 W supply (Mean Well LRS-150-24) | 1 | ea | $25.00 | $25.00 |  |
+| Motion | TR8x2 lead screw 1500 mm, single start | 1 | ea | $26.00 | $26.00 | Amazon; cut to length; self-locking; TR8x8 is not |
+| Motion | TR8x2 POM anti-backlash nut | 1 | ea | $6.00 | $6.00 | Amazon |
+| Motion | Flexible coupler 5 to 8 mm, D19 x L25 | 1 | ea | $3.00 | $3.00 | Amazon |
+| Motion | 608-2RS bearing | 1 | ea | $1.00 | $1.00 | Amazon |
+| Electronics | Drag chain 10 x 15 inner, 2 m (R and Z) | 1 | ea | $14.00 | $14.00 | Amazon |
+| Boom | Carbon fibre tube 12 OD x 10 ID x 500 (cut to length) | 1 | ea | $12.00 | $12.00 | Amazon |
+| Electronics | KW12 roller micro switch (R and Z home, wired NC) | 2 | ea | $2.00 | $4.00 | Amazon |
+| Electronics | A3144 hall switch module (KY-003 class), PHI home | 1 | ea | $2.00 | $2.00 | Amazon |
+| PHI | Neodymium disc magnet 6 x 3 mm N52 | 1 | ea | $1.00 | $1.00 | Amazon / McMaster |
+| Electronics | ABS enclosure about 400 x 250 x 90 | 1 | ea | $30.00 | $30.00 | Amazon; on the -X cross arm |
+| Electronics | E-stop mushroom, latching, 2 x NC contacts | 1 | ea | $15.00 | $15.00 | Amazon |
+| Electronics | 24 V 150 W supply (Mean Well LRS-150-24) | 1 | ea | $25.00 | $25.00 | Amazon |
 | Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | from the panel below |
-| Sensing | USB to TTL serial adapter (CP2102 or CH340), 3.3 V | 1 | ea | $6.00 | $6.00 | laser module to the PC; cable runs in the R tray and Z drag chain |
-| Plywood | 18 mm birch plywood, 2 x 2 ft project panel | 1 | ea | $20.00 | $20.00 | hub disc only, DXF in out/dxf |
-| Electronics | grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class) | 1 | ea | $60.00 | $60.00 | or custom Arduino, still open |
-| Electronics | Wiring, connectors, cable glands | 1 | lot | $25.00 | $25.00 |  |
-| Fasteners | M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors | 1 | kit | $45.00 | $45.00 | about 40 M8 and 90 M5 with T-nuts, plus M3 for motors |
+| Plywood | 18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel | 1 | ea | $20.00 | $20.00 | Home Depot / Lowe's; hub disc |
+| Electronics | BIGTREETECH SKR 2 board (grblHAL) | 1 | ea | $55.00 | $55.00 | Amazon |
+| Electronics | TMC2209 stepper drivers, pack of 2+ (R and Z) | 1 | ea | $20.00 | $20.00 | Amazon |
+| Electronics | 74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V) | 1 | ea | $8.00 | $8.00 | Amazon |
+| Electronics | Fused, switched IEC C14 inlet module + cord | 1 | ea | $12.00 | $12.00 | Amazon |
+| Sensing | USB to TTL serial adapter (CP2102), 3.3/5 V | 1 | ea | $6.00 | $6.00 | Amazon; laser module to the PC |
+| Electronics | Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap | 1 | lot | $45.00 | $45.00 | Amazon / Home Depot |
+| Fasteners | Screws, nuts, T-nuts and washers per FASTENERS.md | 1 | kit | $70.00 | $70.00 | McMaster (metric) or Amazon assortments |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 |  |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | printed parts list below |
-| | **Total** | | | | **$1077** | |
+| Measurement | iSEMcon EMX-7150 measurement mic (XLR, individually calibrated) | 1 | ea | $337.50 | $337.50 | Rational Acoustics list price; keep the UMIK-1 for stand checks |
+| Measurement | Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing) | 1 | ea | $90.00 | $90.00 | Amazon |
+| Measurement | XLR cable 6 m + short TRS loopback cable | 1 | ea | $20.00 | $20.00 | Amazon |
+| | **Total** | | | | **$1874** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -67,19 +77,21 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 |---|---|---|---|
 | phi_tension_bar | 1 | 4 | flat, 100 % infill |
 | phi_tension_block | 1 | 4 | flat, 100 % infill |
-| r_belt_clamp | 2 | 20 | flat |
+| r_belt_clamp | 2 | 15 | flat |
 | brace_end | 6 | 13 | flat |
-| z_motor_mount | 1 | 21 | on its back |
-| z_top_bearing | 1 | 38 | upside down |
+| z_motor_mount | 1 | 27 | on its back |
+| z_top_bearing | 1 | 47 | upside down |
 | z_nut_block | 1 | 16 | flange seat up |
 | boom_socket | 1 | 21 | on its side |
 | laser_bracket | 1 | 9 | on its back |
 | mic_holder | 1 | 13 | upright, front sleeve in TPU optional |
-| home_switch_mount | 3 | 4 | flat |
+| home_switch_mount | 2 | 4 | flat |
+| phi_hall_holder | 1 | 1 | flat |
+| TEST_bearing_fit_coupon | 1 | 25 | flat, same settings as the hub housings; print first |
 | hub_bearing_housing | 2 | 94 | flange down, 100 % infill, ream the 68 mm pocket |
 | hub_bearing_spacer | 1 | 2 | flat, 100 % infill |
 | tray_bracket | 6 | 7 | on its side |
-| centring_gauge | 1 | 186 | upside down |
-| calibration_pointer | 1 | 25 | upright, 0.12 mm layers |
+| centring_gauge_bar | 2 | 21 | on its side, diagonally on the bed (238 mm diagonal span) |
+| calibration_pointer | 1 | 23 | upright, 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 7 | flat |
-| **Total filament** | | **706 g** | |
+| **Total filament** | | **587 g** | |

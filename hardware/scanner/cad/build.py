@@ -54,8 +54,29 @@ def main():
     os.makedirs(os.path.join(OUT, "dxf"), exist_ok=True)
     info = cut.plywood_sheet(d, os.path.join(OUT, "dxf", "plywood_hub_disc_610x610.dxf"))
     print("plywood nest:", info)
-    cut.plates(d, os.path.join(OUT, "dxf", "plates.dxf"))
     cut.drive_plate_dxf(d, os.path.join(OUT, "dxf", "drive_plate.dxf"))
+    old = os.path.join(OUT, "dxf", "plates.dxf")
+    if os.path.exists(old):
+        os.remove(old)                                      # replaced by dxf/fab/*.dxf
+
+    # fabrication: per-part hole/tap sheets + DXFs, fasteners, wiring
+    from scanner_cad import holes, fab, fasteners, wiring
+    from scanner_cad.assembly import drive_plate
+    parts = holes.all_parts(d) + [holes.drive_plate_part(d)]
+    outlines = {"plate_drive": fab.model_outline(drive_plate(d), d.column.collar_t / 2)}
+    fab_png = os.path.join(OUT, "drawings", "fab")
+    fab_dxf = os.path.join(OUT, "dxf", "fab")
+    for sub in (fab_png, fab_dxf):
+        shutil.rmtree(sub, ignore_errors=True)
+        os.makedirs(sub, exist_ok=True)
+    fab.write_all(parts, fab_png, os.path.join(OUT, "FAB.md"), outlines)
+    for p in parts:
+        fab.dxf(p, os.path.join(fab_dxf, f"{p.key}.dxf"), outlines.get(p.key))
+    print("fab parts:", len(parts))
+    nf = fasteners.write(d, os.path.join(OUT, "FASTENERS.md"))
+    print("fasteners:", nf, "screws")
+    os.makedirs(os.path.join(OUT, "drawings"), exist_ok=True)
+    wiring.write(d, os.path.join(OUT, "WIRING.md"), os.path.join(OUT, "drawings", "wiring_block_diagram.png"))
 
     pinfo = []
     for fn, qty, name, note in printed.PRINTED:

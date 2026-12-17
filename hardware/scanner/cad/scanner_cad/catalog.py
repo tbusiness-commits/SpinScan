@@ -276,3 +276,34 @@ def laser_module():
     for y in (-9, 9):
         b = b.cut(cq.Workplane("YZ").center(y, 9).circle(4.0).extrude(1.0))
     return b
+
+
+def hall_module():
+    """A3144 hall switch on a small carrier (KY-003 class, 18.5 x 15 x 1.6
+    board, sensor standing 4 mm). Frame: board underside on Z=0, sensor
+    face up at the centre."""
+    b = cq.Workplane("XY").box(18.5, 15.0, 1.6).translate((0, 0, 0.8))
+    return b.union(cq.Workplane("XY").box(4.0, 3.0, 1.5).translate((0, 0, 2.35)))
+
+
+def hgr15_rail(length):
+    """HIWIN-type HGR15 profile rail (Amazon/clone sizes): 15 wide, 15
+    tall, M4 counterbored holes at 60 pitch, 20 from the first end. Along
+    +X from 0 to length, bottom on Z=0, centred on Y=0."""
+    r = cq.Workplane("XY").box(length, 15.0, 15.0).translate((length / 2, 0, 7.5))
+    r = r.cut(cq.Workplane("YZ").center(7.5, 10.0).rect(3.0, 3.0).extrude(length))
+    r = r.cut(cq.Workplane("YZ").center(-7.5, 10.0).rect(3.0, 3.0).extrude(length))
+    n = int((length - 20) // 60) + 1
+    pts = [(20 + 60 * i, 0) for i in range(n) if 20 + 60 * i < length - 5]
+    r = r.cut(cq.Workplane("XY").pushPoints(pts).circle(2.25).extrude(15.0))
+    r = r.cut(cq.Workplane("XY").workplane(offset=9.7).pushPoints(pts).circle(3.75).extrude(5.3))
+    return r
+
+
+def hgh15ca_block():
+    """HGH15CA carriage: 61.4 long, 34 wide, top 28 above the rail bottom,
+    underside 4.3 above it, 4 x M4 at 26 x 26 on top. Frame: rail bottom on
+    Z=0, block centred on X=0, Y=0."""
+    b = cq.Workplane("XY").box(61.4, 34.0, 28.0 - 4.3).translate((0, 0, 4.3 + (28.0 - 4.3) / 2))
+    b = b.cut(cq.Workplane("XY").box(62, 15.6, 15.2).translate((0, 0, 7.6)))
+    return b.faces(">Z").workplane().rect(26, 26, forConstruction=True).vertices().hole(3.3, 6)

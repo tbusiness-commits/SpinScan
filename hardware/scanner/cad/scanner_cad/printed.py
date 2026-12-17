@@ -43,14 +43,17 @@ def phi_tension_block(d: Design):
 
 def belt_clamp_r(d: Design):
     """GT2 6 mm belt end clamp, one at each end of the arm. Frame: sits on
-    the arm top (Z=0), belt runs along X at the R pinion's belt height.
-    Two M5 into the arm's top slots."""
+    the arm top (Z=0) centred over the arm's -Y top slot (y = -20 in the
+    machine), belt along X at the R pinion's belt line. Two M5 x 30 into
+    slot-8 T-nuts."""
     h = d.r.plate_gap - 4.0
-    c = cq.Workplane("XY").box(30, 50, h).translate((0, 0, h / 2))
-    c = c.cut(cq.Workplane("XY").box(32, 1.6, 7).translate((0, -18, 8 + 3.5)))   # belt slot
-    c = c.cut(cq.Workplane("XY").box(10, 1.2, 7).translate((-6, -16.4, 8 + 3.5)))  # tooth lock
-    for y in (-20 + 20, 20):
-        c = c.cut(cq.Workplane("XY").center(0, y - 10).circle(M5 / 2).extrude(h))
+    by = d.r.belt_y + 20.0
+    c = cq.Workplane("XY").box(30, 32, h).translate((0, -2, h / 2))
+    c = c.cut(cq.Workplane("XY").box(32, 1.6, 7).translate((0, by, 8 + 3.5)))      # belt slot
+    c = c.cut(cq.Workplane("XY").box(10, 1.2, 7).translate((-6, by + 1.6, 8 + 3.5)))  # tooth lock
+    for x in (-9, 9):
+        c = c.cut(cq.Workplane("XY").center(x, 0).circle(M5 / 2).extrude(h))
+        c = c.cut(cq.Workplane("XY").workplane(offset=h - 5).center(x, 0).circle(4.8).extrude(5))
     return c
 
 
@@ -107,9 +110,9 @@ def z_top_bearing(d: Design):
 
 def z_nut_block(d: Design):
     """Holds the anti-backlash nut on the Z back plate. Frame: back plate
-    outer face at X=0, screw axis at X = screw_offset - (mast_d/2 + 9), nut flange
-    seat at Z=0."""
-    sx = d.z.screw_offset - (d.z.mast_d / 2 + d.z.plate_gap + d.z.plate_t)
+    outer face at X=0, screw axis at X = screw_offset - (mast_d/2 + rail_h +
+    plate_t), nut flange seat at Z=0."""
+    sx = d.z.screw_offset - (d.z.mast_d / 2 + d.z.rail_h + d.z.plate_t)
     b = cq.Workplane("XY").box(sx + 16, 34, 20).translate(((sx + 16) / 2, 0, -10))
     b = b.cut(cq.Workplane("XY").center(sx, 0).circle(5.6).extrude(-20))
     b = (b.faces(">Z").workplane().center(sx - (sx + 16) / 2, 0)
@@ -151,17 +154,22 @@ def mic_holder(d: Design):
 
 
 def lip_free_top_pad(d: Design):
-    """Printed centring gauge: drops on the 200 mm top plate, its cross
-    hairs mark the axis on the cabinet bottom and its 4 pins give the
-    calibration pointer a target. Frame: plate top at Z=0."""
+    """Printed centring gauge, one of two identical bars that cross with a
+    half-lap joint (print 2, each diagonally on a 256 mm bed). The hooked
+    ends drop over the seat plate edge, so the 3 mm centre hole marks the
+    axis on the cabinet bottom, and the pins at r = 90 give the
+    calibration pointer a target. Frame: plate top at Z=0, bar along X.
+    Second bar: flip it so the half-laps nest."""
     c = d.column
-    g = cq.Workplane("XY").circle(c.top_plate_dia / 2 + 4).circle(c.top_plate_dia / 2 + 0.3).extrude(12)
-    g = g.union(cq.Workplane("XY").circle(c.top_plate_dia / 2 + 4).extrude(3).translate((0, 0, 12)))
-    g = g.cut(cq.Workplane("XY").rect(4, 120).extrude(15).translate((0, 0, 0)))
-    g = g.cut(cq.Workplane("XY").rect(120, 4).extrude(15))
-    for a in range(4):
-        x, y = 90 * math.cos(a * math.pi / 2), 90 * math.sin(a * math.pi / 2)
-        g = g.union(cq.Workplane("XY").center(x, y).circle(3).extrude(25).translate((0, 0, 0)))
+    R = c.top_plate_dia / 2
+    L, w, t = 2 * R + 8, 16.0, 6.0
+    g = cq.Workplane("XY").box(L, w, t).translate((0, 0, t / 2))
+    for sx in (-1, 1):
+        g = g.union(cq.Workplane("XY").box(4, w, 14).translate((sx * (R + 2), 0, t - 7)))
+    g = g.cut(cq.Workplane("XY").box(w + 0.3, w + 1, t / 2).translate((0, 0, t * 3 / 4)))   # half lap
+    g = g.cut(cq.Workplane("XY").circle(1.5).extrude(t))
+    for sx in (-1, 1):
+        g = g.union(cq.Workplane("XY").center(sx * 90, 0).circle(3).extrude(t + 15))
     return g
 
 
@@ -186,6 +194,38 @@ def home_switch_mount(d: Design):
     return m
 
 
+def hall_holder(d: Design):
+    """Holds the PHI home hall sensor board on the drive plate under the
+    disc's magnet track. Frame: drive plate top at Z=0, sensor centre at
+    the origin, X radial. 2 x M3 x 8 into tapped holes 24 mm apart
+    (tangential). Max height 4 mm so 4 mm air gap to the disc remains.
+    Print flat."""
+    h = cq.Workplane("XY").box(22, 34, 2.0).translate((0, 0, 1.0))
+    h = h.union(cq.Workplane("XY").box(22, 2, 4).translate((0, 8.6, 2)))
+    h = h.union(cq.Workplane("XY").box(22, 2, 4).translate((0, -8.6, 2)))
+    for y in (-12, 12):
+        h = h.cut(cq.Workplane("XY").center(0, y).circle(M3 / 2).extrude(4))
+    return h
+
+
+def bearing_fit_coupon(d: Design):
+    """Test print before the hub housings: five 12 mm tall rings with
+    pockets 67.9, 68.0, 68.1, 68.2, 68.3 (engraved by notch count). Press
+    a 6008 into each; use the size that needs firm hand pressure or a
+    soft mallet, then set Hub.pocket_dia to it. Print flat, same
+    settings as the housings."""
+    c = None
+    for i, dia in enumerate((67.9, 68.0, 68.1, 68.2, 68.3)):
+        r = (cq.Workplane("XY").circle(dia / 2 + 4).circle(dia / 2).extrude(8)
+             .translate((0, i * 0, 0)))
+        for k in range(i + 1):
+            r = r.cut(cq.Workplane("XY").box(2, 3, 1.2).translate((dia / 2 + 4, 0, 8 - 0.6))
+                      .rotate((0, 0, 0), (0, 0, 1), 8 * k))
+        r = r.translate(((i % 3) * 80 - 80, (i // 3) * 80 - 40, 0))
+        c = r if c is None else c.union(r)
+    return c
+
+
 def hub_bearing_housing(d: Design):
     """Holds a 6008-2RS (40 x 68 x 15) in the rotating hub. Two used: one
     in the hub disc (carries the hub's weight) and one in the upper hub
@@ -198,7 +238,7 @@ def hub_bearing_housing(d: Design):
     body = cq.Workplane("XY").circle(h.housing_body / 2).extrude(-h.housing_body_h)
     fl = cq.Workplane("XY").circle(h.housing_flange / 2).extrude(h.housing_flange_t)
     m = body.union(fl)
-    m = m.cut(cq.Workplane("XY").workplane(offset=-h.housing_body_h).circle(h.bearing_od / 2).extrude(h.bearing_w))
+    m = m.cut(cq.Workplane("XY").workplane(offset=-h.housing_body_h).circle(h.pocket_dia / 2).extrude(h.bearing_w))
     m = m.cut(cq.Workplane("XY").workplane(offset=-h.housing_body_h).circle(26.0).extrude(h.housing_body_h + h.housing_flange_t))
     m = m.cut(cq.Workplane("XY").polarArray(57.5, 30, 360, 6).circle(2.2).extrude(h.housing_flange_t))
     return m
@@ -260,11 +300,13 @@ PRINTED = [
     (boom_socket, 1, "boom_socket", "on its side"),
     (laser_bracket, 1, "laser_bracket", "on its back"),
     (mic_holder, 1, "mic_holder", "upright, front sleeve in TPU optional"),
-    (home_switch_mount, 3, "home_switch_mount", "flat"),
-    (hub_bearing_housing, 2, "hub_bearing_housing", "flange down, 100 % infill, ream the 68 mm pocket"),
+    (home_switch_mount, 2, "home_switch_mount", "flat"),
+    (hall_holder, 1, "phi_hall_holder", "flat"),
+    (bearing_fit_coupon, 1, "TEST_bearing_fit_coupon", "flat, same settings as the hub housings; print first"),
+    (hub_bearing_housing, 2, "hub_bearing_housing", "flange down, 100 % infill, pocket size from the fit coupon"),
     (hub_bearing_spacer, 1, "hub_bearing_spacer", "flat, 100 % infill"),
     (tray_bracket, 6, "tray_bracket", "on its side"),
-    (lip_free_top_pad, 1, "centring_gauge", "upside down"),
+    (lip_free_top_pad, 2, "centring_gauge_bar", "on its side, diagonally on the bed (238 mm diagonal span)"),
     (calibration_pointer, 1, "calibration_pointer", "upright, 0.12 mm layers"),
     (rim_belt_gluing_clamp, 1, "rim_belt_gluing_clamp", "flat"),
 ]
