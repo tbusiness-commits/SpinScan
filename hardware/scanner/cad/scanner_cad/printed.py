@@ -11,25 +11,34 @@ from .params import Design
 M3, M5, M8 = 3.4, 5.5, 8.5
 
 
-def phi_motor_tower(d: Design):
-    """Holds the NEMA 23 shaft-up under the hub disc rim.
-    Frame: motor axis on Z, Z=0 on the base plate top, top deck underside at
-    the motor face. Slots in the feet run radially (local +X = outward)
-    for belt tension. Print upright, 100 % infill around the feet."""
-    zf = (d.collar_top - 2.5) - d.base.plate_top        # motor face above plate
-    W, wall, deck = 78.0, 6.0, 6.0
-    body = cq.Workplane("XY").rect(W, W).extrude(zf + deck)
-    body = body.cut(cq.Workplane("XY").rect(W - 2 * wall, W + 2).extrude(zf))   # open front/back
-    body = body.faces(">Z").workplane().hole(39.0)
-    body = (body.faces(">Z").workplane().rect(47.14, 47.14, forConstruction=True)
-            .vertices().hole(5.5))
-    # feet with radial slots
+def phi_tension_bar(d: Design):
+    """Belt tension slider for the PHI motor. Sits on the drive plate top
+    under the heads of the two outboard motor screws. Frame: local X =
+    radial (outward), Y = tangential, Z=0 on the plate top, centred on the
+    outboard motor hole line. An M5 nut sits in a pocket in the inner face; the
+    tension screw from the fixed block pulls the bar (and the motor) outward.
+    Print flat."""
+    p = 47.14 / 2
+    bar = cq.Workplane("XY").box(12.0, 70.0, 8.0).translate((0, 0, 4.0))
     for sy in (-1, 1):
-        foot = cq.Workplane("XY").center(0, sy * (W / 2 + 14)).rect(W, 28).extrude(8)
-        foot = foot.cut(cq.Workplane("XY").center(-18, sy * (W / 2 + 14)).slot2D(20, M8).extrude(8))
-        foot = foot.cut(cq.Workplane("XY").center(18, sy * (W / 2 + 14)).slot2D(20, M8).extrude(8))
-        body = body.union(foot)
-    return body
+        bar = bar.cut(cq.Workplane("XY").center(0, sy * p).circle(M5 / 2).extrude(8.0))
+    bar = bar.cut(cq.Workplane("YZ").workplane(offset=-6.0).center(0, 4.0)
+                  .circle(M5 / 2).extrude(12.0))                                     # screw bore
+    bar = bar.cut(cq.Workplane("YZ").workplane(offset=-6.0).center(0, 4.0)
+                  .polygon(6, 9.4).extrude(4.2))      # M5 nut pocket, open on the inner face so the pull seats it
+    return bar
+
+
+def phi_tension_block(d: Design):
+    """Fixed block at the outer end of the drive plate lobe. Frame: local X
+    radial, inner face at X=0, Z=0 on the plate top. Two M5 into the plate,
+    one radial M5 x 40 tension screw through it. Print flat."""
+    blk = cq.Workplane("XY").box(16.0, 34.0, 14.0).translate((8.0, 0, 7.0))
+    for sy in (-1, 1):
+        blk = blk.cut(cq.Workplane("XY").center(8.0, sy * 11.0).circle(M5 / 2).extrude(14.0))
+        blk = blk.cut(cq.Workplane("XY").workplane(offset=9.0).center(8.0, sy * 11.0).circle(4.6).extrude(5.0))
+    blk = blk.cut(cq.Workplane("YZ").center(0, 4.0).circle(M5 / 2).extrude(16.0))
+    return blk
 
 
 def tip_fork(d: Design):
@@ -224,7 +233,8 @@ def rim_belt_gluing_clamp(d: Design):
 
 PRINTED = [
     # (function, qty, filename, print note)
-    (phi_motor_tower, 1, "phi_motor_tower", "upright, 100 % infill in the feet"),
+    (phi_tension_bar, 1, "phi_tension_bar", "flat, 100 % infill"),
+    (phi_tension_block, 1, "phi_tension_block", "flat, 100 % infill"),
     (tip_fork, 1, "tip_fork", "upside down"),
     (belt_clamp_r, 2, "r_belt_clamp", "flat"),
     (brace_end, 6, "brace_end", "flat"),

@@ -8,6 +8,7 @@ Drawings need an OpenGL context; on a headless Linux box run it under
 """
 import argparse
 import os
+import cadquery as cq
 import shutil
 import sys
 import time
@@ -34,6 +35,9 @@ def main():
     m = build(d, Pose(30, 700, d.speaker.centre_z))
     os.makedirs(OUT, exist_ok=True)
     print("assembly STEP:", export.export_assembly(m, os.path.join(OUT, "step")))
+    import shutil
+    for sub in (os.path.join(OUT, "step", "parts"), os.path.join(OUT, "stl")):
+        shutil.rmtree(sub, ignore_errors=True)              # no stale parts from older revisions
     files = export.export_parts(m, os.path.join(OUT, "step", "parts"), os.path.join(OUT, "stl"))
     print(f"parts: {len(files)} files")
 
@@ -51,12 +55,14 @@ def main():
     info = cut.plywood_sheet(d, os.path.join(OUT, "dxf", "plywood_sheet_1220x2440.dxf"))
     print("plywood nest:", info)
     cut.plates(d, os.path.join(OUT, "dxf", "plates.dxf"))
+    cut.drive_plate_dxf(d, os.path.join(OUT, "dxf", "drive_plate.dxf"))
 
     pinfo = []
     for fn, qty, name, note in printed.PRINTED:
         vol = fn(d).val().Volume() / 1000.0          # cm^3
         grams = round(vol * 1.27 * 0.55)             # PETG, 4 walls + 40 % infill ~ 55 % solid
         pinfo.append((name, qty, grams, note))
+        cq.exporters.export(fn(d), os.path.join(OUT, "stl", f"{name}.stl"), tolerance=0.02, angularTolerance=0.1)
     total, grams = bom.write(m, os.path.join(OUT, "bom.csv"), os.path.join(OUT, "BOM.md"), pinfo)
     print(f"BOM total ${total:.0f}, filament {grams:.0f} g")
 

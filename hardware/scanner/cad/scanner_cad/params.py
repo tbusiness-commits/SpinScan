@@ -57,7 +57,7 @@ class Base:
     cross_len: float = 1200.0          # long 4080 member
     prof_w: float = 80.0               # 4080 lying flat: 80 wide
     prof_h: float = 40.0               # 40 tall
-    plate_size: float = 400.0          # steel centre plate (PHI motor tower sits on a corner)
+    plate_size: float = 300.0          # steel centre plate (kept clear of the PHI motor, which hangs from the drive plate)
     plate_t: float = 6.0
     ballast_dia: float = 255.0         # 10 lb iron plate
     ballast_t: float = 28.0

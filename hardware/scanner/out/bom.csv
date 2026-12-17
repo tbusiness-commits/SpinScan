@@ -6,9 +6,9 @@ Motion,V-Slot 2040 linear rail (mast),m,1.47,13.0,19.11,cut list: 1 x 1400 mm; O
 Motion,"V-Slot 2020 (tip leg, 3 braces)",m,0.79,7.0,5.54,"cut list: 1 x 231, 2 x 205, 1 x 113 mm"
 Frame,"Levelling foot M8 x 60, 40 mm swivel base",ea,4,5.0,20.0,
 Frame,"Barbell plate 10 lb, 1 in hole (used)",ea,4,9.0,36.0,"on the cross arms, M8 stud + T-nut"
-Plates,"Base centre plate 400 x 400 x 6 steel, 8 x M8",ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
+Plates,"Base centre plate 300 x 300 x 6 steel, 8 x M8",ea,1,45.0,45.0,"laser cut, DXF in out/dxf"
 Plates,Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc),ea,1,10.0,10.0,
-Plates,"Collar plate 320 dia x 6 aluminium, 81 square hole",ea,1,30.0,30.0,"laser cut, DXF in out/dxf"
+Plates,"Drive plate 6 aluminium: 320 dia collar with PHI motor lobe, 81 square hole, slotted motor holes",ea,1,40.0,40.0,"laser cut, DXF in out/dxf/drive_plate.dxf"
 Plates,Column-to-neck plate 120 x 120 x 8 aluminium,ea,1,12.0,12.0,
 Plates,Speaker top plate 200 dia x 8 aluminium,ea,1,20.0,20.0,
 Plates,R carriage plate 220 x 180 x 6 aluminium,ea,1,20.0,20.0,
@@ -51,7 +51,8 @@ Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,
 Printed,PETG filament,kg,1,20.0,20.0,printed parts list below
 
 Printed,Part,Qty,Grams each (est.),Print orientation
-Printed,phi_motor_tower,1,110,"upright, 100 % infill in the feet"
+Printed,phi_tension_bar,1,4,"flat, 100 % infill"
+Printed,phi_tension_block,1,4,"flat, 100 % infill"
 Printed,tip_fork,1,50,upside down
 Printed,r_belt_clamp,2,20,flat
 Printed,brace_end,6,13,flat

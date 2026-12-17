@@ -11,9 +11,9 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Motion | V-Slot 2020 (tip leg, 3 braces) | 0.79 | m | $7.00 | $5.54 | cut list: 1 x 231, 2 x 205, 1 x 113 mm |
 | Frame | Levelling foot M8 x 60, 40 mm swivel base | 4 | ea | $5.00 | $20.00 |  |
 | Frame | Barbell plate 10 lb, 1 in hole (used) | 4 | ea | $9.00 | $36.00 | on the cross arms, M8 stud + T-nut |
-| Plates | Base centre plate 400 x 400 x 6 steel, 8 x M8 | 1 | ea | $45.00 | $45.00 | laser cut, DXF in out/dxf |
+| Plates | Base centre plate 300 x 300 x 6 steel, 8 x M8 | 1 | ea | $45.00 | $45.00 | laser cut, DXF in out/dxf |
 | Plates | Arm root plate 125 x 80 x 8 aluminium (6 x M5 through the disc) | 1 | ea | $10.00 | $10.00 |  |
-| Plates | Collar plate 320 dia x 6 aluminium, 81 square hole | 1 | ea | $30.00 | $30.00 | laser cut, DXF in out/dxf |
+| Plates | Drive plate 6 aluminium: 320 dia collar with PHI motor lobe, 81 square hole, slotted motor holes | 1 | ea | $40.00 | $40.00 | laser cut, DXF in out/dxf/drive_plate.dxf |
 | Plates | Column-to-neck plate 120 x 120 x 8 aluminium | 1 | ea | $12.00 | $12.00 |  |
 | Plates | Speaker top plate 200 dia x 8 aluminium | 1 | ea | $20.00 | $20.00 |  |
 | Plates | R carriage plate 220 x 180 x 6 aluminium | 1 | ea | $20.00 | $20.00 |  |
@@ -54,13 +54,14 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Fasteners | M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors | 1 | kit | $45.00 | $45.00 | about 40 M8 and 90 M5 with T-nuts, plus M3 for motors |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 |  |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | printed parts list below |
-| | **Total** | | | | **$974** | |
+| | **Total** | | | | **$984** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
 | Part | Qty | Grams each (est.) | Print |
 |---|---|---|---|
-| phi_motor_tower | 1 | 110 | upright, 100 % infill in the feet |
+| phi_tension_bar | 1 | 4 | flat, 100 % infill |
+| phi_tension_block | 1 | 4 | flat, 100 % infill |
 | tip_fork | 1 | 50 | upside down |
 | r_belt_clamp | 2 | 20 | flat |
 | brace_end | 6 | 13 | flat |
@@ -75,4 +76,4 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | centring_gauge | 1 | 91 | upside down |
 | calibration_pointer | 1 | 25 | upright, 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 7 | flat |
-| **Total filament** | | **638 g** | |
+| **Total filament** | | **536 g** | |

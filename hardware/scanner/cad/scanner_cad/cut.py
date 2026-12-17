@@ -86,14 +86,8 @@ def plates(d: Design, path):
     holes += [(20, 20, 8.5), (s - 20, 20, 8.5), (20, s - 20, 8.5), (s - 20, s - 20, 8.5)]
     rect(s, s, x, 0, holes, f"BASE PLATE {s:.0f} x {s:.0f} x 6 STEEL"); x += s + 40
     c = d.column
-    R = c.collar_dia / 2
-    msp.add_circle((x + R, R), R, dxfattribs={"layer": "CUT"})
-    msp.add_lwpolyline([(x + R - 40.5, R - 40.5), (x + R + 40.5, R - 40.5), (x + R + 40.5, R + 40.5), (x + R - 40.5, R + 40.5)], close=True, dxfattribs={"layer": "CUT"})
-    for k in range(8):
-        an = math.radians(k * 45)
-        msp.add_circle((x + R + 140 * math.cos(an), R + 140 * math.sin(an)), 2.75, dxfattribs={"layer": "HOLES"})
-    msp.add_text("COLLAR PLATE 320 DIA x 6 AL", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((x, -14))
-    x += 2 * R + 40
+    msp.add_text("DRIVE PLATE (collar + PHI motor lobe): see drive_plate.dxf", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((x, -14))
+    x += 40
     A = c.adapter_size
     rect(A, A, x, 0, [(A / 2 + dx, A / 2 + dy, 8.5) for dx in (-20, 20) for dy in (-20, 20)]
          + [(A / 2 + dx, A / 2 + dy, 8.5) for dx in (-45, 45) for dy in (0,)], "ADAPTER 120 x 120 x 8 AL"); x += A + 40
@@ -129,3 +123,11 @@ def plates(d: Design, path):
             hs += [(z.plate_w / 2 + dy, z.plate_h / 2 - 10, 3.4) for dy in (-10, 10)]
         rect(z.plate_w, z.plate_h, x, 0, hs, lab); x += z.plate_w + 40
     doc.saveas(path)
+
+
+def drive_plate_dxf(d: Design, path):
+    """Exact outline and holes of the drive plate, from the model."""
+    import cadquery as cq
+    from .assembly import drive_plate
+    shape = drive_plate(d)
+    cq.exporters.export(shape.section(d.column.collar_t / 2), str(path), "DXF")

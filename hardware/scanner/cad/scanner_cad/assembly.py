@@ -131,6 +131,30 @@ def segment_band(points, w, h):
 
 
 # --------------------------------------------------------------------------
+
+def drive_plate(d):
+    """Collar plate with a lobe that carries the PHI motor (one laser-cut
+    6 mm aluminium part). Z=0 on its underside. The lobe points along the
+    motor angle; the motor hangs below on 4 radial slots (+/-6 mm belt
+    adjustment), its boss and pulley pass through a slot."""
+    c, ph = d.column, d.phi
+    Cd, t = d.phi_motor_centre_dist, c.collar_t
+    p23 = 47.14 / 2
+    reach = Cd + p23 + 6 + 6 + 2 + 16 + 8          # to the outer end of the tension block + margin
+    lobe = (cq.Workplane("XY").center((reach - 20 + 100) / 2, 0).rect(reach - 20 - 100, 80).extrude(t)
+            .union(cq.Workplane("XY").center(reach - 40, 0).circle(40).extrude(t)))
+    lobe = lobe.cut(cq.Workplane("XY").center(Cd, 0).slot2D(40 + 12, 40).extrude(t))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            lobe = lobe.cut(cq.Workplane("XY").center(Cd + sx * p23, sy * p23).slot2D(12 + 5.5, 5.5).extrude(t))
+    bx = Cd + p23 + 6 + 6 + 2 + 8
+    for sy in (-1, 1):
+        lobe = lobe.cut(cq.Workplane("XY").center(bx, sy * 11.0).circle(2.75).extrude(t))
+    lobe = lobe.rotate((0, 0, 0), (0, 0, 1), ph.motor_angle_deg)
+    plate_ = disc(c.collar_dia, t).union(lobe).cut(plate(81, 81, t))
+    plate_ = plate_.faces(">Z").workplane().polarArray(140, 0, 360, 8).hole(5.5)
+    return plate_
+
 def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     pose = pose or Pose()
     m = Model(d, pose)
@@ -173,9 +197,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
         m.add(f"collar_bracket_{k}", cat.corner_bracket_40(),
               rotz(90 * k) * T(40, 0, c.collar_bottom) * rotx(180), ALU_DK, "fixed",
               "bracket_40", "bought")
-    collar = (disc(c.collar_dia, c.collar_t).cut(plate(81, 81, c.collar_t))
-              .faces(">Z").workplane().polarArray(140, 0, 360, 8).hole(5.5))
-    m.add("collar_plate", collar, T(0, 0, c.collar_bottom), ALU, "fixed", "plate_collar", "plate")
+    m.add("drive_plate", drive_plate(d), T(0, 0, c.collar_bottom), ALU, "fixed", "plate_drive", "plate")
     m.add("lazy_susan_12in", cat.lazy_susan(ph.lazy_susan_od, ph.lazy_susan_id, ph.lazy_susan_t),
           T(0, 0, d.collar_top), STEEL, "fixed", "lazy_susan", "bought")
     m.add("column_adapter_plate",
@@ -213,10 +235,18 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     Cd = d.phi_motor_centre_dist
     ma = ph.motor_angle_deg
     zf = d.collar_top - 2.5
-    m.add("phi_motor_tower", pr.phi_motor_tower(d),
-          rotz(ma) * T(Cd, 0, d.base.plate_top), PETG_B, "fixed", "pr_phi_motor_tower", "printed")
-    m.add("phi_motor_NEMA23_CL", cat.nema23_closed_loop(), rotz(ma) * T(Cd, 0, zf), BLACK,
-          "fixed", "nema23_kit", "bought")
+    # motor hangs under the drive plate lobe, face on the plate underside,
+    # slotted holes let it slide radially; the printed bar and block tension the belt
+    m.add("phi_motor_NEMA23_CL", cat.nema23_closed_loop(), rotz(ma) * T(Cd, 0, d.column.collar_bottom),
+          BLACK, "fixed", "nema23_kit", "bought")
+    p23 = 47.14 / 2
+    m.add("phi_tension_bar", pr.phi_tension_bar(d), rotz(ma) * T(Cd + p23, 0, d.collar_top),
+          PETG_O, "fixed", "pr_phi_tension_bar", "printed")
+    m.add("phi_tension_block", pr.phi_tension_block(d), rotz(ma) * T(Cd + p23 + 6 + 6 + 2, 0, d.collar_top),
+          PETG_O, "fixed", "pr_phi_tension_block", "printed")
+    m.add("phi_tension_screw_M5x40", cq.Workplane("YZ").circle(2.5).extrude(36.0)
+          .union(cq.Workplane("YZ").workplane(offset=36.0).circle(4.25).extrude(5.0)),
+          rotz(ma) * T(Cd + p23 - 6, 0, d.collar_top + 4), STEEL, "fixed", "", "bought")
     m.add("phi_pulley_20T", cat.gt2_pulley_20t_10mm(), rotz(ma) * T(Cd, 0, zf + 7), ALU,
           "fixed", "gt2_pulley_10", "bought")
     belt_z = d.disc_bottom + ph.disc_t / 2 - ph.belt_w / 2

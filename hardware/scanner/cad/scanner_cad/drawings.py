@@ -63,7 +63,7 @@ def sheet_general(d: Design, out):
           f"{2 * (a.tip_wheel_r + a.ring_width / 2):.0f} track ring OD")
     R.dim(ax2, v2, (-d.base.cross_len / 2, 640, 0), (d.base.cross_len / 2, 640, 0), 0, f"{d.base.cross_len:.0f} base cross")
     R.label(ax2, v2, (d.phi_motor_centre_dist * math.cos(math.radians(45)), d.phi_motor_centre_dist * math.sin(math.radians(45)), 200),
-            f"PHI motor tower,\n{d.phi_motor_centre_dist:.0f} from axis", 250, 120)
+            f"PHI motor under the drive\nplate lobe, {d.phi_motor_centre_dist:.0f} from axis", 250, 120)
     R.label(ax2, v2, (-110, 0, 400), "electronics on the column\n(above the arm sweep)", -600, -350)
     # notes
     axn = _ax(fig, [0.50, 0.04, 0.49, 0.24])
@@ -90,7 +90,7 @@ def sheet_stand(d: Design, out):
     R.draw(ax, stand, "side", (0, 0, 470), 520, (1200, 1450))
     v = "side"
     zz = [(d.base.cross_bottom, "cross underside"), (d.base.cross_top, "cross top"), (d.base.plate_top, "base plate top"),
-          (d.column.collar_bottom, "collar plate"), (d.collar_top, "lazy susan"), (d.disc_bottom, "hub disc"),
+          (d.column.collar_bottom, "drive plate"), (d.collar_top, "lazy susan"), (d.disc_bottom, "hub disc"),
           (d.disc_top, "hub disc top"), (d.arm_bottom, "arm underside"), (d.column_top, "column top"), (d.neck_bottom, "neck foot"),
           (d.neck_top, "top plate"), (d.speaker_seat, "cabinet bottom")]
     last = -1e9
@@ -115,11 +115,11 @@ def sheet_stand(d: Design, out):
     R.label(ax2, "top", (0, d.phi.disc_rim_dia / 2, 200), "GT2 10 mm belt glued teeth-out\non the rim (634 T), closed\n1300 mm loop to the 20 T pulley", -260, 60)
     axn = _ax(fig, [0.52, 0.05, 0.47, 0.33])
     notes = [
-        "Base: one 1200 and two 560 lengths of 4080 lying flat, tied by the 400 x 400 x 6 steel plate (8 x M8 T-nuts).",
-        "Column: two 4080 bolted face to face (80 x 80), 4 cast brackets to the plate. Collar plate on 4 brackets.",
+        f"Base: one 1200 and two 560 lengths of 4080 lying flat, tied by the {d.base.plate_size:.0f} square 6 mm steel plate (8 x M8 T-nuts).",
+        "Column: two 4080 bolted face to face (80 x 80), 4 cast brackets to the plate. Drive plate on 4 brackets.",
         f"Neck: 4040 on an 8 mm adapter plate. {d.column.neck_len:.0f} for 0.6 m boxes, 400 for 0.3 m boxes (cabinet centre stays near mid-height).",
-        "Lazy susan: bottom ring screwed to the collar plate, top ring to the plywood hub disc.",
-        "PHI: NEMA 23 closed loop in a printed tower on the plate corner; slotted feet set belt tension.",
+        "Lazy susan: bottom ring screwed to the drive plate, top ring to the plywood hub disc.",
+        "PHI: NEMA 23 hangs under the drive plate lobe on 4 radial slots; an M5 screw pulls it out to tension the belt.",
         "Rim belt: cut to 634 teeth and glue teeth-out with the ends butted tooth to tooth (printed clamp).",
         "Arm: 2080 bolted through the hub disc with 6 x M5 into T-nuts; large washers under the disc.",
         "Electronics: enclosure, supplies and CL57T on the column faces between the arm sweep and the column top.",
@@ -256,6 +256,30 @@ def hero(d: Design, out, pose=None, view=((-1, -0.9, -0.55), (0, 0, 1)), centre=
     plt.close(fig)
 
 
+def detail_phi_drive(d: Design, out):
+    """Close-up of the PHI motor on the drive plate lobe (arm turned away)."""
+    import math as _m
+    c = d.phi_motor_centre_dist / _m.sqrt(2)
+    m = build(d, Pose(225, 700, d.speaker.centre_z), with_reference=False)
+    mesh = R.tessellate(m, tol=0.3, skip=("track_ring", "ring_key", "ballast"))
+    fig = R.figure(12, 8)
+    ax = fig.add_axes([0, 0, 1, 1]); R.style(ax)
+    view = ((-0.9, -0.35, -0.55), (0, 0, 1))
+    R.draw(ax, mesh, view, (c - 10, c - 10, 150), 150, (1800, 1200))
+    p23 = 47.14 / 2
+    a = _m.radians(d.phi.motor_angle_deg)
+    def at(r, z):
+        return (r * _m.cos(a), r * _m.sin(a), z)
+    Cd = d.phi_motor_centre_dist
+    R.label(ax, view, at(Cd + 60, d.column.collar_bottom + 3), "drive plate lobe (6 mm Al,\none piece with the collar)", 70, -60, fs=10)
+    R.label(ax, view, at(Cd, 120), "NEMA 23 on 4 radial slots\n(+/-6 mm)", -150, -40, fs=10)
+    R.label(ax, view, at(Cd + p23, d.collar_top + 8), "tension bar under the outer\nmotor screws (M5 nut inside)", -170, 40, fs=10)
+    R.label(ax, view, at(Cd + p23 + 22, d.collar_top + 14), "fixed block, M5 x 40\ntension screw", 60, 70, fs=10)
+    R.label(ax, view, at(Cd, d.collar_top + 15), "20 T pulley in the\n10 mm loop belt", -110, 95, fs=10)
+    fig.savefig(out, dpi=150, facecolor=R.BG)
+    plt.close(fig)
+
+
 def all_sheets(d: Design, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     files = []
@@ -264,4 +288,5 @@ def all_sheets(d: Design, out_dir):
         f(d, p)
         files.append(p)
     p = os.path.join(out_dir, "hero_iso.png"); hero(d, p); files.append(p)
+    p = os.path.join(out_dir, "detail_phi_drive.png"); detail_phi_drive(d, p); files.append(p)
     return files

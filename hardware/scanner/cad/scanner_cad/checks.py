@@ -83,7 +83,7 @@ def run(d: Design, log=print):
     # ---- heights -------------------------------------------------------------
     w("## Key heights\n")
     w("| Item | Height |\n|---|---|")
-    for k, v in [("Base cross top", d.base.cross_top), ("Collar plate top", d.collar_top),
+    for k, v in [("Base cross top", d.base.cross_top), ("Drive plate top", d.collar_top),
                  ("Hub disc top", d.disc_top), ("Arm underside (on the root plate)", d.arm_bottom), ("Arm top", d.arm_top),
                  ("R carriage plate top / mast foot", d.mast_bottom), ("Column top", d.column_top),
                  ("Neck top", d.neck_top), ("Speaker seat (cabinet bottom)", d.speaker_seat),
