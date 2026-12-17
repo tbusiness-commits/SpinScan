@@ -132,6 +132,9 @@ def segment_band(points, w, h):
 
 # --------------------------------------------------------------------------
 
+REF_SENSOR_R = 175.0      # reference tilt sensor under the drive plate lobe
+
+
 def drive_plate(d):
     """Collar plate with a lobe that carries the PHI motor (one laser-cut
     6 mm aluminium part). Z=0 on its underside. The lobe points along the
@@ -148,6 +151,8 @@ def drive_plate(d):
         for sy in (-1, 1):
             lobe = lobe.cut(cq.Workplane("XY").center(Cd + sx * p23, sy * p23).slot2D(12 + 5.5, 5.5).extrude(t))
     bx = Cd + p23 + 6 + 6 + 2 + 8
+    for sx in (-1, 1):                               # reference tilt sensor, M3 tapped
+        lobe = lobe.cut(cq.Workplane("XY").center(REF_SENSOR_R + sx * 18.0, 0).circle(1.25).extrude(t))
     for sy in (-1, 1):
         lobe = lobe.cut(cq.Workplane("XY").center(bx, sy * 11.0).circle(2.75).extrude(t))
     lobe = lobe.rotate((0, 0, 0), (0, 0, 1), ph.motor_angle_deg)
@@ -247,6 +252,12 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("phi_tension_screw_M5x40", cq.Workplane("YZ").circle(2.5).extrude(36.0)
           .union(cq.Workplane("YZ").workplane(offset=36.0).circle(4.25).extrude(5.0)),
           rotz(ma) * T(Cd + p23 - 6, 0, d.collar_top + 4), STEEL, "fixed", "", "bought")
+    # reference tilt sensor under the lobe: tracks the stand's own tilt so nothing needs levelling
+    m.add("tilt_sensor_ref_mount", pr.tilt_sensor_mount(d), rotz(ma) * T(REF_SENSOR_R, 0, d.column.collar_bottom) * rotx(180),
+          PETG_O, "fixed", "pr_tilt_sensor_mount", "printed")
+    m.add("tilt_sensor_ref_ADXL355", cat.tilt_sensor_adxl355(),
+          rotz(ma) * T(REF_SENSOR_R, 0, d.column.collar_bottom) * rotx(180) * T(0, 0, 7.0), (0.1, 0.35, 0.6, 1),
+          "fixed", "tilt_sensor", "bought")
     m.add("phi_pulley_20T", cat.gt2_pulley_20t_10mm(), rotz(ma) * T(Cd, 0, zf + 7), ALU,
           "fixed", "gt2_pulley_10", "bought")
     belt_z = d.disc_bottom + ph.disc_t / 2 - ph.belt_w / 2
@@ -255,25 +266,6 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           rotz(ma) * T(0, 0, belt_z), BLACK, "fixed", "gt2_loop_10", "bought")
     m.add("phi_home_switch", cat.micro_switch(), rotz(-90) * T(ph.lazy_susan_od / 2 - 5, 0, d.collar_top),
           BLACK, "fixed", "switch", "bought")
-
-    # ======================= FIXED: track ring =============================
-    ri, ro = a.tip_wheel_r - a.ring_width / 2, a.tip_wheel_r + a.ring_width / 2
-    seg = 360.0 / a.ring_segments
-    for k in range(a.ring_segments):
-        s = (cq.Workplane("XY").circle(ro).circle(ri).extrude(a.ring_t)
-             .intersect(cq.Workplane("XY").polyline(
-                 [(0, 0), (2 * ro * math.cos(math.radians(-seg / 2)), 2 * ro * math.sin(math.radians(-seg / 2))),
-                  (2 * ro * math.cos(math.radians(seg / 2)), 2 * ro * math.sin(math.radians(seg / 2)))])
-                 .close().extrude(a.ring_t)))
-        s = s.cut(cq.Workplane("XY").polyline([(-40, -22), (-40, 22), (0, 8), (40, 22), (40, -22), (0, -8)])
-                  .close().extrude(6).translate((0, 0, a.ring_t - 6))
-                  .rotate((0, 0, 0), (0, 0, 1), 90).translate((a.tip_wheel_r, 0, 0))
-                  .rotate((0, 0, 0), (0, 0, 1), seg / 2))
-        m.add(f"track_ring_segment_{k}", s, rotz(seg * k + seg / 2), PLY, "fixed",
-              "ply_ring_seg", "plywood")
-        m.add(f"ring_key_{k}", pr.ring_key(d),
-              rotz(seg * (k + 1)) * T(a.tip_wheel_r, 0, a.ring_t - 6) * rotz(90),
-              PETG_O, "fixed", "pr_ring_key", "printed")
 
     # ======================= MOVING (arm frame, then rotate) ===============
     P = rotz(pose.phi)
@@ -299,7 +291,7 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     fork_top = 100.0
     mv("tip_leg_2020", cat.extrusion(20, 1, 1, d.arm_bottom - fork_top),
        T(a.tip_wheel_r, 0, fork_top), ALU, "ext_2020", "extrusion", d.arm_bottom - fork_top)
-    wz = a.ring_t + a.skate_wheel_dia / 2
+    wz = a.skate_wheel_dia / 2                    # rolls on the bare floor
     mv("tip_fork", pr.tip_fork(d), T(a.tip_wheel_r, 0, wz), PETG_B, "pr_tip_fork", "printed")
     mv("tip_skate_wheel", cat.skate_wheel(a.skate_wheel_dia, a.skate_wheel_w),
        L((a.tip_wheel_r, 0, wz), (0, 1, 0), (1, 0, 0)), (0.9, 0.85, 0.3, 1), "skate_wheel", "bought")
@@ -327,7 +319,13 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
           .faces(">Z").workplane().center(r.motor_offset, 0).hole(23.0)
           .faces(">Z").workplane().center(r.motor_offset, 0)
           .rect(31, 31, forConstruction=True).vertices().hole(3.4))
+    rp = rp.faces(">Z").workplane().pushPoints([(r.mast_offset * 0 + sx * 18.0 + 0.0, 50.0) for sx in (-1, 1)]).hole(2.5)
     mv("r_carriage_plate", rp, T(xp, 0, d.rplate_bottom), ALU, "plate_r_carriage", "plate")
+    # tilt sensor: reads arm pitch and roll at every scan point (floor wheel, no ring)
+    mv("tilt_sensor_mount", pr.tilt_sensor_mount(d), T(xp, 50.0, d.rplate_top), PETG_O,
+       "pr_tilt_sensor_mount", "printed")
+    mv("tilt_sensor_ADXL355", cat.tilt_sensor_adxl355(), T(xp, 50.0, d.rplate_top + 7.0), (0.1, 0.35, 0.6, 1),
+       "tilt_sensor", "bought")
     wy = a.width / 2 + 9.85
     for sx in (-1, 1):
         for sy in (-1, 1):

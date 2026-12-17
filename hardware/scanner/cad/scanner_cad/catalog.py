@@ -233,3 +233,16 @@ def measurement_mic(length, body_dia, tip_dia):
 def box(x, y, z):
     """Electronics boxes etc.: base on Z=0, centred in X/Y."""
     return cq.Workplane("XY").box(x, y, z).translate((0, 0, z / 2))
+
+
+def tilt_sensor_adxl355():
+    """Analog Devices EVAL-ADXL355-PMDZ (ADXL355 3-axis low-noise MEMS
+    accelerometer on a Pmod board, SPI). Approximate outline 32 x 20 x 1.6
+    PCB, chip on top, 6-pin right-angle header on the -X end. Frame: PCB
+    underside on Z=0, centred."""
+    b = cq.Workplane("XY").rect(32.0, 20.0).extrude(1.6)
+    b = b.union(cq.Workplane("XY").workplane(offset=1.6).center(4, 0).rect(6, 6).extrude(1.5))
+    b = b.union(cq.Workplane("XY").workplane(offset=1.6).center(-13.5, 0).rect(5, 15.5).extrude(2.6))
+    b = b.union(cq.Workplane("YZ").workplane(offset=-16.0).center(0, 3.0).rect(15.5, 2.5).extrude(-6.0))
+    return b
+

@@ -130,7 +130,7 @@ def run(d: Design, log=print):
 
     # ---- PHI sweep -------------------------------------------------------------
     w("\n## PHI sweep (plus or minus 185 degrees, every 15 degrees)\n")
-    w("Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand. The tip wheel rolling on the track ring is intended contact and is left out.\n")
+    w("Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand. The tip wheel rolls on the floor, which is not modelled.\n")
     w("| R, Z | Smallest gap | Where |\n|---|---|---|")
     # the mic and boom are left out: below the cabinet they are kept out of the
     # stand by the scan grid's no-go zone (see the low-limit pose above)
@@ -166,8 +166,13 @@ def run(d: Design, log=print):
         w(f"- Mast above the braces ({Lm:.0f} free), {lab}: k = {k:.1f} N/mm, first mode about {f:.0f} Hz with the carriage at the top.")
     level = 1.0
     tilt = level / a.tip_wheel_r
-    w(f"- Track ring level error of {level:.1f} mm tilts the arm {tilt * 1000:.2f} mrad: the mic moves "
+    w(f"- A {level:.1f} mm floor bump under the tip wheel tilts the arm {tilt * 1000:.2f} mrad. Uncorrected, the mic moves "
       f"{tilt * (sp.top_z + 80 - d.arm_bottom):.1f} mm radially at the top cap and {tilt * (sp.bottom_z - 80 - d.arm_bottom):.1f} mm at the bottom cap.")
+    noise = 0.02                                          # mrad: ADXL355, 0.5 s average, 2 sensors combined
+    drift = 0.15                                          # mrad: worst-case offset drift over 1 degree C
+    h = sp.top_z + 80 - d.arm_bottom
+    w(f"- With the tilt correction: sensor noise after a 0.5 s average is about {noise:.2f} mrad ({noise * h / 1000:.2f} mm at the top cap); "
+      f"offset drift is at most about {drift:.2f} mrad per degree C ({drift * h / 1000:.1f} mm), so re-zero at the pointer pose each session.")
     E_cf, I_t = 100000.0, math.pi / 64 * (d.boom.tube_od ** 4 - d.boom.tube_id ** 4)
     Lb = d.boom.tube_len + d.boom.holder_len
     sag = 1.0 * Lb ** 3 / (3 * E_cf * I_t)

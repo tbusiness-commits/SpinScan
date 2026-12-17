@@ -49,12 +49,14 @@ CATALOG = OrderedDict([
     ("enclosure", ("Electronics", "ABS enclosure 250 x 250 x 90", "ea", 25.0, "on the column, above the arm")),
     ("estop", ("Electronics", "E-stop mushroom switch, latching", "ea", 12.0, "")),
     ("psu24", ("Electronics", "24 V 150 W supply (Mean Well LRS-150-24)", "ea", 25.0, "")),
-    ("ply_ring_seg", ("Plywood", "Track ring segment, 18 mm birch ply", "ea", 0.0, "from the sheet below")),
-    ("ply_hub_disc", ("Plywood", "Hub disc 400.35 dia, 18 mm birch ply", "ea", 0.0, "from the sheet below")),
+    ("ply_hub_disc", ("Plywood", "Hub disc 400.35 dia, 18 mm birch ply", "ea", 0.0, "from the panel below")),
+    ("tilt_sensor", ("Electronics", "Analog Devices EVAL-ADXL355-PMDZ tilt sensor (low-noise accelerometer, SPI)", "ea", 60.0,
+                     "one on the R carriage, one under the drive plate as reference; about CA$85 at Digi-Key")),
 ])
 
 EXTRAS = [
-    ("Plywood", "18 mm birch plywood, 4 x 8 ft sheet", "ea", 1, 70.0, "ring segments and hub disc, nest in cut/"),
+    ("Plywood", "18 mm birch plywood, 2 x 2 ft project panel", "ea", 1, 20.0, "hub disc only, DXF in out/dxf"),
+    ("Electronics", "Raspberry Pi Pico (reads both tilt sensors, USB to SpinScan)", "ea", 1, 5.0, "in the enclosure; carriage sensor cable runs in the R drag chain"),
     ("Electronics", "grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class)", "ea", 1, 60.0, "or custom Arduino, still open"),
     ("Electronics", "Wiring, connectors, cable glands", "lot", 1, 25.0, ""),
     ("Fasteners", "M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors", "kit", 1, 45.0, "about 40 M8 and 90 M5 with T-nuts, plus M3 for motors"),

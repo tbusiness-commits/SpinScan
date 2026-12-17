@@ -12,7 +12,7 @@ def _safe(n):
 
 Z_CARRIAGE = ("z_plate_", "z_vwheel_", "z_nut_block", "z_antibacklash_nut", "boom_", "mic")
 R_CARRIAGE = ("r_carriage_plate", "r_vwheel_", "r_spacer_", "r_lower_strip_", "r_motor", "r_pinion", "r_idler_",
-              "r_belt_omega", "mast_", "brace", "z_lead_screw", "z_motor", "z_coupler", "z_top_bearing", "z_608",
+              "r_belt_omega", "tilt_sensor", "mast_", "brace", "z_lead_screw", "z_motor", "z_coupler", "z_top_bearing", "z_608",
               "z_cable_chain", "z_home_switch")
 
 

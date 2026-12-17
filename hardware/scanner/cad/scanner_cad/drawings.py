@@ -59,8 +59,8 @@ def sheet_general(d: Design, out):
     m2 = build(d, Pose(30, 700, d.speaker.centre_z))
     mesh2 = R.tessellate(m2, tol=1.5)
     R.draw(ax2, mesh2, v2, (0, 0, 0), 1200, (1500, 1500))
-    R.dim(ax2, v2, (-a.tip_wheel_r - a.ring_width / 2, -1170, 0), (a.tip_wheel_r + a.ring_width / 2, -1170, 0), 0,
-          f"{2 * (a.tip_wheel_r + a.ring_width / 2):.0f} track ring OD")
+    R.dim(ax2, v2, (-a.tip_wheel_r, -1170, 0), (a.tip_wheel_r, -1170, 0), 0,
+          f"{2 * a.tip_wheel_r:.0f} tip wheel path on the floor")
     R.dim(ax2, v2, (-d.base.cross_len / 2, 640, 0), (d.base.cross_len / 2, 640, 0), 0, f"{d.base.cross_len:.0f} base cross")
     R.label(ax2, v2, (d.phi_motor_centre_dist * math.cos(math.radians(45)), d.phi_motor_centre_dist * math.sin(math.radians(45)), 200),
             f"PHI motor under the drive\nplate lobe, {d.phi_motor_centre_dist:.0f} from axis", 250, 120)
@@ -71,7 +71,7 @@ def sheet_general(d: Design, out):
         f"Largest speaker: {sp.width:.0f} W x {sp.depth:.0f} D x {sp.height:.0f} H, {sp.mass_kg:.0f} kg, cabinet centre on the axis at room mid-height ({sp.centre_z:.0f}).",
         f"Mic reach: radius {d.mic_radius(d.r.r_min):.0f} to {d.mic_radius(d.r.r_max):.0f}, height {d.z.boom_min:.0f} to {d.z.boom_max:.0f}. PHI plus or minus {d.phi.travel_deg:.0f} degrees.",
         f"PHI {d.phi_ratio:.1f}:1 closed GT2 loop, {d.phi.microsteps_per_rev * d.phi_ratio / 360:.0f} steps/degree. R 80 steps/mm. Z 1600 steps/mm (TR8x2, self-locking).",
-        "Track ring: 8 plywood segments, 18 mm, shim level to plus or minus 0.5 mm (see design review).",
+        "No track ring: the tip wheel rolls on the bare (hard) floor. Two ADXL355 tilt sensors, one on the R carriage and one under the drive plate, let SpinScan correct floor bumps at every point. Nothing is levelled.",
         "Colours: blue and orange are printed PETG; tan is plywood; grey is aluminium; dark grey is steel.",
     ]
     for i, t in enumerate(notes):
@@ -148,9 +148,8 @@ def sheet_carriages(d: Design, out):
     R.draw(ax2, mov, ((-0.8, -1, -0.7), (0, 0, 1)), (760, 0, 260), 170, (1100, 900))
     ax3 = _ax(fig, [0.68, 0.50, 0.32, 0.43], "Z carriage and boom root, iso")
     R.draw(ax3, mov, ((-0.7, -1, -0.5), (0, 0, 1)), (690, 0, pz), 120, (1100, 900))
-    ax4 = _ax(fig, [0.36, 0.05, 0.32, 0.43], "Tip wheel on the track ring")
-    fx = [x for x in R.tessellate(m, tol=0.5, groups=("fixed",)) if x[0].name.startswith(("track_ring", "ring_key"))]
-    R.draw(ax4, mov + fx, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.tip_wheel_r, 0, 110), 120, (1100, 900))
+    ax4 = _ax(fig, [0.36, 0.05, 0.32, 0.43], "Tip wheel on the floor")
+    R.draw(ax4, mov, ((-0.6, 1, -0.45), (0, 0, 1)), (d.arm.tip_wheel_r, 0, 110), 120, (1100, 900))
     axn = _ax(fig, [0.69, 0.04, 0.30, 0.44])
     notes = [
         "R carriage: 6 mm plate on 4 solid V-wheels riding the arm's side grooves (vertical axles, 29 mm spacers), "
@@ -220,7 +219,7 @@ def sheet_coverage(d: Design, out):
     ax2.set_xlim(-100, rm.width + 100); ax2.set_ylim(-100, rm.length + 100); ax2.set_aspect("equal")
     ax2.add_patch(Rectangle((0, 0), rm.width, rm.length, fc="none", ec=R.INK, lw=1.2))
     cx, cy = rm.width / 2, rm.axis_from_end_wall
-    ro = d.arm.tip_wheel_r + d.arm.ring_width / 2
+    ro = d.arm.tip_wheel_r + d.arm.skate_wheel_dia / 2
     ax2.add_patch(Circle((cx, cy), ro, fc=(0.86, 0.72, 0.5, 0.25), ec="#d8b880"))
     ax2.add_patch(Circle((cx, cy), ro + 500, fc="none", ec="#666", ls=":"))
     ax2.add_patch(Rectangle((cx - sp.width / 2, cy - sp.depth / 2), sp.width, sp.depth, fc="#6b4a32"))
@@ -228,7 +227,7 @@ def sheet_coverage(d: Design, out):
     ax2.plot([cx, cx], [cy + sp.depth / 2, my], color=R.NOTE, lw=0.8, ls="--")
     ax2.add_patch(Circle((cx, my), 25, color=R.NOTE))
     ax2.text(cx + 40, my, "stand check mic, 1 m from the baffle", color=R.NOTE, fontsize=8, va="center")
-    ax2.text(cx + 120, cy - ro - 140, f"ring {2 * ro:.0f}; dotted = keep clear 0.5 m", color=R.INK, fontsize=7.5, ha="left", va="top")
+    ax2.text(cx + 120, cy - ro - 140, f"arm sweep {2 * ro:.0f}; dotted = keep clear 0.5 m", color=R.INK, fontsize=7.5, ha="left", va="top")
     for (x0, y0, x1, y1, t) in [(0, cy, cx - ro, cy, f"{cx - ro:.0f}"), (cx, 0, cx, cy - ro, f"{cy - ro:.0f}")]:
         ax2.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="<->", color=R.DIM, lw=0.6))
         ax2.text((x0 + x1) / 2, (y0 + y1) / 2 + 30, t, color=R.DIM, fontsize=7.5, ha="center")
@@ -236,7 +235,7 @@ def sheet_coverage(d: Design, out):
     axn = _ax(fig, [0.63, 0.04, 0.35, 0.22])
     notes = [
         f"Top of rig {d.mast_top + 12:.0f}, {d.room.ceiling - d.mast_top - 12:.0f} below the ceiling.",
-        f"Only {cx - ro:.0f} between the ring and each side wall: load and work from the open end (see design review).",
+        f"Only {cx - ro:.0f} between the arm tip and each side wall: load and work from the open end (see design review).",
         "Bottom cap stops at the neck no-go circle; HALS fills the gap from the outer layers.",
         "Near-field pass: radial mic reaches front, rear and side drivers and ports. Down- or up-firing ports need the 90 degree mic holder (open item).",
     ]
@@ -261,7 +260,7 @@ def detail_phi_drive(d: Design, out):
     import math as _m
     c = d.phi_motor_centre_dist / _m.sqrt(2)
     m = build(d, Pose(225, 700, d.speaker.centre_z), with_reference=False)
-    mesh = R.tessellate(m, tol=0.3, skip=("track_ring", "ring_key", "ballast"))
+    mesh = R.tessellate(m, tol=0.3, skip=("ballast",))
     fig = R.figure(12, 8)
     ax = fig.add_axes([0, 0, 1, 1]); R.style(ax)
     view = ((-0.9, -0.35, -0.55), (0, 0, 1))

@@ -36,7 +36,7 @@ Smallest gap between the moving machine (arm excluded, it is checked in the swee
 
 | Pose | Mic r, z | Mic tip to cabinet | Rest of the machine to cabinet | Machine to fixed stand |
 |---|---|---|---|---|
-| Side shell, outer layer at a corner (r = corner + 80) | 365, 1140 | 80.0 | 210 (mic_holder) | 191 (r_lower_strip_-) |
+| Side shell, outer layer at a corner (r = corner + 80) | 365, 1140 | 80.0 | 210 (mic_holder) | 391 (r_carriage_plate) |
 | Side shell, inner layer, front baffle (r = 225 + 30) | 255, 1140 | 30.0 | 160 (mic_holder) | 189 (r_lower_strip_-) |
 | Top cap on the axis, inner layer (top + 30) | 0, 1470 | 20.0 | 17 (mic_holder) | 115 (r_lower_strip_-) |
 | Top cap on the axis, outer layer (top + 80) | 0, 1520 | 70.0 | 67 (mic_holder) | 115 (r_lower_strip_-) |
@@ -46,11 +46,11 @@ Smallest gap between the moving machine (arm excluded, it is checked in the swee
 | Near-field bass pass: rear port mouth, 8 mm | 233, 960 | 8.0 | 138 (mic_holder) | 175 (r_lower_strip_-) |
 | Near-field: side-mounted woofer, 8 mm | 183, 1140 | 8.0 | 138 (mic_holder) | 152 (r_lower_strip_-) |
 | R and Z at their low limits | -74, 710 | 120.0 | 117 (mic_holder) | 0 (mic) **CLASH** |
-| R and Z at their high limits | 401, 1560 | 210.5 | 324 (mic_holder) | 190 (r_lower_strip_-) |
+| R and Z at their high limits | 401, 1560 | 210.5 | 324 (mic_holder) | 292 (r_carriage_plate) |
 
 ## PHI sweep (plus or minus 185 degrees, every 15 degrees)
 
-Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand. The tip wheel rolling on the track ring is intended contact and is left out.
+Whole moving machine (arm, carriages, mast; not the boom and mic) against the fixed stand, at the two R/Z corners that come closest to the stand. The tip wheel rolls on the floor, which is not modelled.
 
 | R, Z | Smallest gap | Where |
 |---|---|---|
@@ -68,5 +68,6 @@ Whole moving machine (arm, carriages, mast; not the boom and mic) against the fi
 
 - Mast above the braces (1150 free), tangential (along PHI): k = 9.5 N/mm, first mode about 16 Hz with the carriage at the top.
 - Mast above the braces (1150 free), radial: k = 2.7 N/mm, first mode about 9 Hz with the carriage at the top.
-- Track ring level error of 1.0 mm tilts the arm 0.96 mrad: the mic moves 1.3 mm radially at the top cap and 0.5 mm at the bottom cap.
+- A 1.0 mm floor bump under the tip wheel tilts the arm 0.96 mrad. Uncorrected, the mic moves 1.3 mm radially at the top cap and 0.5 mm at the bottom cap.
+- With the tilt correction: sensor noise after a 0.5 s average is about 0.02 mrad (0.03 mm at the top cap); offset drift is at most about 0.15 mrad per degree C (0.2 mm), so re-zero at the pointer pose each session.
 - Boom sag with about 100 g of mic and holder at the tip: 0.2 mm (constant, so it calibrates out with the pointer).

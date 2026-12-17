@@ -14,7 +14,7 @@ near-field bass pass). Everything here is generated from one CadQuery model.
 | `out/step/scanner_assembly.step` | Full assembly, named components, grouped fixed / moving / reference. |
 | `out/step/parts/` | One STEP per unique part, in its own frame. |
 | `out/stl/` | Printed parts. |
-| `out/dxf/` | Plywood sheet nest (ring segments and hub disc) and all metal plates. |
+| `out/dxf/` | Plywood hub disc (2 x 2 ft panel), drive plate and all other metal plates. |
 | `out/BOM.md`, `out/bom.csv` | Bill of materials from the model, with extrusion cut lists and filament. |
 | `out/CHECKS.md` | Reach, clearances at scan and near-field poses, PHI sweep, resolution, stiffness. |
 | `out/drawings/` | Four drawing sheets and a hero render. |

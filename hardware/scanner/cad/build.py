@@ -52,7 +52,7 @@ def main():
         g.write('window.SCANNER_GLB="' + base64.b64encode(f.read()).decode() + '";\n')
 
     os.makedirs(os.path.join(OUT, "dxf"), exist_ok=True)
-    info = cut.plywood_sheet(d, os.path.join(OUT, "dxf", "plywood_sheet_1220x2440.dxf"))
+    info = cut.plywood_sheet(d, os.path.join(OUT, "dxf", "plywood_hub_disc_610x610.dxf"))
     print("plywood nest:", info)
     cut.plates(d, os.path.join(OUT, "dxf", "plates.dxf"))
     cut.drive_plate_dxf(d, os.path.join(OUT, "dxf", "drive_plate.dxf"))

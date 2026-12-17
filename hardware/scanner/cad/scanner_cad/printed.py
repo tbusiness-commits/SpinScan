@@ -204,11 +204,20 @@ def home_switch_mount(d: Design):
     return m
 
 
-def ring_key(d: Design):
-    """Butterfly key that joins two track ring segments (in a matching
-    routed pocket, 6 mm deep). Frame: flat on Z=0, long axis X."""
-    return (cq.Workplane("XY").polyline([(-40, -22), (-40, 22), (0, 8), (40, 22), (40, -22), (0, -8)])
-            .close().extrude(6))
+def tilt_sensor_mount(d: Design):
+    """Rigid seat for the ADXL355 tilt sensor on the R carriage plate.
+    Frame: underside on Z=0 (plate top), local X radial. Two M3 into
+    tapped holes in the plate; the board sits on 4 bosses and is held by
+    2 M2.5 screws. Print flat, 100 % infill so it cannot creep."""
+    m = cq.Workplane("XY").rect(44.0, 28.0).extrude(4.0)
+    for sx in (-1, 1):
+        m = m.cut(cq.Workplane("XY").center(sx * 18.0, 0).circle(1.7).extrude(4.0))
+        m = m.cut(cq.Workplane("XY").workplane(offset=2.0).center(sx * 18.0, 0).circle(3.0).extrude(2.0))
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m = m.union(cq.Workplane("XY").workplane(offset=4.0).center(sx * 12.5, sy * 7.0).circle(2.5).extrude(3.0))
+    m = m.cut(cq.Workplane("XY").pushPoints([(-12.5, 7.0), (12.5, -7.0)]).circle(1.1).extrude(7.0))
+    return m
 
 
 def tray_bracket(d: Design):
@@ -244,7 +253,7 @@ PRINTED = [
     (boom_socket, 1, "boom_socket", "on its side"),
     (mic_holder, 1, "mic_holder", "upright, front sleeve in TPU optional"),
     (home_switch_mount, 3, "home_switch_mount", "flat"),
-    (ring_key, 8, "ring_key", "flat, 100 % infill"),
+    (tilt_sensor_mount, 2, "tilt_sensor_mount", "flat, 100 % infill"),
     (tray_bracket, 6, "tray_bracket", "on its side"),
     (lip_free_top_pad, 1, "centring_gauge", "upside down"),
     (calibration_pointer, 1, "calibration_pointer", "upright, 0.12 mm layers"),

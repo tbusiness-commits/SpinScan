@@ -117,10 +117,7 @@ class Arm:
     length: float = 1000.0             # 2080 V-slot, flat (80 wide, 20 tall)
     width: float = 80.0
     height: float = 20.0
-    tip_wheel_r: float = 1040.0        # skate wheel radius on the track ring
-    ring_width: float = 120.0
-    ring_t: float = 18.0
-    ring_segments: int = 8
+    tip_wheel_r: float = 1040.0        # skate wheel path radius; the wheel rolls on the bare floor
     skate_wheel_dia: float = 54.0
     skate_wheel_w: float = 32.0
 

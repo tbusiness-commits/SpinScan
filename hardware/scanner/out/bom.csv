@@ -41,9 +41,10 @@ Electronics,KW12 roller micro switch,ea,3,2.0,6.0,"PHI, R, Z home"
 Electronics,ABS enclosure 250 x 250 x 90,ea,1,25.0,25.0,"on the column, above the arm"
 Electronics,"E-stop mushroom switch, latching",ea,1,12.0,12.0,
 Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,
-Plywood,"Track ring segment, 18 mm birch ply",ea,8,0.0,0.0,from the sheet below
-Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the sheet below
-Plywood,"18 mm birch plywood, 4 x 8 ft sheet",ea,1,70.0,70.0,"ring segments and hub disc, nest in cut/"
+Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,from the panel below
+Electronics,"Analog Devices EVAL-ADXL355-PMDZ tilt sensor (low-noise accelerometer, SPI)",ea,2,60.0,120.0,"one on the R carriage, one under the drive plate as reference; about CA$85 at Digi-Key"
+Plywood,"18 mm birch plywood, 2 x 2 ft project panel",ea,1,20.0,20.0,"hub disc only, DXF in out/dxf"
+Electronics,"Raspberry Pi Pico (reads both tilt sensors, USB to SpinScan)",ea,1,5.0,5.0,in the enclosure; carriage sensor cable runs in the R drag chain
 Electronics,grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class),ea,1,60.0,60.0,"or custom Arduino, still open"
 Electronics,"Wiring, connectors, cable glands",lot,1,25.0,25.0,
 Fasteners,"M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors",kit,1,45.0,45.0,"about 40 M8 and 90 M5 with T-nuts, plus M3 for motors"
@@ -62,7 +63,7 @@ Printed,z_nut_block,1,16,flange seat up
 Printed,boom_socket,1,21,on its side
 Printed,mic_holder,1,13,"upright, front sleeve in TPU optional"
 Printed,home_switch_mount,3,4,flat
-Printed,ring_key,8,10,"flat, 100 % infill"
+Printed,tilt_sensor_mount,2,3,"flat, 100 % infill"
 Printed,tray_bracket,6,7,on its side
 Printed,centring_gauge,1,91,upside down
 Printed,calibration_pointer,1,25,"upright, 0.12 mm layers"

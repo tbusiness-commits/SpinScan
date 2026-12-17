@@ -46,15 +46,16 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Electronics | ABS enclosure 250 x 250 x 90 | 1 | ea | $25.00 | $25.00 | on the column, above the arm |
 | Electronics | E-stop mushroom switch, latching | 1 | ea | $12.00 | $12.00 |  |
 | Electronics | 24 V 150 W supply (Mean Well LRS-150-24) | 1 | ea | $25.00 | $25.00 |  |
-| Plywood | Track ring segment, 18 mm birch ply | 8 | ea | $0.00 | $0.00 | from the sheet below |
-| Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | from the sheet below |
-| Plywood | 18 mm birch plywood, 4 x 8 ft sheet | 1 | ea | $70.00 | $70.00 | ring segments and hub disc, nest in cut/ |
+| Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | from the panel below |
+| Electronics | Analog Devices EVAL-ADXL355-PMDZ tilt sensor (low-noise accelerometer, SPI) | 2 | ea | $60.00 | $120.00 | one on the R carriage, one under the drive plate as reference; about CA$85 at Digi-Key |
+| Plywood | 18 mm birch plywood, 2 x 2 ft project panel | 1 | ea | $20.00 | $20.00 | hub disc only, DXF in out/dxf |
+| Electronics | Raspberry Pi Pico (reads both tilt sensors, USB to SpinScan) | 1 | ea | $5.00 | $5.00 | in the enclosure; carriage sensor cable runs in the R drag chain |
 | Electronics | grblHAL motion board with 2+ TMC2209 drivers (e.g. BTT SKR Pro class) | 1 | ea | $60.00 | $60.00 | or custom Arduino, still open |
 | Electronics | Wiring, connectors, cable glands | 1 | lot | $25.00 | $25.00 |  |
 | Fasteners | M5 and M8 button heads, T-nuts (slot 6 and slot 8), washers, M3 for motors | 1 | kit | $45.00 | $45.00 | about 40 M8 and 90 M5 with T-nuts, plus M3 for motors |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 |  |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | printed parts list below |
-| | **Total** | | | | **$984** | |
+| | **Total** | | | | **$1059** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -71,9 +72,9 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | boom_socket | 1 | 21 | on its side |
 | mic_holder | 1 | 13 | upright, front sleeve in TPU optional |
 | home_switch_mount | 3 | 4 | flat |
-| ring_key | 8 | 10 | flat, 100 % infill |
+| tilt_sensor_mount | 2 | 3 | flat, 100 % infill |
 | tray_bracket | 6 | 7 | on its side |
 | centring_gauge | 1 | 91 | upside down |
 | calibration_pointer | 1 | 25 | upright, 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 7 | flat |
-| **Total filament** | | **536 g** | |
+| **Total filament** | | **462 g** | |
