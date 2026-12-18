@@ -75,11 +75,11 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Fasteners | Screws, nuts, T-nuts and washers per FASTENERS.md | 1 | kit | $70.00 | $70.00 | McMaster (metric) or Amazon assortments |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 | Amazon |
 | Printed | PETG filament | 1 | kg | $20.00 | $20.00 | Amazon; printed parts list in BOM.md |
-| Measurement | Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number) | 1 | ea | $70.00 | $70.00 | Amazon or Parts Express; price estimated. Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter |
+| Measurement | Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number): already owned, not priced | 1 | ea | $0.00 | $0.00 | about $70 new (Amazon or Parts Express, price estimated). Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter |
 | Measurement | Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing) | 1 | ea | $90.00 | $90.00 | Amazon |
 | Measurement | Mic cable 8 m with one XLR end left off (solder it on after threading the post) + short TRS loopback cable | 1 | ea | $25.00 | $25.00 | Amazon: bulk mic cable and two Neutrik-style XLR plugs |
 | Measurement | Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic | 1 | lot | $0.00 | $0.00 | - |
-| | **Total** | | | | **$1730** | |
+| | **Total** | | | | **$1660** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 

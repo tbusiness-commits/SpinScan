@@ -23,7 +23,7 @@ Metric T-slotted framing: choose 40 mm series, 8 mm slot, single or double profi
 | 6008-2RS bearing 40 x 68 x 15 | 2 | ea | $8.00 | McMaster or Amazon |
 | Screws, nuts, T-nuts and washers per FASTENERS.md | 1 | kit | $70.00 | McMaster (metric) or Amazon assortments |
 
-## Amazon (about $1002)
+## Amazon (about $932)
 
 Search the item text. Rails: buy the HGR15 pair-or-single listings that include HGH15CA blocks, in the next length up, and cut. Fasteners: metric assortments plus drop-in T-nuts for 8 mm slot.
 
@@ -73,7 +73,7 @@ Search the item text. Rails: buy the HGR15 pair-or-single listings that include 
 | Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap | 1 | lot | $45.00 | Amazon / Home Depot |
 | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | Amazon |
 | PETG filament | 1 | kg | $20.00 | Amazon; printed parts list in BOM.md |
-| Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number) | 1 | ea | $70.00 | Amazon or Parts Express; price estimated. Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter |
+| Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number): already owned, not priced | 1 | ea | $0.00 | about $70 new (Amazon or Parts Express, price estimated). Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter |
 | Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing) | 1 | ea | $90.00 | Amazon |
 | Mic cable 8 m with one XLR end left off (solder it on after threading the post) + short TRS loopback cable | 1 | ea | $25.00 | Amazon: bulk mic cable and two Neutrik-style XLR plugs |
 
@@ -113,4 +113,4 @@ Baltic birch is sold as 2 x 2 ft or 2 x 4 ft project panels. Pick a flat one.
 |---|---|---|---|---|
 | Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic | 1 | lot | $0.00 | - |
 
-**Everything: about $1730.** Screw sizes and counts are in `FASTENERS.md`.
+**Everything: about $1660.** Screw sizes and counts are in `FASTENERS.md`.

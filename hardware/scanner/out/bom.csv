@@ -70,7 +70,7 @@ Electronics,"Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable g
 Fasteners,"Screws, nuts, T-nuts and washers per FASTENERS.md",kit,1,70.0,70.0,McMaster (metric) or Amazon assortments
 Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,Amazon
 Printed,PETG filament,kg,1,20.0,20.0,Amazon; printed parts list in BOM.md
-Measurement,"Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number)",ea,1,70.0,70.0,"Amazon or Parts Express; price estimated. Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter"
+Measurement,"Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number): already owned, not priced",ea,1,0.0,0.0,"about $70 new (Amazon or Parts Express, price estimated). Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter"
 Measurement,"Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing)",ea,1,90.0,90.0,Amazon
 Measurement,Mic cable 8 m with one XLR end left off (solder it on after threading the post) + short TRS loopback cable,ea,1,25.0,25.0,Amazon: bulk mic cable and two Neutrik-style XLR plugs
 Measurement,"Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic",lot,1,0.0,0.0,-

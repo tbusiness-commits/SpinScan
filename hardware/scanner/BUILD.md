@@ -30,7 +30,7 @@ You named McMaster-Carr, Amazon, Home Depot and Lowe's. Prices in the BOM are es
 | Steel base plate, aluminium plates | See section 2 | |
 | Fasteners | Amazon metric assortments, plus McMaster for the long ones (M5 x 90, M8 x 50) | Drop-in spring-ball T-nuts for 8 mm slot (M4, M5, M6, M8) and 6 mm slot (M5). |
 | Motion electronics | Amazon | BTT SKR 2 (flashed with grblHAL), TMC2209 x 2, CL57T + NEMA 23 closed loop (buy the kit without a supply), 74AHCT125, one 24 V 10 A enclosed desktop supply, DC jack, fuse, relay, E-stop, RP2040-Zero and MPU-6050 (GY-521) for the sway sensor. Check the SKR 2 is in stock and is not a first-batch "Rev A" board before you buy anything that depends on it; any grblHAL board with 3 axes and an external-driver header does the same job. |
-| Mic and interface | Dayton Audio EMM-6 (Parts Express or Amazon), Behringer UMC202HD (Amazon) | See section 8. |
+| Mic and interface | Dayton Audio EMM-6 (already owned for this build; Parts Express or Amazon, about $70, if you need one), Behringer UMC202HD (Amazon) | See section 8. |
 | Camera | Amazon | Any 1080p USB webcam with a 1/4-20 tripod thread in its foot (Logitech C920 class). Fixed focus, or autofocus you can switch off, so it does not hunt while the mic moves. Plus a 3 m USB 2.0 extension with a slim moulded plug, a small powered USB hub with a 5 V input, and a 24 V to 5 V 3 A converter to feed it. A webcam you already own saves about $60. |
 | Straps, felt | Amazon, Home Depot | Two 25 mm cam-buckle straps about 3 m long (not ratchet straps: they crush veneer), adhesive felt and foam tape for rattles. |
 
@@ -137,7 +137,7 @@ The **UMIK-1** works for stand checks and room checks, but as a USB mic it has i
 Arm and mast are settled on T-slot plus steel rails (the V-slot version is kept at commit d03c1a3), and all plates can be made by hand. Things that could not be confirmed from here and that you should check before ordering:
 
 - **Hollow post price.** McMaster 5964K54 exists (40 mm OD, 26 mm bore, 1000 long, hardened), but its price could not be read. The BOM carries $180 as a guess.
-- **EMM-6 price and body size.** $70 and a 21 mm body are from memory; the seller pages could not be read.
+- **EMM-6 body size.** The holder is modelled for a 21 mm body, from memory. Measure the mic you have (body diameter where it enters the holder, about 25 mm from the plug end) and set `Boom.mic_body_dia` before printing the holder.
 - **SKR 2 stock.** Not verified. Any grblHAL board with three axes and a spare step/dir output works with the same wiring.
 - **Cable twist length.** 340 mm of free bundle inside the hub is a starting figure from geometry, to be trimmed on the machine at assembly step 11.
 - **Sway sensor firmware.** Written but never run on hardware.
