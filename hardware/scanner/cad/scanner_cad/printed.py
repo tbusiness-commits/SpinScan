@@ -16,6 +16,100 @@ PHI_TB_H = 11.0      # tension bar height
 PHI_TS_Z = 5.5       # tension screw axis above the drive plate (M5 head clears the plate)
 
 
+PHI_TB_HALF = 38.0   # tension bar half length (carries the pulley guard legs outboard of the motor screws)
+GUARD_Y = 33.5       # pulley guard screws
+GUARD_TOP = 28.5     # guard top above the drive plate (arm underside is at 35.5)
+
+
+def phi_pulley_guard(d: Design):
+    """Cap over the PHI pulley and its belt nip. Two legs stand on the ends
+    of the tension bar, so the guard moves with the motor when the belt is
+    tensioned. Frame: the tension bar's frame (X radial outward, Z=0 on the
+    drive plate top, origin on the outboard motor screw line); the pulley
+    is at X = -23.57. 2 x M3 x 22 through the legs thread-form into the
+    bar. Print upside down (cap on the bed)."""
+    p = 47.14 / 2
+    cap = box(-p - 16, 6, -PHI_TB_HALF, PHI_TB_HALF, GUARD_TOP - 2.5, GUARD_TOP)
+    g = cap
+    for sy in (-1, 1):
+        g = g.union(box(-6, 6, sy * 29.0, sy * PHI_TB_HALF, PHI_TB_H, GUARD_TOP) if sy > 0
+                    else box(-6, 6, -PHI_TB_HALF, -29.0, PHI_TB_H, GUARD_TOP))
+        g = g.cut(cyl(M3 / 2, (0, sy * GUARD_Y, PHI_TB_H), (0, 0, 1), GUARD_TOP - PHI_TB_H))
+        g = g.cut(cyl(3.1, (0, sy * GUARD_Y, GUARD_TOP - 3.2), (0, 0, 1), 3.2))
+    # skirt on the two open sides keeps fingers and cables out of the nip from the side
+    for sy in (-1, 1):
+        y0, y1 = (PHI_TB_HALF - 2.0, PHI_TB_HALF) if sy > 0 else (-PHI_TB_HALF, -PHI_TB_HALF + 2.0)
+        g = g.union(box(-p - 16, -6, y0, y1, 14.0, GUARD_TOP))
+    return g
+
+
+def post_cable_saddle(d: Design):
+    """Liner for the cable slot ground in the hollow post: snaps round the
+    post, its collar reaches into the slot and covers the ground edges.
+    Frame: post axis on Z, slot centre at the origin, slot facing +X. Two
+    zip ties in the grooves hold it. Print standing up."""
+    c = d.column
+    ro = c.post_dia / 2
+    hh = c.cable_slot_h / 2 + 9.0
+    ring = cq.Workplane("XY").circle(ro + 3.5).circle(ro + 0.15).extrude(2 * hh).translate((0, 0, -hh))
+    ring = ring.cut(box(-ro - 6, -ro * 0.55, -ro * 0.75, ro * 0.75, -hh, hh))          # open at the back: snaps on
+    w, h = c.cable_slot_w - 0.5, c.cable_slot_h - 0.5
+    col = box(ro - 7.5, ro + 3.5, -w / 2, w / 2, -h / 2, h / 2)
+    win = box(ro - 8, ro + 4, -w / 2 + 1.6, w / 2 - 1.6, -h / 2 + 1.6, h / 2 - 1.6)
+    s = ring.union(col).cut(win)
+    for zz in (-hh + 4.5, hh - 4.5):                                                    # zip-tie grooves
+        s = s.cut(cq.Workplane("XY").circle(ro + 4).circle(ro + 2.3).extrude(3.2).translate((0, 0, zz - 1.6)))
+    return s
+
+
+def base_cable_bushing(d: Design):
+    """Sleeve through the cable way under the post (base plate and long
+    4080), so no cable touches a drilled edge. Frame: axis on Z, Z=0 at
+    the underside of the cross; flange below. Push in from below while the
+    base is upside down. Print flange down."""
+    c, b = d.column, d.base
+    L = b.prof_h + b.plate_t
+    s = cq.Workplane("XY").circle(c.base_hole / 2 - 0.2).extrude(L)
+    s = s.union(cq.Workplane("XY").circle(c.base_hole / 2 + 5).extrude(-3.0))
+    return s.cut(cq.Workplane("XY").circle(c.base_hole / 2 - 2.0).extrude(L + 3.0).translate((0, 0, -3.0)))
+
+
+def arm_cable_clamp(d: Design):
+    """Rotating end of the cable twist section: holds the bundle on the arm
+    top where it comes down from the post slot. Frame: arm top at Z=0,
+    cable channel centred on the arm's centre line (Y=0), X along the arm;
+    the fixing screw is over the -Y top slot (Y=-20). One M5 x 14
+    (counterbored) into a slot-8 T-nut; two zip ties through the wall slots
+    close the channel. Print as it stands."""
+    b = box(-12, 12, -30, 15, 0, 9.5)
+    for y0, y1 in ((-15, -11), (11, 15)):
+        b = b.union(box(-12, 12, y0, y1, 9.5, 30))
+    b = b.cut(cyl(M5 / 2, (0, -20, 0), (0, 0, 1), 9.5))
+    b = b.cut(cyl(M5_CB / 2, (0, -20, 4.5), (0, 0, 1), 5.0))
+    for x in (-7, 7):
+        b = b.cut(box(x - 2, x + 2, -16, 16, 22.0, 24.2))                               # zip-tie slots
+    return b
+
+
+MCU_TRAY_T = 4.0
+
+
+def mcu_tray(d: Design):
+    """Tray for the sway sensor's RP2040-Zero board on the Z front plate,
+    above the boom socket. Frame: plate face at X=0, tray toward -X, Y
+    tangential, Z up, centred on the two screws. 2 x M3 x 8 into the tapped
+    plate; the board lies in the pocket on foam tape or a dab of hot glue,
+    USB-C toward +Y. Print on its back."""
+    from .holes import MCU_TRAY_Y
+    t = box(-MCU_TRAY_T, 0, -MCU_TRAY_Y - 5, MCU_TRAY_Y + 5, -12.5, 12.5)
+    t = t.cut(box(-MCU_TRAY_T, -MCU_TRAY_T + 1.2, -12.0, 12.0, -9.3, 9.3))               # board pocket
+    for sy in (-1, 1):
+        t = t.cut(cyl(M3 / 2, (-MCU_TRAY_T, sy * MCU_TRAY_Y, 0), (1, 0, 0), MCU_TRAY_T))
+    for zz in (-12.5, 12.5):                                                             # tie-down notches for the two leads
+        t = t.cut(box(-MCU_TRAY_T, 0, -2.0, 2.0, zz - 1.2, zz + 1.2))
+    return t
+
+
 def phi_tension_bar(d: Design):
     """Belt tension slider for the PHI motor. Sits on the drive plate top
     under the heads of the two outboard motor screws. Frame: local X =
@@ -24,9 +118,10 @@ def phi_tension_bar(d: Design):
     tension screw from the fixed block pulls the bar (and the motor) outward.
     Print flat."""
     p = 47.14 / 2
-    bar = box(-6, 6, -35, 35, 0, PHI_TB_H)
+    bar = box(-6, 6, -PHI_TB_HALF, PHI_TB_HALF, 0, PHI_TB_H)
     for sy in (-1, 1):
         bar = bar.cut(cyl(M5 / 2, (0, sy * p, 0), (0, 0, 1), PHI_TB_H))
+        bar = bar.cut(cyl(1.4, (0, sy * GUARD_Y, 2.0), (0, 0, 1), PHI_TB_H - 2.0))       # pulley guard, M3 thread-forming
     bar = bar.cut(cyl(M5 / 2, (-6, 0, PHI_TS_Z), (1, 0, 0), 12))                      # screw bore
     bar = bar.cut(hexprism(8.2, (-6, 0, PHI_TS_Z), (1, 0, 0), 4.2))   # M5 nut pocket, open on the inner face
     return bar
@@ -265,7 +360,8 @@ def boom_socket(d: Design):
 
 
 def mic_holder(d: Design):
-    """Joins the boom tip to the mic, coaxial. Rear: boom sleeve (epoxy the
+    """Joins the boom tip to the mic, coaxial. A flat pad on the +Y side
+    carries the sway sensor board (2 x M3 x 6 thread-forming). Rear: boom sleeve (epoxy the
     tube in). Middle: cavity for a straight XLR female plug (up to 24 mm
     over the body, 70 mm with its boot); the cable leaves through the slot
     underneath. Front: 19.3 mm grip for the mic body, slit on top, closed
@@ -276,6 +372,12 @@ def mic_holder(d: Design):
     ov, cav, grip = b.holder_overlap, b.holder_cavity, b.holder_grip
     h = cyl(D / 2, (0, 0, 0), (-1, 0, 0), L)
     xg = ov + 2 + cav
+    # flat pad on the +Y side for the sway sensor board (45 degree lead-in on the bed side, so it prints without support)
+    xm, yp, hw = accel_x(d), ACCEL_PAD_Y, b.accel_w / 2 + 1.5
+    pad = (cq.Workplane("XY").polyline([(xm + b.accel_l / 2 + 8.5, yp - 6.5), (xm + b.accel_l / 2 + 2, yp),
+                                        (xm - b.accel_l / 2 - 2, yp), (xm - b.accel_l / 2 - 2, yp - 6.5)])
+           .close().extrude(2 * hw).translate((0, 0, -hw)))
+    h = h.union(pad)
     h = h.union(box(-(xg + grip) + 2, -xg - 2, -8, 8, 0, D / 2 + 6))                  # clamp boss
     h = h.cut(cyl(b.tube_od / 2 + 0.15, (0, 0, 0), (-1, 0, 0), ov))
     h = h.cut(cyl(b.holder_cavity_dia / 2, (-(ov + 2), 0, 0), (-1, 0, 0), cav))
@@ -286,7 +388,18 @@ def mic_holder(d: Design):
     h = h.cut(cyl(M3 / 2, (xc, -8, zc), (0, 1, 0), 16))
     h = h.cut(cyl(3.1, (xc, 5, zc), (0, 1, 0), 3))
     h = h.cut(hexprism(5.6, (xc, -8, zc), (0, 1, 0), 3))
+    for sx in (-1, 1):                                                                   # sensor board, M3 thread-forming
+        h = h.cut(cyl(1.4, (xm + sx * b.accel_hole_pitch / 2, yp - 6.0, b.accel_hole_off), (0, 1, 0), 6.0))
     return h
+
+
+ACCEL_PAD_Y = 18.0    # pad face, from the holder axis
+
+
+def accel_x(d: Design):
+    """Sensor board centre along the holder (holder frame X): mid cavity."""
+    b = d.boom
+    return -(b.holder_overlap + 2 + b.holder_cavity / 2)
 
 
 def hall_holder(d: Design):
@@ -422,6 +535,11 @@ def rim_belt_gluing_clamp(d: Design):
 PRINTED = [
     # (function, qty, filename, how it lies on the bed, rotations applied to the STL, settings beyond the defaults)
     (phi_tension_bar, 1, "phi_tension_bar", "flat, as modelled", [], "100 % infill"),
+    (phi_pulley_guard, 1, "phi_pulley_guard", "upside down: cap on the bed, legs up", [("x", 180)], ""),
+    (post_cable_saddle, 1, "post_cable_saddle", "standing up (post axis vertical)", [], "0.12 mm layers"),
+    (base_cable_bushing, 1, "base_cable_bushing", "flange down", [], ""),
+    (arm_cable_clamp, 1, "arm_cable_clamp", "as it stands (arm side down)", [], ""),
+    (mcu_tray, 1, "sensor_board_tray", "on its back (plate side down)", [("y", 90)], ""),
     (phi_tension_block, 1, "phi_tension_block", "flat, as modelled", [], "100 % infill"),
     (belt_clamp_r, 2, "r_belt_clamp", "flat, arm side down", [], "6 walls"),
     (z_motor_mount, 1, "z_motor_mount", "upside down: deck on the bed, leg up", [("x", 180)], "6 walls"),
@@ -465,6 +583,22 @@ def screws_phi_tension_bar(d):
     p = 47.14 / 2
     return [Screw("PHI", "NEMA 23, outboard pair, through the tension bar and drive plate", "M5", 35, "SHCS",
                   (0, sy * p, PHI_TB_H), (0, 0, -1), "nyloc", extras="M5 washer, M5 nyloc") for sy in (-1, 1)]
+
+
+def screws_pulley_guard(d):
+    return [Screw("PHI", "Pulley guard legs into the tension bar", "M3", 22, "SHCS", (0, sy * GUARD_Y, GUARD_TOP - 3.2), (0, 0, -1),
+                  "form", "phi_tension_bar", note="thread-forms into the 2.8 printed holes") for sy in (-1, 1)]
+
+
+def screws_arm_cable_clamp(d):
+    return [Screw("Hub", "Arm cable clamp to the arm top slot", "M5", 14, "SHCS", (0, -20, 4.5), (0, 0, -1), "tnut",
+                  "arm_4080", "slot-8 M5 T-nut")]
+
+
+def screws_mcu_tray(d):
+    from .holes import MCU_TRAY_Y
+    return [Screw("Z axis", "Sensor board tray to the tapped front plate", "M3", 8, "SHCS", (-MCU_TRAY_T, sy * MCU_TRAY_Y, 0), (1, 0, 0),
+                  "tap", "z_plate_front") for sy in (-1, 1)]
 
 
 def screws_phi_tension_block(d):
@@ -519,7 +653,10 @@ def screws_mic_holder(d):
     b = d.boom
     xg = b.holder_overlap + 2 + b.holder_cavity
     return [Screw("Z axis", "Mic clamp across the holder slit", "M3", 14, "SHCS", (-(xg + b.holder_grip / 2), 5, b.holder_dia / 2 + 2.5),
-                  (0, -1, 0), "nut", extras="M3 nut (in the trap)", note="snug only: the mic body is aluminium")]
+                  (0, -1, 0), "nut", extras="M3 nut (in the trap)", note="snug only: the mic body is aluminium"),
+            *[Screw("Z axis", "Sway sensor board to the mic holder pad", "M3", 6, "SHCS",
+                    (accel_x(d) + sx * b.accel_hole_pitch / 2, ACCEL_PAD_Y + 1.6, b.accel_hole_off), (0, -1, 0), "form", "mic_holder",
+                    note="thread-forms into the 2.8 printed holes; snug only") for sx in (-1, 1)]]
 
 
 def screws_hall_holder(d):

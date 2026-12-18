@@ -66,6 +66,19 @@ class Slot:
 
 
 @dataclass
+class Groove:
+    """Blind, square-ended channel routed into one face (plywood parts)."""
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    width: float
+    depth: float
+    side: str = "top"
+    note: str = ""
+
+
+@dataclass
 class FlatPart:
     key: str             # BOM key
     name: str
@@ -74,6 +87,7 @@ class FlatPart:
     outline: tuple       # ("rect", w, h) | ("circle", dia) | ("model",) for the drive plate
     holes: list = field(default_factory=list)
     slots: list = field(default_factory=list)
+    grooves: list = field(default_factory=list)
     qty: int = 1
     process: str = "laser or waterjet cut, then drill/tap as listed"
     notes: str = ""
@@ -82,6 +96,9 @@ class FlatPart:
 def _ring(n, r, a0, **k):
     return [Hole(r * math.cos(math.radians(a0 + 360 * i / n)), r * math.sin(math.radians(a0 + 360 * i / n)), **k)
             for i in range(n)]
+
+
+MCU_TRAY_Y, MCU_TRAY_Z = 16.5, 36.0     # sensor board tray screws on the Z front plate (above the boom socket)
 
 
 def standoff_xy(d: Design):
@@ -103,9 +120,12 @@ def base_plate(d: Design):
     hs += [Hole(x, y, "thru", "M8", note="M8 x 16 + washer into slot-8 T-nut in the cross")
            for x, y in ((100, 20), (100, -20), (-100, 20), (-100, -20), (20, 100), (-20, 100), (20, -100), (-20, -100))]
     hs += [Hole(x, y, "thru", "M8", note="standoff stud M8 x 30 set screw into slot-8 T-nut") for x, y in standoff_xy(d)]
+    hs += [Hole(0, 0, "bore", dia=d.column.base_hole + 2.0,
+                note="cable way into the hollow post (step drill or 1-1/16 in hole saw); the printed bushing lines it")]
     return FlatPart("plate_base", "Base plate", "mild steel (A36), painted", b.plate_t,
                     ("rect", b.plate_size, b.plate_size), hs,
-                    notes="Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges.")
+                    notes="Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges. "
+                          f"With the plate bolted on, drill {d.column.base_hole:g} mm down through the long 4080 under the centre hole.")
 
 
 def drive_plate_holes(d: Design):
@@ -122,14 +142,33 @@ def drive_plate_holes(d: Design):
     return hs
 
 
-def top_plate(d: Design):
+def _seat(d: Design, dia, key, name, straps):
     c = d.column
+    R = dia / 2
     hs = [Hole(x, 0, "bore", dia=14.0, note="M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below")
           for x in (-40, 40)]
-    return FlatPart("plate_top", "Speaker seat", "18 mm (3/4 in) Baltic birch plywood", c.top_plate_t,
-                    ("circle", c.top_plate_dia), hs, process="cut on the same 2 x 2 ft panel as the hub disc with the "
-                    "router circle jig (or jigsaw and sand to the line); drill on a drill press",
-                    notes="Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cross for the centring gauge.")
+    hs += [Hole(0, 0, "bore", dia=c.seat_hole, note="speaker cable up from the hollow post")]
+    gr = [Groove(0, 0, 0, -(R + 1), c.seat_groove_w, c.seat_groove_d, "top",
+                 "speaker cable lies here, under the cabinet, and leaves at the rim (router, or two saw cuts and a chisel)")]
+    if straps:
+        gr += [Groove(sx * c.strap_x, -(R + 1), sx * c.strap_x, R + 1, c.strap_w, c.strap_d, "bottom",
+                      "hold-down strap (1 in webbing) runs here, flush with the underside so the mic can pass below")
+               for sx in (-1, 1)]
+    note = "Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cross for the centring gauge."
+    if not straps:
+        note += (" Use this seat for cabinets narrower than the big seat, so the seat never sticks out past the cabinet "
+                 "(anything inside the scan surface is measured as part of the speaker).")
+    return FlatPart(key, name, "18 mm (3/4 in) Baltic birch plywood", c.top_plate_t,
+                    ("circle", dia), hs, grooves=gr, process="cut on the same 2 x 2 ft panel as the hub disc with the "
+                    "router circle jig (or jigsaw and sand to the line); drill on a drill press", notes=note)
+
+
+def top_plate(d: Design):
+    return _seat(d, d.column.top_plate_dia, "plate_top", "Speaker seat", True)
+
+
+def small_seat(d: Design):
+    return _seat(d, d.column.small_seat_dia, "plate_top_small", "Small speaker seat", False)
 
 
 def hub_upper_plate(d: Design):
@@ -200,7 +239,7 @@ def r_carriage_plate(d: Design):
     hs += [Hole(px + sx * 45, 0, "tap", "M6", note="mast foot bracket (+R / -R face), M6 x 12") for sx in (1, -1)]
     hs += [Hole(px, sy * 45, "tap", "M6", note="mast foot bracket (side face), M6 x 12") for sy in (-1, 1)]
     return FlatPart("plate_r_carriage", "R carriage plate", "6061 aluminium", r.plate_t,
-                    ("rect", r.plate_len, r.plate_w), hs,
+                    ("rect", r.plate_len, r.plate_w), hs, process="recommended: laser or waterjet cut from the DXF with the holes cut in (rail-block screws have only about 0.25 mm of play); by hand, print the sheet 1:1, centre punch and use a drill press",
                     notes="X = radial (outward), Y = tangential. Block holes are countersunk on top: the mast and "
                           "motor sit on them. Fit the block screws before the mast: block hole 1 is under the mast foot.")
 
@@ -211,8 +250,9 @@ def z_front_plate(d: Design):
           for sy in (-1, 1) for sz in (-1, 1)]
     hs += [Hole(dy, dz, "tap", "M3", note="boom socket, M3 x 10") for dy in (-22, 22) for dz in (-12, 12)]
     hs += [Hole(dy, -31, "tap", "M3", note="laser bracket, M3 x 8") for dy in (-27, 27)]
+    hs += [Hole(dy, MCU_TRAY_Z, "tap", "M3", note="sensor board tray, M3 x 8") for dy in (-MCU_TRAY_Y, MCU_TRAY_Y)]
     return FlatPart("plate_z_front", "Z front plate (boom side)", "6061 aluminium", z.plate_t,
-                    ("rect", z.plate_w, z.plate_h), hs,
+                    ("rect", z.plate_w, z.plate_h), hs, process="cut with the Z back plate (same service or same bar); drill and tap",
                     notes="Drawn looking at its outer face (from the axis): X here = tangential, Y = up.")
 
 
@@ -224,13 +264,13 @@ def z_back_plate(d: Design):
                for dy in (-13, 13) for dz in (-13, 13)]
     hs += [Hole(dy, -11, "tap", "M4", note="Z nut block, M4 x 12 from the block side") for dy in (-14, 14)]
     return FlatPart("plate_z_back", "Z back plate (rail side)", "6061 aluminium", z.plate_t,
-                    ("rect", z.plate_w, z.plate_h), hs,
+                    ("rect", z.plate_w, z.plate_h), hs, process="recommended: laser or waterjet cut from the DXF with the holes cut in (rail-block screws have only about 0.25 mm of play); by hand, print the sheet 1:1, centre punch and use a drill press",
                     notes="Drawn looking at its outer face (+R side): X here = tangential, Y = up.")
 
 
 def all_parts(d: Design, arm_holes=None):
     arm_holes = arm_holes or arm_root_holes(d)
-    return [base_plate(d), top_plate(d), hub_disc(d, arm_holes), root_plate(d), hub_upper_plate(d),
+    return [base_plate(d), top_plate(d), small_seat(d), hub_disc(d, arm_holes), root_plate(d), hub_upper_plate(d),
             r_carriage_plate(d), z_front_plate(d), z_back_plate(d)]
 
 
@@ -292,6 +332,12 @@ def make_plate(part: FlatPart):
         ang = math.degrees(math.atan2(s.y1 - s.y0, s.x1 - s.x0))
         w = w.cut(cq.Workplane("XY").center((s.x0 + s.x1) / 2, (s.y0 + s.y1) / 2)
                   .slot2D(ln + s.width, s.width, ang).extrude(part.t))
+    for g in part.grooves:
+        ln = math.hypot(g.x1 - g.x0, g.y1 - g.y0)
+        ang = math.degrees(math.atan2(g.y1 - g.y0, g.x1 - g.x0))
+        z0 = 0.0 if g.side == "bottom" else part.t - g.depth
+        w = w.cut(cq.Workplane("XY").workplane(offset=z0).rect(ln, g.width).extrude(g.depth)
+                  .rotate((0, 0, 0), (0, 0, 1), ang).translate(((g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2, 0)))
     return w
 
 

@@ -165,12 +165,12 @@ def run(d: Design, log=print):
     w(f"- Hub bearings {span:.0f} apart: {play * 1000:.0f} um radial play each allows {tilt * 1000:.3f} mrad of tilt, "
       f"{tilt * htop:.2f} mm at the top cap. The arm's weight always loads them the same way, so it repeats.")
     E_st = 200000.0
-    I_post = math.pi * d.column.post_dia ** 4 / 64
+    I_post = math.pi * (d.column.post_dia ** 4 - d.column.post_bore ** 4) / 64
     Mhub = 9.81 * (4.0 * r.r_max / 1000 + 4.53 * a.length / 1000 * (a.r_inner + a.length / 2) / 1000)   # N.m
     z1 = d.disc_bottom - d.column_bottom
     z2 = h.upper_plate_bottom - d.column_bottom
     lean = Mhub * 1000 * (z1 + z2) / (2 * E_st * I_post)
-    w(f"- Post: arm moment up to about {Mhub:.0f} N.m bends the 40 mm shaft so the speaker leans {lean * 1000:.2f} mrad toward the arm "
+    w(f"- Post: arm moment up to about {Mhub:.0f} N.m bends the hollow 40 mm post ({d.column.post_bore:.0f} bore, {100 * (1 - (d.column.post_bore / d.column.post_dia) ** 4):.0f} % of a solid one's stiffness) so the speaker leans {lean * 1000:.2f} mrad toward the arm "
       f"({lean * (sp.centre_z - d.column_bottom):.1f} mm at the cabinet centre). It turns with the arm, so it is a fixed offset "
       "in the arm's frame and the pointer calibration takes it out.")
     xo = a.r_outer - 20
@@ -203,13 +203,21 @@ def run(d: Design, log=print):
     e = (tot["fixed"][1] + tot["moving"][1] + tot["fixed"][2] + tot["moving"][2]) / Wt / math.sqrt(2)
     edge = (d.base.cross_len / 2 - 40) / math.sqrt(2)
     F = Wt * 9.81 * (edge - e) / sp.centre_z
-    w(f"- Rough masses from the model: stand {tot['fixed'][0]:.0f} kg (incl. {4 * 4.54:.0f} kg of ballast), moving machine "
+    w(f"- Rough masses from the model: stand {tot['fixed'][0]:.0f} kg (incl. {3 * 4.54:.0f} kg of ballast), moving machine "
       f"{tot['moving'][0]:.0f} kg, speaker {sp.mass_kg:.0f} kg: {Wt:.0f} kg in all.")
+    cs = d.column
+    for nm, wd in (("the widest cabinet", sp.width), ("a 200 mm wide tower", 200.0)):
+        arm_ = min(wd, cs.top_plate_dia) / 2
+        Ft = Wsp * arm_ / (sp.height / 2)
+        w(f"- Speaker on the seat, no straps, {nm}: it pivots on a {2 * arm_:.0f} mm footprint, so {Ft:.0f} N ({Ft / 9.81:.0f} kgf) "
+          f"at mid-height tips a {sp.mass_kg:.0f} kg, {sp.height / 1000:.1f} m tall cabinet off the seat.")
+    w("- Both are less than it takes to tip the whole rig, so the two straps are not optional for tall cabinets.")
     w(f"- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits {e:.0f} mm toward the arm; "
       f"the edge between the feet is {edge:.0f} mm from the axis. A sideways push of about {F:.0f} N ({F / 9.81:.0f} kgf) at the "
       "cabinet centre would tip it. Fine in use, but don't lean on the speaker.")
     from . import fem
     w("")
+    w(cable_report(d))
     from . import holes as _hl
     probs = _hl.fab_check(d)
     w("\n## Flat parts: hole spacing\n")
@@ -226,9 +234,65 @@ def run(d: Design, log=print):
     return "\n".join(out) + "\n"
 
 
+def cable_twist(d: Design, phi):
+    """Free length (mm) the arm bundle needs between the post slot and the
+    arm clamp at a PHI angle: straight when the clamp faces the slot,
+    wrapped part-way round the post when it is on the far side."""
+    ro = d.column.post_dia / 2 + 3.5 + 3.0           # saddle + half a bundle
+    ax, ay, az = d.cable_anchor
+    ra = math.hypot(ax, ay)
+    a = abs(math.radians(phi) + math.atan2(ay, ax))
+    dz = d.cable_slot_z - az
+    lim = math.acos(ro / ra)
+    if a <= lim:
+        planar = math.sqrt(ra * ra + ro * ro - 2 * ra * ro * math.cos(a))
+    else:
+        planar = math.sqrt(ra * ra - ro * ro) + ro * (a - lim)
+    return math.hypot(dz, planar), planar
+
+
+def cable_report(d: Design):
+    c, h = d.column, d.hub
+    T = d.phi.travel_deg
+    ax0, ay0, _ = d.cable_anchor
+    L0, p0 = cable_twist(d, 0.0)
+    Lm, pm = max(cable_twist(d, T), cable_twist(d, -T))
+    ro_s = c.post_dia / 2 + 3.5
+    wrap = math.degrees((pm - math.sqrt(ax0 * ax0 + ay0 * ay0 - (ro_s + 3.0) ** 2)) / (ro_s + 3.0))
+    cut = math.ceil((Lm + 30) / 10) * 10
+    bund = math.sqrt(4 * sum(math.pi * dd * dd / 4 for dd in CABLES.values()) / (math.pi * 0.7))
+    cage = h.post_xy - 10.0                            # inner faces of the 2020 hub posts
+    ax, ay, az = d.cable_anchor
+    fill = sum(math.pi * dd * dd / 4 for dd in CABLES.values()) + 4.0 * 8.0
+    bore = math.pi * (c.base_hole / 2 - 2.0) ** 2
+    L = ["\n## Cables through the post\n",
+         "Nothing fixed can cross the arm's sweep, so every cable runs inside the hollow post. The speaker cable goes on up "
+         "through the seat. The arm's bundle leaves through a slot inside the hub cage and hangs down to a clamp on the arm; "
+         "over the PHI travel that hanging length only twists and wraps part-way round the post.\n",
+         f"- Slot in the post: {c.cable_slot_w:.0f} x {c.cable_slot_h:.0f}, centre at {d.cable_slot_z:.0f}, facing PHI 0. "
+         f"Arm clamp at radius {math.hypot(ax, ay):.0f}, height {az:.0f}: {d.cable_slot_z - az:.0f} of drop.",
+         f"- Straight-line distance from slot to clamp: {L0:.0f} at PHI 0, {Lm:.0f} at PHI +/-{T:.0f}, where the bundle is wrapped "
+         f"{wrap:.0f} degrees round the post. The bundle also needs a bend at each end (out of the slot, into the clamp), so start with "
+         f"{cut:.0f} of free length and trim on the machine: it must not pull tight at either PHI limit.",
+         f"- At PHI 0 about {cut - L0:.0f} of that is spare and hangs as a loose J inside the hub cage. The cage is open: the gap "
+         f"between the saddle on the post and the inner faces of the hub posts is {cage - ro_s:.0f}, the bundle is about {bund:.0f} thick, "
+         "so a hub post can push the bundle round but cannot pinch it.",
+         f"- Each cable twists {T:.0f} degrees over about {L0:.0f} mm: use flexible cable in a loose spiral wrap, no tape.",
+         f"- Fill: {len(CABLES)} arm cables plus the speaker cable are {fill:.0f} mm2 in the {2 * (c.base_hole / 2 - 2.0):.0f} mm "
+         f"bushing ({100 * fill / bore:.0f} %), and {fill - 4.0 * 8.0:.0f} mm2 through the slot "
+         f"({100 * (fill - 32.0) / ((c.cable_slot_w - 3.7) * (c.cable_slot_h - 3.7)):.0f} % of the lined window).",
+         "- An XLR plug (19 to 20 mm) passes the bushing and the bore but not the slot: thread the mic cable before soldering its second plug."]
+    return "\n".join(L) + "\n"
+
+
+# arm bundle, outside diameters (mm)
+CABLES = {"R motor, 4-core shielded": 5.5, "Z motor, 4-core shielded": 5.5, "R home, 2-core": 3.5, "Z home, 2-core": 3.5,
+          "sensor board, 4-core shielded": 4.5, "mic, balanced": 6.0}
+
+
 # parts that are meant to overlap in the model (simplified solids), with the reason
 ALLOWED_OVERLAPS = [
-    (("electronics_enclosure",), ("psu_", "driver_", "estop"), "supplies and driver sit inside the enclosure (drawn as a solid box)"),
+    (("electronics_enclosure",), ("driver_", "estop"), "the driver sits inside the enclosure (drawn as a solid box)"),
     (("base_",), ("leveling_foot",), "foot stud threads into a T-nut in the bottom slot"),
     (("z_lead_screw",), ("z_coupler", "z_608", "z_antibacklash_nut"), "lead screw inside the coupler, bearing and nut"),
     (("r_belt_gt2_6",), ("r_belt_omega",), "the same belt drawn twice (straight run and the loop round the pinion)"),
@@ -289,8 +353,8 @@ def overlap_report(d: Design, log=print):
     return "\n".join(L) + "\n"
 
 
-_HEAVY = {"ballast": 4.54, "phi_motor": 1.4, "r_motor": 0.35, "z_motor": 0.35, "electronics_enclosure": 0.8,
-          "psu_36V": 0.75, "psu_24V": 0.6, "driver_CL57T": 0.3, "leveling_foot": 0.15}
+_HEAVY = {"ballast": 4.54, "phi_motor": 1.4, "r_motor": 0.35, "z_motor": 0.35, "electronics_enclosure": 1.2,
+          "driver_CL57T": 0.3, "leveling_foot": 0.15, "sway_sensor": 0.003, "sensor_mcu": 0.004}
 
 
 def _mass(q):

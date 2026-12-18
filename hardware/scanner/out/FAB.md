@@ -8,7 +8,7 @@ Tap drills (ISO coarse): M3 2.5, M4 3.3, M5 4.2, M6 5.0, M8 6.8, M10 8.5. Cleara
 
 mild steel (A36), painted, 300 x 300 x 6 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
 
-Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges.
+Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges. With the plate bolted on, drill 25 mm down through the long 4080 under the centre hole.
 
 | # | X | Y | Callout | What fixes here |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@ Holes at 20 mm off the centre lines sit over the 4080 slots. Break all edges.
 | 12 | -20.0 | 125.0 | 9.0 thru (M8 clearance) | standoff stud M8 x 30 set screw into slot-8 T-nut |
 | 13 | -125.0 | -20.0 | 9.0 thru (M8 clearance) | standoff stud M8 x 30 set screw into slot-8 T-nut |
 | 14 | 20.0 | -125.0 | 9.0 thru (M8 clearance) | standoff stud M8 x 30 set screw into slot-8 T-nut |
+| 15 | 0.0 | 0.0 | 27 thru | cable way into the hollow post (step drill or 1-1/16 in hole saw); the printed bushing lines it |
 
 ### Speaker seat (`plate_top`)
 
@@ -37,6 +38,23 @@ Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cros
 |---|---|---|---|---|
 | 1 | -40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
 | 2 | 40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
+| 3 | 0.0 | 0.0 | 22 thru | speaker cable up from the hollow post |
+| groove | 0.0 to 0.0 | 0.0 to -146.0 | 12 wide x 9 deep, top face | speaker cable lies here, under the cabinet, and leaves at the rim (router, or two saw cuts and a chisel) |
+| groove | -70.0 to -70.0 | -146.0 to 146.0 | 28 wide x 3 deep, bottom face | hold-down strap (1 in webbing) runs here, flush with the underside so the mic can pass below |
+| groove | 70.0 to 70.0 | -146.0 to 146.0 | 28 wide x 3 deep, bottom face | hold-down strap (1 in webbing) runs here, flush with the underside so the mic can pass below |
+
+### Small speaker seat (`plate_top_small`)
+
+18 mm (3/4 in) Baltic birch plywood, 150 dia x 18 mm, qty 1. cut on the same 2 x 2 ft panel as the hub disc with the router circle jig (or jigsaw and sand to the line); drill on a drill press.
+
+Seal with poly. Tee nut flanges sit under the rubber pad. Pencil the centre cross for the centring gauge. Use this seat for cabinets narrower than the big seat, so the seat never sticks out past the cabinet (anything inside the scan surface is measured as part of the speaker).
+
+| # | X | Y | Callout | What fixes here |
+|---|---|---|---|---|
+| 1 | -40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
+| 2 | 40.0 | 0.0 | 14 thru | M10 tee nut pressed in from the top; SHF40 seat flange M10 x 30 from below |
+| 3 | 0.0 | 0.0 | 22 thru | speaker cable up from the hollow post |
+| groove | 0.0 to 0.0 | 0.0 to -76.0 | 12 wide x 9 deep, top face | speaker cable lies here, under the cabinet, and leaves at the rim (router, or two saw cuts and a chisel) |
 
 ### Hub disc (`ply_hub_disc`)
 
@@ -111,7 +129,7 @@ Ties the arm, the 4 hub posts and the disc together so the arm's twist goes stra
 
 ### R carriage plate (`plate_r_carriage`)
 
-6061 aluminium, 240 x 200 x 6 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
+6061 aluminium, 240 x 200 x 6 mm, qty 1. recommended: laser or waterjet cut from the DXF with the holes cut in (rail-block screws have only about 0.25 mm of play); by hand, print the sheet 1:1, centre punch and use a drill press.
 
 X = radial (outward), Y = tangential. Block holes are countersunk on top: the mast and motor sit on them. Fit the block screws before the mast: block hole 1 is under the mast foot.
 
@@ -139,7 +157,7 @@ X = radial (outward), Y = tangential. Block holes are countersunk on top: the ma
 
 ### Z front plate (boom side) (`plate_z_front`)
 
-6061 aluminium, 80 x 130 x 6 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
+6061 aluminium, 80 x 130 x 6 mm, qty 1. cut with the Z back plate (same service or same bar); drill and tap.
 
 Drawn looking at its outer face (from the axis): X here = tangential, Y = up.
 
@@ -155,10 +173,12 @@ Drawn looking at its outer face (from the axis): X here = tangential, Y = up.
 | 8 | 22.0 | 12.0 | M3 tap thru (drill 2.5) | boom socket, M3 x 10 |
 | 9 | -27.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
 | 10 | 27.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
+| 11 | -16.5 | 36.0 | M3 tap thru (drill 2.5) | sensor board tray, M3 x 8 |
+| 12 | 16.5 | 36.0 | M3 tap thru (drill 2.5) | sensor board tray, M3 x 8 |
 
 ### Z back plate (rail side) (`plate_z_back`)
 
-6061 aluminium, 80 x 130 x 6 mm, qty 1. laser or waterjet cut, then drill/tap as listed.
+6061 aluminium, 80 x 130 x 6 mm, qty 1. recommended: laser or waterjet cut from the DXF with the holes cut in (rail-block screws have only about 0.25 mm of play); by hand, print the sheet 1:1, centre punch and use a drill press.
 
 Drawn looking at its outer face (+R side): X here = tangential, Y = up.
 

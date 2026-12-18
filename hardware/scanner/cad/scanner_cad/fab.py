@@ -63,6 +63,15 @@ def sheet(part: FlatPart, path, outline_xy=None):
         pts += [(s.x0 + s.width / 2 * math.cos(a + t), s.y0 + s.width / 2 * math.sin(a + t))
                 for t in [math.radians(v) for v in range(90, 271, 10)]]
         ax.fill(*zip(*pts), fc=BG, ec=BLUE, lw=1.2)
+    for g in part.grooves:
+        ln = math.hypot(g.x1 - g.x0, g.y1 - g.y0) or 1.0
+        ux, uy = (g.x1 - g.x0) / ln, (g.y1 - g.y0) / ln
+        nx, ny = -uy * g.width / 2, ux * g.width / 2
+        pts = [(g.x0 + nx, g.y0 + ny), (g.x1 + nx, g.y1 + ny), (g.x1 - nx, g.y1 - ny), (g.x0 - nx, g.y0 - ny)]
+        poly = ax.fill(*zip(*pts), fc="none", ec=ORANGE, lw=1.0, ls="--" if g.side == "bottom" else "-",
+                       hatch="//" if g.side == "top" else None)[0]
+        if o[0] == "circle":
+            poly.set_clip_path(Circle((0, 0), o[1] / 2, transform=ax.transData))
     ax.axhline(0, color=GREY, lw=0.5, ls="-.")
     ax.axvline(0, color=GREY, lw=0.5, ls="-.")
     for i, hl in enumerate(part.holes):
@@ -104,6 +113,12 @@ def sheet(part: FlatPart, path, outline_xy=None):
             tx.text(0.03, yy, note, color=INK, fontsize=8, va="top", wrap=True)
             yy -= 0.03
         yy -= 0.012
+    for g in part.grooves:
+        tx.text(0, yy, f"groove {g.width:g} wide x {g.depth:g} deep on the {g.side} face", color=ORANGE, fontsize=9, va="top")
+        yy -= 0.026
+        tx.text(0.03, yy, f"centre line ({g.x0:g}, {g.y0:g}) to ({g.x1:g}, {g.y1:g}), run out past the rim. " + g.note,
+                color=INK, fontsize=8, va="top", wrap=True)
+        yy -= 0.05
     yy -= 0.02
     tx.text(0, yy, "Make:", color=BLUE, fontsize=10, weight="bold", va="top"); yy -= 0.03
     tx.text(0, yy, part.process, color=INK, fontsize=8.5, va="top", wrap=True); yy -= 0.05
@@ -128,6 +143,9 @@ def table_md(part: FlatPart):
         lines.append(f"| {i + 1} | {h.x:.1f} | {h.y:.1f} | {h.callout(part.t)} | {h.note} |")
     for s in part.slots:
         lines.append(f"| slot | {s.x0:.1f} to {s.x1:.1f} | {s.y0:.1f} to {s.y1:.1f} | {s.width:g} wide slot | {s.note} |")
+    for g in part.grooves:
+        lines.append(f"| groove | {g.x0:.1f} to {g.x1:.1f} | {g.y0:.1f} to {g.y1:.1f} | {g.width:g} wide x {g.depth:g} deep, "
+                     f"{g.side} face | {g.note} |")
     return "\n".join(lines) + "\n"
 
 
@@ -165,6 +183,12 @@ def dxf(part: FlatPart, path, outline_xy=None):
         a = math.degrees(math.atan2(uy, ux))
         msp.add_arc((s.x1, s.y1), s.width / 2, a - 90, a + 90, dxfattribs={"layer": "CUT"})
         msp.add_arc((s.x0, s.y0), s.width / 2, a + 90, a + 270, dxfattribs={"layer": "CUT"})
+    for g in part.grooves:
+        ln = math.hypot(g.x1 - g.x0, g.y1 - g.y0)
+        ux, uy = (g.x1 - g.x0) / ln, (g.y1 - g.y0) / ln
+        nx, ny = -uy * g.width / 2, ux * g.width / 2
+        for sgn in (1, -1):
+            msp.add_line((g.x0 + sgn * nx, g.y0 + sgn * ny), (g.x1 + sgn * nx, g.y1 + sgn * ny), dxfattribs={"layer": "ENGRAVE"})
     msp.add_text(f"{part.name} {part.t:g} {part.material}", dxfattribs={"layer": "ENGRAVE", "height": 5}).set_placement((0, 0))
     doc.saveas(path)
     return path

@@ -117,14 +117,14 @@ def sheet_stand(d: Design, out):
     axn = _ax(fig, [0.52, 0.05, 0.47, 0.33])
     notes = [
         f"Base: one 1200 and two 560 lengths of 4080 lying flat, tied by the {d.base.plate_size:.0f} square 6 mm steel plate (8 x M8 T-nuts).",
-        f"Post: 40 mm hardened shaft, {d.post_len:.0f} long, in three SHF40 clamp flanges (base plate, under the drive plate, under the seat). For 0.3 m boxes slide the seat flange up a longer shaft.",
+        f"Post: 40 mm hollow hardened shaft ({d.column.post_bore:.0f} bore), {d.post_len:.0f} long, in three SHF40 clamp flanges. Every cable runs up its bore: the speaker cable out of the seat, the arm bundle out of a window inside the hub.",
         "Drive plate: on its SHF40 and 4 standoffs to the base plate, so belt pull can't twist it.",
         "Hub: lower 6008 in a printed housing in the hub disc, resting on a spacer on the drive plate (carries the weight); upper 6008 in the upper hub plate (radial only, floats). 4 x 2020 posts join them.",
         "Stays: eye bolts on the upper hub plate, M6 turnbuckles at a 2020 outrigger under the arm tip. Square the arm to the post once at build.",
-        "PHI: NEMA 23 hangs under the drive plate lobe on 4 radial slots; an M5 screw pulls it out to tension the belt.",
+        "PHI: NEMA 23 hangs under the drive plate lobe on 4 radial slots; an M5 screw pulls it out to tension the belt. A printed guard covers the pulley.",
         "Rim belt: cut to 634 teeth and glue teeth-out with the ends butted tooth to tooth (printed clamp).",
-        "Arm: McMaster 40x80 T-slot lying flat, on a 10 mm aluminium root plate over the hub disc, 6 x M6 from below into T-nuts. Hub posts stand on the root plate.",
-        "Electronics: one enclosure with the supplies and CL57T on the -X cross arm, under the arm sweep (its ballast plate moves to the enclosure).",
+        "Arm: 40x80 T-slot lying flat, on a 3/8 in aluminium root plate over the hub disc, 6 x M6 from below into T-nuts. Hub posts stand on the root plate.",
+        "Electronics: one enclosure with the board and CL57T on the -X cross arm, fed by one 24 V desktop supply through a DC jack (no mains wiring).",
     ]
     for i, t in enumerate(notes):
         axn.text(0.0, 0.96 - i * 0.12, "- " + t, color=R.INK, fontsize=8.2, transform=axn.transAxes, va="top", wrap=True)
@@ -162,7 +162,8 @@ def sheet_carriages(d: Design, out):
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
         "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "
         "with a right-angle XLR inside.",
-        "Cables: R in a 1 m U-channel tray on the trailing side of the arm, Z in a mini drag chain on the mast's -Y face.",
+        "Cables: out of the post inside the hub to a clamp on the arm, R in a U-channel tray on the trailing side of the arm, Z in a mini drag chain on the mast's -Y face. "
+        "Sway sensor on the mic holder, its board above the boom socket.",
     ]
     for i, t in enumerate(notes):
         axn.text(0.0, 0.98 - i * 0.2, "- " + t, color=R.INK, fontsize=7.8, transform=axn.transAxes, va="top", wrap=True)

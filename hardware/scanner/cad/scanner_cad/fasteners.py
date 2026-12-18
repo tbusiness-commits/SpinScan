@@ -35,7 +35,10 @@ def schedule(d: Design, model=None):
     add("Stand", "Levelling feet into the cross bottom slots", 4, "M8 levelling foot (stud 30+, bought)", "slot-8 M8 T-nut, M8 jam nut", "stud threads 10 into the T-nut")
     add("Stand", "Ballast plates on the cross arms", 3, "M8 x 50 SHCS", "2 x M8 fender washer 32 OD, slot-8 M8 T-nut", "28 plate + washers + T-nut")
     add("Stand", "Electronics enclosure to the -X cross arm", 4, "M5 x 12 BHCS", "M5 washer, slot-8 M5 T-nut", "")
-    add("Stand", "Frame earth stud on the base plate", 1, "M5 x 16 SHCS", "2 x M5 nut, star washer, ring lug", "drill and tap M5 near a corner")
+    add("Stand", "Frame bond stud on the base plate (supply 0 V to the frame)", 1, "M5 x 16 SHCS", "2 x M5 nut, star washer, ring lug", "drill and tap M5 near a corner")
+    add("Stand", "Cable bushing under the post", 1, "(no screw)", "", "push fit from below, a dab of glue")
+    add("Hub", "Cable saddle on the post slot", 1, "(no screw)", "2 x zip tie 2.5 mm", "snaps on; ties in the grooves")
+    add("Hub", "Cable bundle in the arm clamp", 1, "(no screw)", "2 x zip tie 3.6 mm", "")
     # ---------------- hub
     add("Hub", "Hub posts, from under the disc through the root plate", 4, "M5 x 40 BHCS", "",
         f"18 disc (3.5 cbore) + {a.root_plate_t:.0f} root + 12 into the tapped 2020 end")

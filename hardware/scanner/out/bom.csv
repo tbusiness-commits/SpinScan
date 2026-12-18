@@ -1,6 +1,6 @@
 Section,Item,Unit,Qty,Unit price USD,Total USD,Notes
 Frame,"40x80 T-slot, 8 mm slot (40 series), base cross",m,2.44,30.0,73.08,"cut list: 1 x 1200, 2 x 560 mm; Amazon European 4080 slot 8, or McMaster cut to length"
-Motion,"40x80 T-slot, 8 mm slot, arm (cut to length, both ends tapped M8)",m,1.13,60.0,68.04,"cut list: 1 x 1080 mm; McMaster metric T-slotted rail, 40 x 80 single, order cut and end-tapped"
+Motion,"40x80 T-slot, 8 mm slot, arm (cut to length, both ends tapped M8)",m,1.13,30.0,34.02,"cut list: 1 x 1080 mm; Amazon European 4080 slot 8, the same profile as the base: buy 1220, cut, tap M8 in the end bores yourself"
 Motion,"40x40 T-slot, 8 mm slot, mast (cut to length, top end tapped M8)",m,1.77,36.0,63.88,"cut list: 1 x 1690 mm; McMaster metric T-slotted rail, 40 x 40; Amazon stops at 1.5 m"
 Motion,"2020 T-slot, 6 mm slot (hub posts, tip outrigger; ends tapped M5)",m,1.92,8.0,15.37,"cut list: 4 x 395, 1 x 250 mm; Amazon 2020 European"
 Motion,"HGR15 linear rail with 2 x HGH15CA blocks, R axis",ea,1,45.0,45.0,"Amazon; buy 800 mm, cut to length shown"
@@ -11,13 +11,13 @@ Frame,"Barbell plate 10 lb, 1 in hole",ea,3,9.0,27.0,"used, or Amazon; on the cr
 Plates,"Base plate 300 x 300 x 6 steel, holes per FAB.md",ea,1,45.0,45.0,"laser-cut service from DXF, or McMaster cut-to-size steel and drill"
 Plates,"Arm root plate: 6061 bar 3/8 x 6 in, 260 long, 132 bore",ea,1,25.0,25.0,"McMaster 6061 bar, saw and drill; 5-1/4 in hole saw"
 Plates,"Drive plate: 6 mm (1/4 in) 6061, 432 x 250 rectangle",ea,1,35.0,35.0,"McMaster cut-to-size plate, drill, tap, file slots"
-Plates,"Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts",ea,1,2.0,2.0,Home Depot / Lowe's: same 2 x 2 ft panel as the hub disc
+Plates,"Speaker seat 290 dia, 18 mm Baltic birch, 2 x M10 tee nuts, cable groove, strap dados",ea,1,2.0,2.0,Home Depot / Lowe's: same 2 x 2 ft panel as the hub disc
 Plates,R carriage plate 240 x 200 x 6 aluminium,ea,1,20.0,20.0,"McMaster 6061 cut to size, drill per drawing"
 Plates,Z front plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,"McMaster 6061 bar 80 x 6, cut and drill"
 Plates,Z back plate 80 x 130 x 6 aluminium,ea,1,8.0,8.0,McMaster: same bar as the front plate
 Plates,Upper hub plate 160 x 200 x 6 aluminium,ea,1,15.0,15.0,"McMaster 6061 cut to size, drill per drawing"
 Frame,"Cast corner bracket 40 series, with M6 T-nuts",ea,4,4.0,16.0,Amazon
-Frame,"40 mm hardened linear shaft, 750 long (McMaster 6767N144, -0.010/0), cut to length",ea,1,110.0,110.0,"McMaster; abrasive cut-off, chamfer; price estimated"
+Frame,"40 mm HOLLOW hardened linear shaft, 26 mm bore, 1000 long (McMaster 5964K54, -0.025/0), cut to length, cable slot ground in",ea,1,180.0,180.0,"McMaster; abrasive cut-off, chamfer; price NOT confirmed (the page shows none to a script)"
 Sensing,"Laser distance module, serial, +/-1 mm (DFRobot SEN0366)",ea,1,45.0,45.0,DFRobot or Amazon
 Frame,40 mm two-piece clamp collar,ea,1,15.0,15.0,McMaster
 Frame,SHF40 flange shaft support (clamp type),ea,3,15.0,45.0,"Amazon (SHF40); check bolt spacing 80, M10"
@@ -28,8 +28,7 @@ PHI,M6 eye bolt with nut,ea,4,2.0,8.0,Home Depot / McMaster
 PHI,"4 mm (5/32 in) 7x19 stainless wire rope, thimbles, 2 clamps per end",m,2,3.0,6.0,Home Depot / Lowe's by the foot
 PHI,"M6 (1/4 in) hook-and-eye turnbuckle, stainless",ea,2,6.0,12.0,Home Depot / Lowe's
 Frame,Rubber pad 300 dia x 3 (cut from sheet),ea,1,8.0,8.0,Home Depot / McMaster neoprene sheet
-PHI,"StepperOnline 1-CLTS20: NEMA 23 closed loop 2.0 N.m, CL57T, 36 V supply",ea,1,79.0,79.0,StepperOnline or Amazon; motor 23HS30-5004D-E1000
-Electronics,36 V 200 W supply (Mean Well LRS-200-36),ea,1,0.0,0.0,StepperOnline: included in the NEMA 23 kit
+PHI,"StepperOnline TS series kit: NEMA 23 closed loop 2.0 N.m motor + CL57T driver + cables, no power supply",ea,1,65.0,65.0,StepperOnline or Amazon; motor 23HS30-5004D-E1000; the kit with a 36 V supply also works (leave the supply out)
 PHI,"GT2 20 T pulley, 10 mm belt, 8 mm bore",ea,1,6.0,6.0,Amazon
 PHI,"GT2 closed loop belt 10 mm wide, 1300 mm (650 T)",ea,1,12.0,12.0,Amazon; sets the motor centre distance
 PHI,"GT2 10 mm open belt, 1.27 m (634 T) glued teeth-out on the disc rim",ea,1,8.0,8.0,Amazon; buy 2 m
@@ -47,26 +46,38 @@ Boom,Carbon fibre tube 12 OD x 10 ID x 500 (cut to length),ea,1,12.0,12.0,Amazon
 Electronics,"KW12 / SS-5GL roller lever micro switch, 20 x 10 x 6.4 (R and Z home, wired NC), pack",ea,2,2.0,4.0,Amazon
 Electronics,"A3144 hall switch, bare TO-92 (PHI home; 10 k pull-up on the board input), pack",ea,1,2.0,2.0,Amazon
 PHI,Neodymium disc magnet 6 x 3 mm N52,ea,1,1.0,1.0,Amazon / McMaster
-Electronics,ABS enclosure about 400 x 250 x 90,ea,1,30.0,30.0,Amazon; on the -X cross arm
+Electronics,ABS enclosure about 300 x 200 x 90,ea,1,22.0,22.0,Amazon; on the -X cross arm; low voltage only inside
 Electronics,"E-stop mushroom, latching, 2 x NC contacts",ea,1,15.0,15.0,Amazon
-Electronics,24 V 150 W supply (Mean Well LRS-150-24),ea,1,25.0,25.0,Amazon
+Sensing,"MPU-6050 accelerometer breakout (GY-521), sway sensor on the mic holder",ea,1,4.0,4.0,Amazon (sold in packs of 3)
+Sensing,"RP2040-Zero board (or any Raspberry Pi Pico class board), reads the sway sensor and the laser",ea,1,8.0,8.0,Amazon
 Plywood,"Hub disc 400.35 dia, 18 mm birch ply",ea,1,0.0,0.0,Home Depot / Lowe's: from the plywood panel
-Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc and speaker seat
+Plywood,"18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel",ea,1,20.0,20.0,Home Depot / Lowe's; hub disc and both speaker seats
+Plates,"Small speaker seat 150 dia, 18 mm Baltic birch, 2 x M10 tee nuts, cable groove",ea,1,1.0,1.0,Home Depot / Lowe's: offcut of the same panel; for cabinets narrower than 290
+Frame,"Cam-buckle strap 1 in x 12 ft, pack (2 used to hold the speaker on the seat)",ea,1,12.0,12.0,Home Depot / Lowe's
+Frame,"Adhesive felt or closed-cell foam tape (under ballast plates, cable tray, drag chains, turnbuckle hooks)",ea,1,8.0,8.0,Home Depot / Lowe's
 Electronics,BIGTREETECH SKR 2 board (grblHAL),ea,1,55.0,55.0,Amazon
 Electronics,"TMC2209 stepper drivers, pack of 2+ (R and Z)",ea,1,20.0,20.0,Amazon
 Electronics,74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V),ea,1,8.0,8.0,Amazon
-Electronics,"Fused, switched IEC C14 inlet module + cord",ea,1,12.0,12.0,Amazon
-Sensing,"USB to TTL serial adapter (CP2102), 3.3/5 V",ea,1,6.0,6.0,Amazon; laser module to the PC
+Electronics,"24 V 10 A enclosed desktop power supply, safety listed (Mean Well GST220A24 class)",ea,1,35.0,35.0,"Amazon; the only mains part, and it stays outside the box"
+Electronics,"Panel DC jack to match the supply, inline 10 A blade fuse holder, rocker switch",lot,1,8.0,8.0,Amazon
+Electronics,"Relay, 24 V coil, 30 A contact (automotive type) + 1N4007 diode: E-stop drops all motor power",ea,1,8.0,8.0,Amazon
+Sensing,"USB to TTL serial adapter (CP2102), 3.3 V logic",ea,1,6.0,6.0,Amazon; sensor board (sway + laser) to the PC
 Electronics,"Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap",lot,1,45.0,45.0,Amazon / Home Depot
 Fasteners,"Screws, nuts, T-nuts and washers per FASTENERS.md",kit,1,70.0,70.0,McMaster (metric) or Amazon assortments
 Boom,Foam collar and TPU sleeve for the mic,lot,1,5.0,5.0,Amazon
 Printed,PETG filament,kg,1,20.0,20.0,Amazon; printed parts list in BOM.md
-Measurement,"iSEMcon EMX-7150 measurement mic (XLR, individually calibrated)",ea,1,337.5,337.5,Rational Acoustics list price; keep the UMIK-1 for stand checks
+Measurement,"Dayton Audio EMM-6 measurement mic (XLR, calibration file by serial number)",ea,1,70.0,70.0,"Amazon or Parts Express; price estimated. Upgrade path: iSEMcon EMX-7150 (about $340), holder size is a parameter"
 Measurement,"Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing)",ea,1,90.0,90.0,Amazon
-Measurement,XLR cable 6 m + short TRS loopback cable,ea,1,20.0,20.0,Amazon
+Measurement,Mic cable 8 m with one XLR end left off (solder it on after threading the post) + short TRS loopback cable,ea,1,25.0,25.0,Amazon: bulk mic cable and two Neutrik-style XLR plugs
+Measurement,"Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic",lot,1,0.0,0.0,-
 
 Printed,Part,Qty,Grams each (est.),Print orientation
 Printed,phi_tension_bar,1,11,"flat, as modelled; 100 % infill"
+Printed,phi_pulley_guard,1,9,"upside down: cap on the bed, legs up"
+Printed,post_cable_saddle,1,13,standing up (post axis vertical); 0.12 mm layers
+Printed,base_cable_bushing,1,5,flange down
+Printed,arm_cable_clamp,1,9,as it stands (arm side down)
+Printed,sensor_board_tray,1,3,on its back (plate side down)
 Printed,phi_tension_block,1,8,"flat, as modelled; 100 % infill"
 Printed,r_belt_clamp,2,15,"flat, arm side down; 6 walls"
 Printed,z_motor_mount,1,27,"upside down: deck on the bed, leg up; 6 walls"
@@ -83,5 +94,5 @@ Printed,hub_bearing_housing,2,170,flange down; 100 % infill; pocket size from th
 Printed,hub_bearing_spacer,1,4,flat; 100 % infill
 Printed,tray_bracket,6,9,on its side (L profile on the bed)
 Printed,centring_gauge_bar,2,21,"on its side, diagonal on the bed"
-Printed,calibration_pointer,1,19,"upright, tip up; 0.12 mm layers"
+Printed,calibration_pointer,1,32,"upright, tip up; 0.12 mm layers"
 Printed,rim_belt_gluing_clamp,1,16,flange down

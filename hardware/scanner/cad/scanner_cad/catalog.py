@@ -249,9 +249,35 @@ def box(x, y, z):
     return cq.Workplane("XY").box(x, y, z).translate((0, 0, z / 2))
 
 
-def linear_shaft(dia, length):
-    """Hardened chrome linear shaft (h6). Z=0 at the bottom end."""
-    return cq.Workplane("XY").circle(dia / 2).extrude(length)
+def linear_shaft(dia, length, bore=0.0, slot=None):
+    """Hardened linear shaft, solid or hollow (McMaster 5964K54: 40 OD,
+    26 ID, -0.025/0). Z=0 at the bottom end. slot = (z centre, width,
+    height): a cable window ground through the wall on the +X side."""
+    s = cq.Workplane("XY").circle(dia / 2)
+    if bore:
+        s = s.circle(bore / 2)
+    s = s.extrude(length)
+    if slot:
+        zc, w, h = slot
+        s = s.cut(cq.Workplane("XY").box(dia / 2 + 2, w, h).translate((dia / 4 + 1, 0, zc)))
+    return s
+
+
+def accel_board(l=21.0, w=16.0, pitch=15.24, off=5.5):
+    """MPU-6050 breakout (GY-521): about 21 x 16 x 1.6 with two 3 mm holes
+    15.24 apart near one long edge. Frame: board back on Y=0, thickness
+    toward +Y, long side along X, centred; hole line at Z = off."""
+    b = cq.Workplane("XY").box(l, 1.6, w).translate((0, 0.8, 0))
+    for x in (-pitch / 2, pitch / 2):
+        b = b.cut(cq.Workplane("XZ").center(x, off).circle(1.6).extrude(-1.6))
+    return b.union(cq.Workplane("XY").box(4, 1.0, 4).translate((0, 2.1, -2)))
+
+
+def mcu_board():
+    """RP2040-Zero class board (23.5 x 18 x 1.6, USB-C at one short end).
+    Frame: back on X=0, thickness toward -X, long side along Y, centred."""
+    b = cq.Workplane("XY").box(1.6, 23.5, 18.0).translate((-0.8, 0, 0))
+    return b.union(cq.Workplane("XY").box(3.2, 7.5, 9.0).translate((-3.2, 8.0, 0)))
 
 
 def shf40():

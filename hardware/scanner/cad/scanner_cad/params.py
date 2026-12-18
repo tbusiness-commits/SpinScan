@@ -79,9 +79,23 @@ class Base:
 
 @dataclass
 class Column:
-    """Centre post: a 40 mm hardened linear shaft held by SHF40 clamp
-    flanges (base plate, under the drive plate, under the speaker seat)."""
-    post_dia: float = 40.0             # h6 chrome shaft, bought cut to length
+    """Centre post: a 40 mm HOLLOW hardened linear shaft (26 mm bore) held by
+    SHF40 clamp flanges (base plate, under the drive plate, under the
+    speaker seat). The speaker cable and the arm's cable bundle run inside
+    it, so nothing fixed has to cross the arm's sweep."""
+    post_dia: float = 40.0             # McMaster 5964K54: 40 OD, 26 ID, -0.025/0, 1000 long, cut to length
+    post_bore: float = 26.0
+    base_hole: float = 25.0            # cable way drilled through the base plate and the long 4080 under the post
+    cable_slot_w: float = 14.0         # slot ground in the post inside the hub cage: the arm bundle leaves here
+    cable_slot_h: float = 40.0
+    cable_slot_below_upper: float = 45.0   # slot centre below the upper bearing housing
+    seat_hole: float = 22.0            # speaker cable comes up through the seat centre
+    seat_groove_w: float = 12.0        # ... and lies in a groove to the rim, under the cabinet
+    seat_groove_d: float = 9.0
+    strap_x: float = 70.0              # two hold-down straps pass under the seat in shallow dados at x = +/-70
+    strap_w: float = 28.0
+    strap_d: float = 3.0
+    small_seat_dia: float = 150.0      # second seat for cabinets narrower than the big one
     collar_bottom: float = 173.0       # underside of the 6 mm drive plate (sets PHI belt height)
     collar_t: float = 6.0
     collar_dia: float = 320.0          # (old round drive plate, unused)
@@ -108,6 +122,7 @@ class Hub:
     housing_body_h: float = 18.0
     housing_flange_t: float = 5.0
     post_xy: float = 60.0              # 2020 posts at (+/-60, +/-60)
+    cable_anchor_x: float = 86.0       # arm cable clamp (rotating end of the twist section), on the arm top
     upper_plate_bottom: float = 610.0
     upper_plate_t: float = 6.0
     upper_plate_x: float = 160.0
@@ -205,17 +220,23 @@ class Boom:
     socket_len: float = 30.0           # printed clamp on the Z front plate
     tube_od: float = 12.0
     tube_id: float = 10.0
-    tube_len: float = 248.0            # exposed length
+    tube_len: float = 210.0            # exposed length (set so the reach stays 516 with the mic below)
     holder_overlap: float = 25.0       # boom inside the holder (epoxied)
     holder_cavity: float = 70.0        # straight XLR female plug with its boot
     holder_cavity_dia: float = 24.0
     holder_grip: float = 25.0          # mic body clamp
     holder_dia: float = 32.0
     holder_len: float = 122.0          # overlap + 2 + cavity + grip
-    # iSEMcon EMX-7150 (19 dia x 152, 7 mm tip): 25 in the grip, about 15 in the plug
-    mic_len_exposed: float = 112.0
-    mic_body_dia: float = 19.0
+    # Dayton EMM-6 class mic (21 dia x 190, 7 mm tip): 25 in the grip, about 15 in the plug.
+    # For an iSEMcon EMX-7150 (19 dia x 152) set 112 / 19 and tube_len 248. Measure your mic.
+    mic_len_exposed: float = 150.0
+    mic_body_dia: float = 21.0
     mic_tip_dia: float = 7.0
+    # sway sensor: MPU-6050 breakout (GY-521, about 21 x 16, two M3 holes 15.24 apart) on the holder's +Y side
+    accel_l: float = 21.0
+    accel_w: float = 16.0
+    accel_hole_pitch: float = 15.24
+    accel_hole_off: float = 5.5        # hole line above the board centre
 
 
 @dataclass
@@ -238,6 +259,17 @@ class Design:
         p0 = (h.stay_anchor_x, sy * h.stay_anchor_y, h.upper_plate_bottom + h.upper_plate_t + 22.0)
         p1 = (a.r_outer - 20.0, sy * h.stay_tip_y, self.arm_bottom + 22.0)
         return p0, p1
+
+    @property
+    def cable_slot_z(self):
+        """Centre height of the cable slot in the post (inside the hub cage)."""
+        h = self.hub
+        return h.upper_plate_bottom + h.upper_plate_t - h.housing_body_h - self.column.cable_slot_below_upper
+
+    @property
+    def cable_anchor(self):
+        """Arm cable clamp, cable centre (arm frame)."""
+        return (self.hub.cable_anchor_x, 0.0, self.arm_top + 20.0)
 
     @property
     def column_bottom(self):

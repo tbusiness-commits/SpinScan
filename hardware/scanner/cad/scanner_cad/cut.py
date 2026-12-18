@@ -36,14 +36,20 @@ def plywood_sheet(d: Design, path):
     hub_r, seat_r = d.phi.disc_rim_dia / 2, d.column.top_plate_dia / 2
     h = (6 + hub_r, 6 + hub_r)
     s_ = (610 - 6 - seat_r, 610 - 6 - seat_r)
-    for (cx, cy), r in ((h, hub_r), (s_, seat_r)):
+    sm_r = d.column.small_seat_dia / 2
+    sm = (610 - 6 - sm_r, 6 + sm_r)
+    for (cx, cy), r in ((h, hub_r), (s_, seat_r), (sm, sm_r)):
         msp.add_circle((cx, cy), r, dxfattribs={"layer": "CUT"})
         msp.add_circle((cx, cy), 2.0, dxfattribs={"layer": "ENGRAVE"})      # centre mark for the circle jig
     msp.add_text("HUB DISC (634 GT2 teeth on the rim)", dxfattribs={"layer": "ENGRAVE", "height": 10}).set_placement((h[0] - 120, h[1] - 40))
     msp.add_text("SPEAKER SEAT", dxfattribs={"layer": "ENGRAVE", "height": 10}).set_placement((s_[0] - 50, s_[1] - 40))
-    gap = _m.hypot(s_[0] - h[0], s_[1] - h[1]) - hub_r - seat_r
+    msp.add_text("SMALL SEAT", dxfattribs={"layer": "ENGRAVE", "height": 8}).set_placement((sm[0] - 35, sm[1] - 30))
+    gap = min(_m.hypot(s_[0] - h[0], s_[1] - h[1]) - hub_r - seat_r,
+              _m.hypot(sm[0] - h[0], sm[1] - h[1]) - hub_r - sm_r,
+              _m.hypot(sm[0] - s_[0], sm[1] - s_[1]) - seat_r - sm_r)
     doc.saveas(path)
-    return {"panel": "610 x 610", "hub_disc": 2 * hub_r, "seat": 2 * seat_r, "gap_between": round(gap, 1), "fits": gap >= 6}
+    return {"panel": "610 x 610", "hub_disc": 2 * hub_r, "seat": 2 * seat_r, "small_seat": 2 * sm_r,
+            "gap_between": round(gap, 1), "fits": gap >= 6}
 
 def plates(d: Design, path):
     """All metal plates on one drawing, each with its outline and holes."""

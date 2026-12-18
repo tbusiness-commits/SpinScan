@@ -209,7 +209,7 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
         f.fixed |= {6 * fi, 6 * fi + 1, 6 * fi + 2}
         if k != "-x":
             f.mass(f"ball{k}", 4.54)
-    f.mass("ball-x", 6.0)                                 # electronics enclosure, supplies
+    f.mass("ball-x", 2.5)                                 # electronics enclosure (the supply sits on the floor)
     f.mass("c0", 3.6)                                     # steel base plate
     # ---------------- post (40 mm steel) and drive plate on 4 standoffs
     z0 = d.column_bottom
@@ -219,7 +219,7 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
     f.node("p0", (0, 0, z0)); f.rigid("c0", "p0")
     f.node("pdrv", (0, 0, c.collar_bottom))
     f.node("pl", (0, 0, zl)); f.node("pu", (0, 0, zu)); f.node("ps", (0, 0, zs))
-    sp = rod(c.post_dia)
+    sp = tube(c.post_dia, c.post_bore) if c.post_bore else rod(c.post_dia)
     f.beam("p0", "pdrv", E_ST, G_ST, sp, RHO_ST, ref=(1, 0, 0), nseg=2)
     f.beam("pdrv", "pl", E_ST, G_ST, sp, RHO_ST, ref=(1, 0, 0))
     f.beam("pl", "pu", E_ST, G_ST, sp, RHO_ST, ref=(1, 0, 0), nseg=6)
@@ -432,7 +432,10 @@ def report(d: Design):
             worst = (m1, R, Zb)
     f1 = worst[0]
     lines += ["", f"Lowest mode anywhere (soft joints): {f1:.1f} Hz at R {worst[1]:.0f}, Z {worst[2]:.0f}. "
-              f"With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.05 mm in "
-              f"{settle_s(f1, 0.02):.1f} s; at 4 % damping {settle_s(f1, 0.04):.1f} s. "
+              f"With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.25 mm, the level at which "
+              f"SpinScan starts recording, in {settle_s(f1, 0.02, 4.0):.1f} s (to 0.05 mm: {settle_s(f1, 0.02):.1f} s); "
+              f"at 4 % damping {settle_s(f1, 0.04, 4.0):.1f} s. 0.25 mm of sway is 0.3 degrees of phase at 1 kHz and 5 degrees at 20 kHz, "
+              "against a +/-1 mm position target. The sway sensor on the mic holder replaces the fixed wait: most scan moves are "
+              "small and start below that level, so the wait is usually well under this worst case. "
               "Direction words are the mic tip's motion: radial = along the boom, sideways = along the scan circle.", ""]
     return "\n".join(lines)

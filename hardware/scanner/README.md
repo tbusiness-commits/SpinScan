@@ -8,7 +8,7 @@ near-field bass pass). Everything here is generated from one CadQuery model.
 |---|---|
 | `cad/scanner_cad/params.py` | Every dimension. Change it here and rebuild. |
 | `cad/scanner_cad/catalog.py` | Bought parts modelled from catalog figures (extrusions, motors, wheels, belts, nuts). |
-| `cad/scanner_cad/printed.py` | The 15 printed parts. |
+| `cad/scanner_cad/printed.py` | The printed parts (24 at the last build; `out/PRINTED.md` lists them). |
 | `cad/scanner_cad/assembly.py` | Places every part for a given pose (PHI, R, Z). |
 | `cad/build.py` | Writes everything in `out/` and the preview model. |
 | `out/step/scanner_assembly.step` | Full assembly, named components, grouped fixed / moving / reference. |
@@ -18,6 +18,7 @@ near-field bass pass). Everything here is generated from one CadQuery model.
 | `out/BOM.md`, `out/bom.csv` | Bill of materials from the model, with extrusion cut lists and filament. |
 | `out/CHECKS.md` | Reach, clearances at scan and near-field poses, PHI sweep, resolution, stiffness. |
 | `out/drawings/` | Four drawing sheets and a hero render. |
+| `firmware/sway_sensor/` | MicroPython for the RP2040-Zero on the Z carriage: sway sensor stream and laser pass-through. |
 | `preview/` | Interactive web viewer (`index.html` + `scanner.glb`). |
 
 ## Rebuild
@@ -51,4 +52,4 @@ The CadQuery source is the master. If you change a dimension in Fusion, change i
 
 Origin on the floor at the scanner axis. Z up. PHI = 0 puts the arm along +X, and the
 speaker's front baffle faces +X. R is the mast centre's distance from the axis; the mic
-tip sits `boom_reach` (474 mm) inside it. Z is the boom (mic) height above the floor.
+tip sits `boom_reach` (516 mm) inside it. Z is the boom (mic) height above the floor.

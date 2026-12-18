@@ -159,9 +159,14 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     # ======================= FIXED: base ===================================
     zc = b.cross_bottom + b.prof_h / 2
     half = (b.cross_len - b.prof_w) / 2
-    m.add("base_long_4080", cat.extrusion(40, 2, 1, b.cross_len),
+    # long member: cable way drilled down through its middle, under the hollow post
+    long_ = cat.extrusion(40, 2, 1, b.cross_len).cut(
+        pr.cyl(c.base_hole / 2, (0, -b.prof_h / 2 - 1, b.cross_len / 2), (0, 1, 0), b.prof_h + 2))
+    m.add("base_long_4080", long_,
           L((-b.cross_len / 2, 0, zc), (0, 1, 0), (1, 0, 0)), ALU, "fixed",
           "ext_4080", "extrusion", b.cross_len)
+    m.add("base_cable_bushing", pr.base_cable_bushing(d), T(0, 0, b.cross_bottom), PETG_O, "fixed",
+          "pr_base_cable_bushing", "printed")
     m.add("base_short_4080_+Y", cat.extrusion(40, 2, 1, half),
           L((0, b.prof_w / 2, zc), (-1, 0, 0), (0, 1, 0)), ALU, "fixed",
           "ext_4080", "extrusion", half)
@@ -181,8 +186,11 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
 
     # ======================= FIXED: centre post ============================
     z0 = d.column_bottom
-    m.add("post_40mm_shaft", cat.linear_shaft(c.post_dia, d.post_len), T(0, 0, z0), STEEL, "fixed",
-          "shaft40", "bought")
+    m.add("post_40mm_shaft", cat.linear_shaft(c.post_dia, d.post_len, c.post_bore,
+                                             (d.cable_slot_z - z0, c.cable_slot_w, c.cable_slot_h)),
+          T(0, 0, z0), STEEL, "fixed", "shaft40", "bought")
+    m.add("post_cable_saddle", pr.post_cable_saddle(d), T(0, 0, d.cable_slot_z), PETG_O, "fixed",
+          "pr_post_cable_saddle", "printed")
     m.add("post_base_flange_SHF40", cat.shf40(), T(0, 0, z0), ALU_DK, "fixed", "shf40", "bought")
     m.add("drive_flange_SHF40", cat.shf40(), T(0, 0, c.collar_bottom) * rotx(180), ALU_DK, "fixed",
           "shf40", "bought")
@@ -197,19 +205,18 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     m.add("seat_flange_SHF40", cat.shf40(), T(0, 0, d.neck_top) * rotx(180), ALU_DK, "fixed",
           "shf40", "bought")
     m.add("top_plate", hl.make_plate(hl.top_plate(d)), T(0, 0, d.neck_top), ALU, "fixed", "plate_top", "plate")
-    m.add("top_rubber", disc(c.top_plate_dia, c.rubber_t), T(0, 0, d.neck_top + c.top_plate_t),
+    pad = disc(c.top_plate_dia, c.rubber_t, c.seat_hole).cut(
+        pr.box(-c.seat_groove_w / 2, c.seat_groove_w / 2, -c.top_plate_dia / 2 - 1, 0, 0, c.rubber_t))
+    m.add("top_rubber", pad, T(0, 0, d.neck_top + c.top_plate_t),
           RUBBER, "fixed", "rubber_pad", "bought")
 
     # electronics: one enclosure (supplies and drivers inside) on the -X cross arm, under the arm sweep
-    m.add("electronics_enclosure", cat.box(400, 250, 90), T(-400, 0, b.cross_top), (0.2, 0.22, 0.25, 1),
+    # (one enclosed 24 V desktop supply sits on the floor: no mains wiring inside the box)
+    m.add("electronics_enclosure", cat.box(300, 200, 90), T(-400, 0, b.cross_top), (0.2, 0.22, 0.25, 1),
           "fixed", "enclosure", "bought")
-    m.add("estop", cq.Workplane("XY").circle(20).extrude(25), T(-260, 0, b.cross_top + 90),
+    m.add("estop", cq.Workplane("XY").circle(20).extrude(25), T(-300, 0, b.cross_top + 90),
           (0.8, 0.1, 0.1, 1), "fixed", "estop", "bought")
-    m.add("psu_36V_LRS-200-36", cat.box(215, 115, 30), T(-485, 60, b.cross_top + 5), ALU_DK,
-          "fixed", "psu36", "bought")
-    m.add("psu_24V_LRS-150-24", cat.box(159, 97, 30), T(-450, -60, b.cross_top + 5), ALU_DK,
-          "fixed", "psu24", "bought")
-    m.add("driver_CL57T", cat.box(118, 75.5, 33), T(-290, 60, b.cross_top + 5), BLACK,
+    m.add("driver_CL57T", cat.box(118, 75.5, 33), T(-330, 50, b.cross_top + 5), BLACK,
           "fixed", "", "bought")   # in the NEMA 23 kit
 
     # ======================= FIXED: PHI drive ==============================
@@ -223,6 +230,8 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     p23 = 47.14 / 2
     m.add("phi_tension_bar", pr.phi_tension_bar(d), rotz(ma) * T(Cd + p23, 0, d.collar_top),
           PETG_O, "fixed", "pr_phi_tension_bar", "printed", screws=pr.screws_phi_tension_bar(d))
+    m.add("phi_pulley_guard", pr.phi_pulley_guard(d), rotz(ma) * T(Cd + p23, 0, d.collar_top),
+          PETG_B, "fixed", "pr_phi_pulley_guard", "printed", screws=pr.screws_pulley_guard(d))
     m.add("phi_tension_block", pr.phi_tension_block(d), rotz(ma) * T(Cd + p23 + 6 + 6 + 2, 0, d.collar_top),
           PETG_O, "fixed", "pr_phi_tension_block", "printed", screws=pr.screws_phi_tension_block(d))
     m.add("phi_tension_screw_M5x40", cq.Workplane("YZ").circle(2.5).extrude(36.0)
@@ -258,6 +267,9 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     mv("arm_4080", cat.extrusion(40, 2, 1, a.length), L((a.r_inner, 0, arm_zc), (0, 1, 0), (1, 0, 0)),
        ALU, "ext_4080_arm", "extrusion", a.length)
     mv("r_rail_HGR15", cat.hgr15_rail(r.rail_len), T(r.rail_x0, r.rail_y, d.arm_top), STEEL, "rail_r", "bought", r.rail_len)
+    # rotating end of the cable twist section: the bundle comes down from the post slot to this clamp
+    mv("arm_cable_clamp", pr.arm_cable_clamp(d), T(d.hub.cable_anchor_x, 0, d.arm_top), PETG_O,
+       "pr_arm_cable_clamp", "printed", screws=pr.screws_arm_cable_clamp(d))
     # ---- rotating hub: lower bearing in the disc, 4 posts, upper plate and bearing
     h = d.hub
     mv("hub_bearing_housing_lower", pr.hub_bearing_housing(d), T(0, 0, d.disc_top), PETG_B,
@@ -404,11 +416,17 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     lz = zb - 41.0
     mv("laser_bracket", pr.laser_bracket(d), T(xf, 0, lz), PETG_O, "pr_laser_bracket", "printed", screws=pr.screws_laser_bracket(d))
     mv("laser_distance_module", cat.laser_module(), T(xf - 4 - 48, 0, lz), BLACK, "laser_module", "bought")
+    # sway sensor: RP2040 board in a tray above the boom socket, accelerometer on the mic holder
+    tz = zb + hl.MCU_TRAY_Z
+    mv("sensor_board_tray", pr.mcu_tray(d), T(xf, 0, tz), PETG_B, "pr_mcu_tray", "printed", screws=pr.screws_mcu_tray(d))
+    mv("sensor_mcu_board", cat.mcu_board(), T(xf - pr.MCU_TRAY_T + 1.2, 0, tz), GREEN, "mcu_board", "bought")
     t0 = xf - bm.socket_len
     mv("boom_carbon_12mm", cat.carbon_tube(bm.tube_od, bm.tube_id, bm.tube_len + bm.socket_len),
        L((xf, 0, zb), (0, 1, 0), (-1, 0, 0)), CF, "cf_tube", "bought")
     th = t0 - bm.tube_len + bm.holder_overlap
     mv("mic_holder", pr.mic_holder(d), T(th, 0, zb), PETG_O, "pr_mic_holder", "printed", screws=pr.screws_mic_holder(d))
+    mv("sway_sensor_board", cat.accel_board(bm.accel_l, bm.accel_w, bm.accel_hole_pitch, bm.accel_hole_off),
+       T(th + pr.accel_x(d), pr.ACCEL_PAD_Y, zb), GREEN, "accel_board", "bought")
     mic0 = th - bm.holder_len
     mv("mic", cat.measurement_mic(bm.mic_len_exposed + 25, bm.mic_body_dia, bm.mic_tip_dia),
        L((mic0 + 25, 0, zb), (0, 1, 0), (-1, 0, 0)), (0.6, 0.6, 0.62, 1), "", "reference")
