@@ -59,6 +59,7 @@ CATALOG = OrderedDict([
     ("estop", ("Electronics", "E-stop mushroom, latching, 2 x NC contacts", "ea", 15.0, "Amazon")),
     ("accel_board", ("Sensing", "MPU-6050 accelerometer breakout (GY-521), sway sensor on the mic holder", "ea", 4.0, "Amazon (sold in packs of 3)")),
     ("mcu_board", ("Sensing", "RP2040-Zero board (or any Raspberry Pi Pico class board), reads the sway sensor and the laser", "ea", 8.0, "Amazon")),
+    ("webcam", ("Camera", "USB webcam, 1080p, with a 1/4-20 tripod thread and fixed or lockable focus (Logitech C920 class)", "ea", 60.0, "Amazon; any webcam you own with a tripod thread will do")),
     ("ply_hub_disc", ("Plywood", "Hub disc 400.35 dia, 18 mm birch ply", "ea", 0.0, "Home Depot / Lowe's: from the plywood panel")),
 ])
 
@@ -74,6 +75,9 @@ EXTRAS = [
     ("Electronics", "Panel DC jack to match the supply, inline 10 A blade fuse holder, rocker switch", "lot", 1, 8.0, "Amazon"),
     ("Electronics", "Relay, 24 V coil, 30 A contact (automotive type) + 1N4007 diode: E-stop drops all motor power", "ea", 1, 8.0, "Amazon"),
     ("Sensing", "USB to TTL serial adapter (CP2102), 3.3 V logic", "ea", 1, 6.0, "Amazon; sensor board (sway + laser) to the PC"),
+    ("Camera", "USB 2.0 extension cable 3 m, type A plug to socket (camera lead through the post)", "ea", 1, 7.0, "Amazon; slim moulded plug, see CHECKS.md"),
+    ("Camera", "Powered USB hub, 4 port, with a 5 V power input", "ea", 1, 15.0, "Amazon; in the enclosure: board, sensor adapter and camera on one cable to the PC"),
+    ("Camera", "24 V to 5 V 3 A step-down converter (USB or barrel output to suit the hub)", "ea", 1, 8.0, "Amazon"),
     ("Electronics", "Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap", "lot", 1, 45.0, "Amazon / Home Depot"),
     ("Fasteners", "Screws, nuts, T-nuts and washers per FASTENERS.md", "kit", 1, 70.0, "McMaster (metric) or Amazon assortments"),
     ("Boom", "Foam collar and TPU sleeve for the mic", "lot", 1, 5.0, "Amazon"),

@@ -24,6 +24,14 @@ its 36 V kit supply is the fallback.
 also passes the laser's serial data through. One 4-core lead joins it to the CP2102 adapter in the
 enclosure, so SpinScan sees one serial port for both. Firmware: `hardware/scanner/firmware/sway_sensor/`.
 
+**Camera.** A USB webcam rides on a printed shelf on the Z carriage and looks along the boom, so the
+mic tip and the surface it is approaching stay in view at every angle. Its lead is the seventh cable
+in the arm bundle. USB allows 5 m per cable run, which the path through the post nearly uses up, so a
+small powered hub sits in the enclosure and one USB cable goes from there to the PC. The hub also
+carries the board and the sensor adapter; if the board ever drops its connection, give it its own
+cable to the PC instead. A second webcam on a stand outside the sweep circle needs no wiring here:
+plug it into the PC.
+
 ## Connections
 
 | From | Pin | To | Pin | Wire | Note |
@@ -36,8 +44,11 @@ enclosure, so SpinScan sees one serial port for both. Firmware: `hardware/scanne
 | Relay contact | NO | SKR 2 POWER IN (DCIN +) and CL57T +Vdc |  | 16 AWG, one lead each | 24 V runs the board, R and Z motors and the PHI driver (CL57T takes 24 to 48 V; PHI never turns faster than about 160 rpm) |
 | DC jack | - | 0 V bar: SKR 2 DCIN -, CL57T GND, relay coil - |  | 16 AWG | ferrules on all screw terminals |
 | 0 V bar |  | Frame bond stud on the base plate | M5 ring | 18 AWG green/yellow | ties the aluminium frame to 0 V so it cannot float or pick up hum |
-| PC | USB | SKR 2 | USB-C | USB 2.0, 5 m max (active cable if longer) | grblHAL serial (USB CDC); SpinScan sends G-code |
-| PC | USB | CP2102 USB-TTL adapter | USB | USB extension | adapter lives in the enclosure; carries the sway sensor and the laser |
+| PC | USB | USB hub in the enclosure | upstream port | one USB 2.0 cable, 5 m max | the only USB cable between the PC and the rig |
+| +24 V after the fuse (before the relay) |  | 24 V to 5 V 3 A converter | IN+ / IN- to 0 V | 20 AWG | its 5 V output powers the hub; ahead of the relay, so the camera and sensor stay on when the E-stop is pressed |
+| USB hub | port 1 | SKR 2 | USB-C | short USB cable | grblHAL serial (USB CDC); SpinScan sends G-code |
+| USB hub | port 2 | CP2102 USB-TTL adapter | USB | plugs straight in | carries the sway sensor and the laser |
+| USB hub | port 3 | Webcam on the Z carriage | its own lead | USB 2.0 extension 3 m, type A plug to socket | extension: enclosure, post, arm clamp, R tray to the R carriage, where it meets the camera's lead coming down the Z chain; 5 m in all at most |
 | PC | USB | Audio interface (Behringer UMC202HD) | USB | USB cable | at the PC, not on the rig |
 | Audio interface | OUT 1 | Power amplifier | IN | balanced TRS-XLR | drives the speaker under test |
 | Power amplifier | OUT | Speaker under test | terminals | speaker cable, twisted pair | under the base cross, up inside the hollow post, through the seat centre, along the seat groove to the rim |

@@ -81,7 +81,7 @@ Sway, bounce and settle time come from the frame model in the next section; thes
 - Speaker on the seat, no straps, the widest cabinet: it pivots on a 290 mm footprint, so 129 N (13 kgf) at mid-height tips a 45 kg, 1.0 m tall cabinet off the seat.
 - Speaker on the seat, no straps, a 200 mm wide tower: it pivots on a 200 mm footprint, so 89 N (9 kgf) at mid-height tips a 45 kg, 1.0 m tall cabinet off the seat.
 - Both are less than it takes to tip the whole rig, so the two straps are not optional for tall cabinets.
-- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 156 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 206 N (21 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.
+- Worst case for tipping: arm fully out at 45 degrees, between two feet. The centre of mass sits 157 mm toward the arm; the edge between the feet is 396 mm from the axis. A sideways push of about 205 N (21 kgf) at the cabinet centre would tip it. Fine in use, but don't lean on the speaker.
 
 
 ## Cables through the post
@@ -90,10 +90,11 @@ Nothing fixed can cross the arm's sweep, so every cable runs inside the hollow p
 
 - Slot in the post: 14 x 40, centre at 553, facing PHI 0. Arm clamp at radius 86, height 275: 278 of drop.
 - Straight-line distance from slot to clamp: 285 at PHI 0, 309 at PHI +/-185, where the bundle is wrapped 113 degrees round the post. The bundle also needs a bend at each end (out of the slot, into the clamp), so start with 340 of free length and trim on the machine: it must not pull tight at either PHI limit.
-- At PHI 0 about 55 of that is spare and hangs as a loose J inside the hub cage. The cage is open: the gap between the saddle on the post and the inner faces of the hub posts is 26, the bundle is about 14 thick, so a hub post can push the bundle round but cannot pinch it.
+- At PHI 0 about 55 of that is spare and hangs as a loose J inside the hub cage. The cage is open: the gap between the saddle on the post and the inner faces of the hub posts is 26, the bundle is about 15 thick, so a hub post can push the bundle round but cannot pinch it.
 - Each cable twists 185 degrees over about 285 mm: use flexible cable in a loose spiral wrap, no tape.
-- Fill: 6 arm cables plus the speaker cable are 143 mm2 in the 21 mm bushing (41 %), and 111 mm2 through the slot (30 % of the lined window).
+- Fill: 7 arm cables plus the speaker cable are 156 mm2 in the 21 mm bushing (45 %), and 124 mm2 through the slot (33 % of the lined window).
 - An XLR plug (19 to 20 mm) passes the bushing and the bore but not the slot: thread the mic cable before soldering its second plug.
+- The camera's USB extension: its type A plug (about 16 x 8 x 35) is narrower than the lined window and should go through it at a slant. This was not tried on a real post. If it will not turn the corner, cut the extension and rejoin its four wires and shield after threading.
 
 
 ## Flat parts: hole spacing
@@ -121,13 +122,14 @@ Every pair of parts was intersected at the review pose, at home (R out and Z dow
 
 ## Screw paths through the printed parts
 
-Every screw that holds a printed part was traced through the assembled model (69 screws): clearance holes line up, heads have room and sit on material, and each screw ends in enough thread, past the slot lip and through the T-nut, or fully through its nut, without bottoming or hitting anything. All pass.
+Every screw that holds a printed part was traced through the assembled model (71 screws): clearance holes line up, heads have room and sit on material, and each screw ends in enough thread, past the slot lip and through the T-nut, or fully through its nut, without bottoming or hitting anything. All pass.
 
 | Part | Joint | Screw | Ends in | Fits (mm) | Result |
 |---|---|---|---|---|---|
 | arm_cable_clamp | Arm cable clamp to the arm top slot | M5 x 14 SHCS | T-nut in arm_4080 | 13.5 to 16.5 | OK |
 | boom_socket | Boom socket to the tapped front plate | M3 x 10 SHCS | tapped z_plate_front | 7.4 or longer | OK |
 | boom_socket | Boom clamp across the socket slit | M3 x 25 SHCS | nut | 24.4 or longer | OK |
+| camera_bracket | Camera bracket to the tapped front plate | M3 x 10 SHCS | tapped z_plate_front | 7.4 to 14.0 | OK |
 | hub_bearing_housing_lower | Lower bearing housing through the disc | M4 x 20 SHCS | tee nut | 18.2 to 23.0 | OK |
 | hub_bearing_housing_upper | Upper bearing housing to the upper hub plate | M4 x 20 SHCS | nyloc nut | 16.8 or longer | OK |
 | laser_bracket | Laser cradle to the tapped front plate | M3 x 8 SHCS | tapped z_plate_front | 6.4 or longer | OK |
@@ -160,9 +162,9 @@ Every screw that holds a printed part was traced through the assembled model (69
 | Pose (R, Z) | Mode 1 | Mode 2 | Mode 3 | Mode 4 | Mic tip stiffness radial / sideways / vertical (N/mm) |
 |---|---|---|---|---|---|
 | 440, 710 | 4.3 Hz sideways (4.2 to 4.3) | 4.4 Hz radial (4.4 to 4.4) | 5.4 Hz sideways (5.2 to 5.6) | 8.4 Hz vertical (8.1 to 8.6) | 72.1 / 1.3 / 1.9 |
-| 700, 1290 | 3.8 Hz sideways (3.7 to 3.9) | 4.4 Hz radial (4.4 to 4.4) | 4.9 Hz sideways (4.8 to 4.9) | 7.6 Hz radial (7.3 to 7.8) | 12.9 / 0.8 / 1.8 |
-| 955, 1870 | 3.2 Hz sideways (3.1 to 3.3) | 4.3 Hz radial (4.3 to 4.3) | 4.7 Hz sideways (4.7 to 4.8) | 6.7 Hz radial (6.4 to 6.8) | 4.1 / 0.5 / 1.8 |
+| 700, 1290 | 3.8 Hz sideways (3.7 to 3.9) | 4.4 Hz radial (4.4 to 4.4) | 4.9 Hz sideways (4.8 to 4.9) | 7.5 Hz radial (7.2 to 7.7) | 12.9 / 0.8 / 1.8 |
+| 955, 1870 | 3.1 Hz sideways (3.0 to 3.2) | 4.2 Hz radial (4.2 to 4.3) | 4.7 Hz sideways (4.7 to 4.7) | 6.5 Hz radial (6.3 to 6.6) | 4.1 / 0.5 / 1.8 |
 | 955, 710 | 3.6 Hz sideways (3.5 to 3.7) | 4.3 Hz radial (4.3 to 4.3) | 4.8 Hz sideways (4.8 to 4.8) | 7.7 Hz vertical (7.4 to 7.8) | 56.6 / 1.2 / 1.9 |
 
-Lowest mode anywhere (soft joints): 3.1 Hz at R 955, Z 1870. With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.25 mm, the level at which SpinScan starts recording, in 3.5 s (to 0.05 mm: 7.6 s); at 4 % damping 1.8 s. 0.25 mm of sway is 0.3 degrees of phase at 1 kHz and 5 degrees at 20 kHz, against a +/-1 mm position target. The sway sensor on the mic holder replaces the fixed wait: most scan moves are small and start below that level, so the wait is usually well under this worst case. Direction words are the mic tip's motion: radial = along the boom, sideways = along the scan circle.
+Lowest mode anywhere (soft joints): 3.0 Hz at R 955, Z 1870. With 2 % damping (bolted aluminium) a 1 mm swing decays to 0.25 mm, the level at which SpinScan starts recording, in 3.6 s (to 0.05 mm: 7.9 s); at 4 % damping 1.8 s. 0.25 mm of sway is 0.3 degrees of phase at 1 kHz and 5 degrees at 20 kHz, against a +/-1 mm position target. The sway sensor on the mic holder replaces the fixed wait: most scan moves are small and start below that level, so the wait is usually well under this worst case. Direction words are the mic tip's motion: radial = along the boom, sideways = along the scan circle.
 

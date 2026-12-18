@@ -281,13 +281,15 @@ def cable_report(d: Design):
          f"- Fill: {len(CABLES)} arm cables plus the speaker cable are {fill:.0f} mm2 in the {2 * (c.base_hole / 2 - 2.0):.0f} mm "
          f"bushing ({100 * fill / bore:.0f} %), and {fill - 4.0 * 8.0:.0f} mm2 through the slot "
          f"({100 * (fill - 32.0) / ((c.cable_slot_w - 3.7) * (c.cable_slot_h - 3.7)):.0f} % of the lined window).",
-         "- An XLR plug (19 to 20 mm) passes the bushing and the bore but not the slot: thread the mic cable before soldering its second plug."]
+         "- An XLR plug (19 to 20 mm) passes the bushing and the bore but not the slot: thread the mic cable before soldering its second plug.",
+         "- The camera's USB extension: its type A plug (about 16 x 8 x 35) is narrower than the lined window and should go through it at a slant. "
+         "This was not tried on a real post. If it will not turn the corner, cut the extension and rejoin its four wires and shield after threading."]
     return "\n".join(L) + "\n"
 
 
 # arm bundle, outside diameters (mm)
 CABLES = {"R motor, 4-core shielded": 5.5, "Z motor, 4-core shielded": 5.5, "R home, 2-core": 3.5, "Z home, 2-core": 3.5,
-          "sensor board, 4-core shielded": 4.5, "mic, balanced": 6.0}
+          "sensor board, 4-core shielded": 4.5, "mic, balanced": 6.0, "camera USB": 4.0}
 
 
 # parts that are meant to overlap in the model (simplified solids), with the reason
@@ -354,7 +356,7 @@ def overlap_report(d: Design, log=print):
 
 
 _HEAVY = {"ballast": 4.54, "phi_motor": 1.4, "r_motor": 0.35, "z_motor": 0.35, "electronics_enclosure": 1.2,
-          "driver_CL57T": 0.3, "leveling_foot": 0.15, "sway_sensor": 0.003, "sensor_mcu": 0.004}
+          "driver_CL57T": 0.3, "leveling_foot": 0.15, "sway_sensor": 0.003, "sensor_mcu": 0.004, "camera_webcam": 0.165}
 
 
 def _mass(q):

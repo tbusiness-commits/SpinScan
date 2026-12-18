@@ -420,6 +420,10 @@ def build(d: Design, pose: Pose = None, with_reference=True) -> Model:
     tz = zb + hl.MCU_TRAY_Z
     mv("sensor_board_tray", pr.mcu_tray(d), T(xf, 0, tz), PETG_B, "pr_mcu_tray", "printed", screws=pr.screws_mcu_tray(d))
     mv("sensor_mcu_board", cat.mcu_board(), T(xf - pr.MCU_TRAY_T + 1.2, 0, tz), GREEN, "mcu_board", "bought")
+    # camera: webcam on a printed shelf above the sensor tray, looking along the boom at the mic
+    cz = zb + hl.CAM_Z
+    mv("camera_bracket", pr.camera_bracket(d), T(xf, 0, cz), PETG_O, "pr_camera_bracket", "printed", screws=pr.screws_camera_bracket(d))
+    mv("camera_webcam", cat.webcam(), T(xf + pr.CAM_SCREW_X, 0, cz + pr.CAM_SHELF_Z + pr.CAM_SHELF_T), BLACK, "webcam", "bought")
     t0 = xf - bm.socket_len
     mv("boom_carbon_12mm", cat.carbon_tube(bm.tube_od, bm.tube_id, bm.tube_len + bm.socket_len),
        L((xf, 0, zb), (0, 1, 0), (-1, 0, 0)), CF, "cf_tube", "bought")

@@ -338,7 +338,7 @@ def build_frame(d: Design, R=700.0, Zb=1140.0, j: Joints = None):
         f.beam(nm, "mb", E_AL, G_AL, SEC["2020"], RHO_AL, ref=(0, 0, 1), nseg=2)
     f.mass("m0", 0.45)                                   # Z motor, mount, brackets
     f.mass("mt", 0.15)
-    f.mass("mz", 0.65, (0.0008, 0.0008, 0.0008))       # Z carriage, plates, blocks, laser
+    f.mass("mz", 0.65 + 0.19, (0.0008, 0.0008, 0.0008))  # Z carriage, plates, blocks, laser, camera and its bracket
     bm = d.boom
     x0 = R - (z.mast_d / 2 + z.plate_gap + z.plate_t) - bm.socket_len
     f.node("bm0", (x0, 0, Zb)); f.rigid("mz", "bm0")

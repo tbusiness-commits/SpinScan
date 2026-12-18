@@ -280,6 +280,16 @@ def mcu_board():
     return b.union(cq.Workplane("XY").box(3.2, 7.5, 9.0).translate((-3.2, 8.0, 0)))
 
 
+def webcam():
+    """USB webcam of the common 1080p class with a 1/4-20 tripod thread in
+    its foot (about 94 wide, 30 tall, 30 deep on a 12 mm foot). Frame: foot
+    underside on Z=0 centred on the tripod thread, lens toward -X."""
+    foot = cq.Workplane("XY").box(30.0, 34.0, 12.0).translate((0, 0, 6.0))
+    body = cq.Workplane("XY").box(30.0, 94.0, 30.0).translate((0, 0, 12.0 + 15.0))
+    lens = cq.Workplane("YZ").circle(11.0).extrude(-4.0).translate((-15.0, 0, 27.0))
+    return foot.union(body).union(lens)
+
+
 def shf40():
     """SHF40 flange-type shaft support (aluminium): flange 102 x 67 x 16
     with rounded ends, boss 56 dia, 40 overall, 40 bore, 2 x M10 at 80,

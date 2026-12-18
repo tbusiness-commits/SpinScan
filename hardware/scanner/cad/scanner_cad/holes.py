@@ -99,6 +99,8 @@ def _ring(n, r, a0, **k):
 
 
 MCU_TRAY_Y, MCU_TRAY_Z = 16.5, 36.0     # sensor board tray screws on the Z front plate (above the boom socket)
+# camera bracket: two M3 taps near the top edge of the Z front plate (tangential offset, height above the boom)
+CAM_Y, CAM_Z = 12.0, 58.0
 
 
 def standoff_xy(d: Design):
@@ -251,6 +253,7 @@ def z_front_plate(d: Design):
     hs += [Hole(dy, dz, "tap", "M3", note="boom socket, M3 x 10") for dy in (-22, 22) for dz in (-12, 12)]
     hs += [Hole(dy, -31, "tap", "M3", note="laser bracket, M3 x 8") for dy in (-27, 27)]
     hs += [Hole(dy, MCU_TRAY_Z, "tap", "M3", note="sensor board tray, M3 x 8") for dy in (-MCU_TRAY_Y, MCU_TRAY_Y)]
+    hs += [Hole(dy, CAM_Z, "tap", "M3", note="camera bracket, M3 x 10") for dy in (-CAM_Y, CAM_Y)]
     return FlatPart("plate_z_front", "Z front plate (boom side)", "6061 aluminium", z.plate_t,
                     ("rect", z.plate_w, z.plate_h), hs, process="cut with the Z back plate (same service or same bar); drill and tap",
                     notes="Drawn looking at its outer face (from the axis): X here = tangential, Y = up.")

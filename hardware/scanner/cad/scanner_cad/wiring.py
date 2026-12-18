@@ -28,8 +28,11 @@ CONNECTIONS = [
     ("DC jack", "-", "0 V bar: SKR 2 DCIN -, CL57T GND, relay coil -", "", "16 AWG", "ferrules on all screw terminals"),
     ("0 V bar", "", "Frame bond stud on the base plate", "M5 ring", "18 AWG green/yellow", "ties the aluminium frame to 0 V so it cannot float or pick up hum"),
     # PC
-    ("PC", "USB", "SKR 2", "USB-C", "USB 2.0, 5 m max (active cable if longer)", "grblHAL serial (USB CDC); SpinScan sends G-code"),
-    ("PC", "USB", "CP2102 USB-TTL adapter", "USB", "USB extension", "adapter lives in the enclosure; carries the sway sensor and the laser"),
+    ("PC", "USB", "USB hub in the enclosure", "upstream port", "one USB 2.0 cable, 5 m max", "the only USB cable between the PC and the rig"),
+    ("+24 V after the fuse (before the relay)", "", "24 V to 5 V 3 A converter", "IN+ / IN- to 0 V", "20 AWG", "its 5 V output powers the hub; ahead of the relay, so the camera and sensor stay on when the E-stop is pressed"),
+    ("USB hub", "port 1", "SKR 2", "USB-C", "short USB cable", "grblHAL serial (USB CDC); SpinScan sends G-code"),
+    ("USB hub", "port 2", "CP2102 USB-TTL adapter", "USB", "plugs straight in", "carries the sway sensor and the laser"),
+    ("USB hub", "port 3", "Webcam on the Z carriage", "its own lead", "USB 2.0 extension 3 m, type A plug to socket", "extension: enclosure, post, arm clamp, R tray to the R carriage, where it meets the camera's lead coming down the Z chain; 5 m in all at most"),
     ("PC", "USB", "Audio interface (Behringer UMC202HD)", "USB", "USB cable", "at the PC, not on the rig"),
     ("Audio interface", "OUT 1", "Power amplifier", "IN", "balanced TRS-XLR", "drives the speaker under test"),
     ("Power amplifier", "OUT", "Speaker under test", "terminals", "speaker cable, twisted pair", "under the base cross, up inside the hollow post, through the seat centre, along the seat groove to the rim"),
@@ -129,6 +132,12 @@ def diagram(d: Design, path):
     _box(ax, 11.0, 4.0, 5.6, 4.8, "BTT SKR 2\ngrblHAL\n\nX socket: TMC2209 (R)\nZ socket: TMC2209 (Z)\nY socket: STEP/DIR/EN out (PHI)", BLUE)
     _box(ax, 17.2, 8.8, 4.0, 1.4, "74AHCT125\n3.3 V to 5 V", BLUE)
     _box(ax, 7.0, 1.6, 3.6, 1.4, "CP2102\nUSB-TTL", BLUE)
+    _box(ax, 7.0, 4.2, 3.2, 1.8, "USB hub\n+ 24 V to 5 V\nconverter", BLUE)
+    _box(ax, 0.4, 4.3, 4.6, 1.6, "Webcam\n(Z carriage, looks\nalong the boom)", BLUE)
+    _wire(ax, (5.0, 5.3), (7.0, 5.3), BLUE, "USB")
+    _wire(ax, (10.2, 5.4), (11.0, 5.4), BLUE, "")
+    _wire(ax, (8.6, 4.2), (8.6, 3.0), BLUE, "")
+    _wire(ax, (8.0, 11.6), (8.0, 6.0), ORANGE, "24 V")
     _wire(ax, (15.2, 12.9), (16.6, 12.9), ORANGE, "24 V")
     _wire(ax, (15.2, 12.5), (13.8, 8.8), ORANGE, "24 V", via=[(15.9, 12.5), (15.9, 9.4), (13.8, 9.4)])
     _wire(ax, (16.6, 7.6), (17.2, 9.5), BLUE, "", via=[(16.9, 7.6), (16.9, 9.5)])
@@ -158,10 +167,8 @@ def diagram(d: Design, path):
     _wire(ax, (31.4, 9.0), (31.4, 7.4), GREY, "USB")
     _wire(ax, (31.4, 4.0), (31.4, 5.4), GREY, "XLR, +48 V")
     _wire(ax, (33.6, 6.4), (33.6, 13.0), GREY, "", via=[(33.9, 6.4), (33.9, 13.0)], ls=":")
-    _wire(ax, (29.2, 9.8), (13.8, 4.0), GREY, "", via=[(28.9, 9.8), (28.9, 0.7), (13.8, 0.7)], ls=":")
-    ax.text(16.0, 0.78, "USB: grblHAL G-code", color=GREY, fontsize=7)
-    _wire(ax, (29.2, 9.4), (8.8, 1.6), GREY, "", via=[(29.05, 9.4), (29.05, 0.3), (8.8, 0.3)], ls=":")
-    ax.text(16.0, 0.36, "USB: sway sensor + laser", color=GREY, fontsize=7)
+    _wire(ax, (29.2, 9.6), (7.0, 4.7), GREY, "", via=[(28.9, 9.6), (28.9, 0.5), (6.6, 0.5), (6.6, 4.7)], ls=":")
+    ax.text(16.0, 0.58, "USB: one cable to the hub (grblHAL, sway sensor + laser, camera)", color=GREY, fontsize=7)
     fig.text(0.012, 0.02, "No mains wiring: the only mains part is the enclosed, safety-listed 24 V supply. Fuse the 24 V feed at 10 A "
              "and bond the frame to 0 V.", color=GREY, fontsize=8)
     fig.savefig(path, dpi=150, facecolor=BG)
@@ -197,6 +204,14 @@ its 36 V kit supply is the fallback.
 **Sway sensor.** An MPU-6050 on the mic holder is read by an RP2040-Zero on the Z carriage, which
 also passes the laser's serial data through. One 4-core lead joins it to the CP2102 adapter in the
 enclosure, so SpinScan sees one serial port for both. Firmware: `hardware/scanner/firmware/sway_sensor/`.
+
+**Camera.** A USB webcam rides on a printed shelf on the Z carriage and looks along the boom, so the
+mic tip and the surface it is approaching stay in view at every angle. Its lead is the seventh cable
+in the arm bundle. USB allows 5 m per cable run, which the path through the post nearly uses up, so a
+small powered hub sits in the enclosure and one USB cable goes from there to the PC. The hub also
+carries the board and the sensor adapter; if the board ever drops its connection, give it its own
+cable to the PC instead. A second webcam on a stand outside the sweep circle needs no wiring here:
+plug it into the PC.
 
 ## Connections
 

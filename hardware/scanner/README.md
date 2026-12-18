@@ -8,7 +8,7 @@ near-field bass pass). Everything here is generated from one CadQuery model.
 |---|---|
 | `cad/scanner_cad/params.py` | Every dimension. Change it here and rebuild. |
 | `cad/scanner_cad/catalog.py` | Bought parts modelled from catalog figures (extrusions, motors, wheels, belts, nuts). |
-| `cad/scanner_cad/printed.py` | The printed parts (24 at the last build; `out/PRINTED.md` lists them). |
+| `cad/scanner_cad/printed.py` | The printed parts (25 at the last build; `out/PRINTED.md` lists them). |
 | `cad/scanner_cad/assembly.py` | Places every part for a given pose (PHI, R, Z). |
 | `cad/build.py` | Writes everything in `out/` and the preview model. |
 | `out/step/scanner_assembly.step` | Full assembly, named components, grouped fixed / moving / reference. |

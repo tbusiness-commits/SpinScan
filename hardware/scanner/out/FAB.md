@@ -175,6 +175,8 @@ Drawn looking at its outer face (from the axis): X here = tangential, Y = up.
 | 10 | 27.0 | -31.0 | M3 tap thru (drill 2.5) | laser bracket, M3 x 8 |
 | 11 | -16.5 | 36.0 | M3 tap thru (drill 2.5) | sensor board tray, M3 x 8 |
 | 12 | 16.5 | 36.0 | M3 tap thru (drill 2.5) | sensor board tray, M3 x 8 |
+| 13 | -12.0 | 58.0 | M3 tap thru (drill 2.5) | camera bracket, M3 x 10 |
+| 14 | 12.0 | 58.0 | M3 tap thru (drill 2.5) | camera bracket, M3 x 10 |
 
 ### Z back plate (rail side) (`plate_z_back`)
 

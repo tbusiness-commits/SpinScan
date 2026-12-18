@@ -39,6 +39,7 @@ def schedule(d: Design, model=None):
     add("Stand", "Cable bushing under the post", 1, "(no screw)", "", "push fit from below, a dab of glue")
     add("Hub", "Cable saddle on the post slot", 1, "(no screw)", "2 x zip tie 2.5 mm", "snaps on; ties in the grooves")
     add("Hub", "Cable bundle in the arm clamp", 1, "(no screw)", "2 x zip tie 3.6 mm", "")
+    add("Z axis", "Camera onto its bracket shelf", 1, "1/4-20 x 3/8 in pan or hex head", "1/4 in washer", "up into the camera's tripod thread; no longer than 3/8 in or it bottoms")
     # ---------------- hub
     add("Hub", "Hub posts, from under the disc through the root plate", 4, "M5 x 40 BHCS", "",
         f"18 disc (3.5 cbore) + {a.root_plate_t:.0f} root + 12 into the tapped 2020 end")

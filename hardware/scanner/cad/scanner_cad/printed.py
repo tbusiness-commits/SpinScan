@@ -92,6 +92,32 @@ def arm_cable_clamp(d: Design):
 
 
 MCU_TRAY_T = 4.0
+CAM_FOOT_T = 5.0        # camera bracket foot on the plate
+CAM_SHELF_Z = 8.0       # shelf underside above the screw line (the plate's top edge is 7 above it)
+CAM_SHELF_T = 5.0
+CAM_SHELF_L = 48.0      # shelf reach toward the axis
+CAM_SCREW_X = -28.0     # 1/4-20 camera screw
+
+
+def camera_bracket(d: Design):
+    """Shelf for a USB webcam on the Z front plate, above the sensor tray:
+    the camera rides with the mic and looks along the boom. Frame: plate
+    face at X=0, part toward -X (the axis), Y tangential, Z up, origin on
+    the line of its two screws. 2 x M3 x 10 into the tapped plate; the
+    camera sits on the shelf on a 1/4-20 x 3/8 in screw from below (its
+    tripod thread). Two ribs carry the shelf. Print on its back."""
+    b = box(-CAM_FOOT_T, 0, -20, 20, -6.5, CAM_SHELF_Z + CAM_SHELF_T)
+    b = b.union(box(-CAM_SHELF_L, 0, -20, 20, CAM_SHELF_Z, CAM_SHELF_Z + CAM_SHELF_T))
+    for y0 in (-20.0, 16.0):                                                              # ribs
+        rib = (cq.Workplane("XZ").polyline([(-CAM_FOOT_T, -6.5), (-CAM_FOOT_T, CAM_SHELF_Z), (-CAM_SHELF_L + 6, CAM_SHELF_Z)]).close()
+               .extrude(-4.0).translate((0, y0, 0)))
+        b = b.union(rib)
+    from .holes import CAM_Y
+    for sy in (-1, 1):
+        b = b.cut(cyl(M3 / 2, (-CAM_FOOT_T, sy * CAM_Y, 0), (1, 0, 0), CAM_FOOT_T))
+    b = b.cut(cyl(6.6 / 2, (CAM_SCREW_X, 0, CAM_SHELF_Z), (0, 0, 1), CAM_SHELF_T))        # 1/4-20 clearance
+    b = b.cut(box(CAM_SCREW_X - 12, CAM_SCREW_X - 9, -20, 20, CAM_SHELF_Z + CAM_SHELF_T - 1.5, CAM_SHELF_Z + CAM_SHELF_T))  # cable tie groove
+    return b
 
 
 def mcu_tray(d: Design):
@@ -540,6 +566,7 @@ PRINTED = [
     (base_cable_bushing, 1, "base_cable_bushing", "flange down", [], ""),
     (arm_cable_clamp, 1, "arm_cable_clamp", "as it stands (arm side down)", [], ""),
     (mcu_tray, 1, "sensor_board_tray", "on its back (plate side down)", [("y", 90)], ""),
+    (camera_bracket, 1, "camera_bracket", "on its back (plate side down), shelf standing up", [("y", 90)], ""),
     (phi_tension_block, 1, "phi_tension_block", "flat, as modelled", [], "100 % infill"),
     (belt_clamp_r, 2, "r_belt_clamp", "flat, arm side down", [], "6 walls"),
     (z_motor_mount, 1, "z_motor_mount", "upside down: deck on the bed, leg up", [("x", 180)], "6 walls"),
@@ -598,6 +625,12 @@ def screws_arm_cable_clamp(d):
 def screws_mcu_tray(d):
     from .holes import MCU_TRAY_Y
     return [Screw("Z axis", "Sensor board tray to the tapped front plate", "M3", 8, "SHCS", (-MCU_TRAY_T, sy * MCU_TRAY_Y, 0), (1, 0, 0),
+                  "tap", "z_plate_front") for sy in (-1, 1)]
+
+
+def screws_camera_bracket(d):
+    from .holes import CAM_Y
+    return [Screw("Z axis", "Camera bracket to the tapped front plate", "M3", 10, "SHCS", (-CAM_FOOT_T, sy * CAM_Y, 0), (1, 0, 0),
                   "tap", "z_plate_front") for sy in (-1, 1)]
 
 

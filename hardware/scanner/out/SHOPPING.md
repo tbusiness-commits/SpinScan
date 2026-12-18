@@ -23,7 +23,7 @@ Metric T-slotted framing: choose 40 mm series, 8 mm slot, single or double profi
 | 6008-2RS bearing 40 x 68 x 15 | 2 | ea | $8.00 | McMaster or Amazon |
 | Screws, nuts, T-nuts and washers per FASTENERS.md | 1 | kit | $70.00 | McMaster (metric) or Amazon assortments |
 
-## Amazon (about $912)
+## Amazon (about $1002)
 
 Search the item text. Rails: buy the HGR15 pair-or-single listings that include HGH15CA blocks, in the next length up, and cut. Fasteners: metric assortments plus drop-in T-nuts for 8 mm slot.
 
@@ -59,6 +59,7 @@ Search the item text. Rails: buy the HGR15 pair-or-single listings that include 
 | E-stop mushroom, latching, 2 x NC contacts | 1 | ea | $15.00 | Amazon |
 | MPU-6050 accelerometer breakout (GY-521), sway sensor on the mic holder | 1 | ea | $4.00 | Amazon (sold in packs of 3) |
 | RP2040-Zero board (or any Raspberry Pi Pico class board), reads the sway sensor and the laser | 1 | ea | $8.00 | Amazon |
+| USB webcam, 1080p, with a 1/4-20 tripod thread and fixed or lockable focus (Logitech C920 class) | 1 | ea | $60.00 | Amazon; any webcam you own with a tripod thread will do |
 | BIGTREETECH SKR 2 board (grblHAL) | 1 | ea | $55.00 | Amazon |
 | TMC2209 stepper drivers, pack of 2+ (R and Z) | 1 | ea | $20.00 | Amazon |
 | 74AHCT125 quad buffer + small perfboard (PHI step/dir to 5 V) | 1 | ea | $8.00 | Amazon |
@@ -66,6 +67,9 @@ Search the item text. Rails: buy the HGR15 pair-or-single listings that include 
 | Panel DC jack to match the supply, inline 10 A blade fuse holder, rocker switch | 1 | lot | $8.00 | Amazon |
 | Relay, 24 V coil, 30 A contact (automotive type) + 1N4007 diode: E-stop drops all motor power | 1 | ea | $8.00 | Amazon |
 | USB to TTL serial adapter (CP2102), 3.3 V logic | 1 | ea | $6.00 | Amazon; sensor board (sway + laser) to the PC |
+| USB 2.0 extension cable 3 m, type A plug to socket (camera lead through the post) | 1 | ea | $7.00 | Amazon; slim moulded plug, see CHECKS.md |
+| Powered USB hub, 4 port, with a 5 V power input | 1 | ea | $15.00 | Amazon; in the enclosure: board, sensor adapter and camera on one cable to the PC |
+| 24 V to 5 V 3 A step-down converter (USB or barrel output to suit the hub) | 1 | ea | $8.00 | Amazon |
 | Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap | 1 | lot | $45.00 | Amazon / Home Depot |
 | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | Amazon |
 | PETG filament | 1 | kg | $20.00 | Amazon; printed parts list in BOM.md |
@@ -109,4 +113,4 @@ Baltic birch is sold as 2 x 2 ft or 2 x 4 ft project panels. Pick a flat one.
 |---|---|---|---|---|
 | Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic | 1 | lot | $0.00 | - |
 
-**Everything: about $1640.** Screw sizes and counts are in `FASTENERS.md`.
+**Everything: about $1730.** Screw sizes and counts are in `FASTENERS.md`.

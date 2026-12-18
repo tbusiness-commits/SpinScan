@@ -161,12 +161,12 @@ def sheet_carriages(d: Design, out):
         "Z carriage: back plate on 2 HGH15CA blocks, front plate tied to it by 4 M5 rods through 71 mm spacers around the mast. Back plate carries the anti-backlash nut; "
         "screw driven from below by a NEMA 17 on a printed mount, 608 at the top.",
         "Boom: 12 mm carbon tube in a printed socket square to the front plate; printed holder takes the mic coaxially "
-        "with a right-angle XLR inside.",
+        "with its XLR plug inside.",
         "Cables: out of the post inside the hub to a clamp on the arm, R in a U-channel tray on the trailing side of the arm, Z in a mini drag chain on the mast's -Y face. "
-        "Sway sensor on the mic holder, its board above the boom socket.",
+        "Sway sensor on the mic holder, its board above the boom socket. Webcam on a shelf at the top of the Z front plate, looking along the boom.",
     ]
     for i, t in enumerate(notes):
-        axn.text(0.0, 0.98 - i * 0.2, "- " + t, color=R.INK, fontsize=7.8, transform=axn.transAxes, va="top", wrap=True)
+        axn.text(0.0, 0.98 - i * 0.165, "- " + t, color=R.INK, fontsize=7.8, transform=axn.transAxes, va="top", wrap=True)
     fig.savefig(out, dpi=150, facecolor=R.BG)
     plt.close(fig)
 

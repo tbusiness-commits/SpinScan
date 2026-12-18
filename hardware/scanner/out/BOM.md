@@ -55,6 +55,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Electronics | E-stop mushroom, latching, 2 x NC contacts | 1 | ea | $15.00 | $15.00 | Amazon |
 | Sensing | MPU-6050 accelerometer breakout (GY-521), sway sensor on the mic holder | 1 | ea | $4.00 | $4.00 | Amazon (sold in packs of 3) |
 | Sensing | RP2040-Zero board (or any Raspberry Pi Pico class board), reads the sway sensor and the laser | 1 | ea | $8.00 | $8.00 | Amazon |
+| Camera | USB webcam, 1080p, with a 1/4-20 tripod thread and fixed or lockable focus (Logitech C920 class) | 1 | ea | $60.00 | $60.00 | Amazon; any webcam you own with a tripod thread will do |
 | Plywood | Hub disc 400.35 dia, 18 mm birch ply | 1 | ea | $0.00 | $0.00 | Home Depot / Lowe's: from the plywood panel |
 | Plywood | 18 mm (3/4 in) Baltic birch plywood, 2 x 2 ft panel | 1 | ea | $20.00 | $20.00 | Home Depot / Lowe's; hub disc and both speaker seats |
 | Plates | Small speaker seat 150 dia, 18 mm Baltic birch, 2 x M10 tee nuts, cable groove | 1 | ea | $1.00 | $1.00 | Home Depot / Lowe's: offcut of the same panel; for cabinets narrower than 290 |
@@ -67,6 +68,9 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Electronics | Panel DC jack to match the supply, inline 10 A blade fuse holder, rocker switch | 1 | lot | $8.00 | $8.00 | Amazon |
 | Electronics | Relay, 24 V coil, 30 A contact (automotive type) + 1N4007 diode: E-stop drops all motor power | 1 | ea | $8.00 | $8.00 | Amazon |
 | Sensing | USB to TTL serial adapter (CP2102), 3.3 V logic | 1 | ea | $6.00 | $6.00 | Amazon; sensor board (sway + laser) to the PC |
+| Camera | USB 2.0 extension cable 3 m, type A plug to socket (camera lead through the post) | 1 | ea | $7.00 | $7.00 | Amazon; slim moulded plug, see CHECKS.md |
+| Camera | Powered USB hub, 4 port, with a 5 V power input | 1 | ea | $15.00 | $15.00 | Amazon; in the enclosure: board, sensor adapter and camera on one cable to the PC |
+| Camera | 24 V to 5 V 3 A step-down converter (USB or barrel output to suit the hub) | 1 | ea | $8.00 | $8.00 | Amazon |
 | Electronics | Wire (18/22/24 AWG, shielded 4-core), ferrules, connectors, cable glands, spiral wrap | 1 | lot | $45.00 | $45.00 | Amazon / Home Depot |
 | Fasteners | Screws, nuts, T-nuts and washers per FASTENERS.md | 1 | kit | $70.00 | $70.00 | McMaster (metric) or Amazon assortments |
 | Boom | Foam collar and TPU sleeve for the mic | 1 | lot | $5.00 | $5.00 | Amazon |
@@ -75,7 +79,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | Measurement | Behringer UMC202HD audio interface (2 in, +48 V, loopback for REW timing) | 1 | ea | $90.00 | $90.00 | Amazon |
 | Measurement | Mic cable 8 m with one XLR end left off (solder it on after threading the post) + short TRS loopback cable | 1 | ea | $25.00 | $25.00 | Amazon: bulk mic cable and two Neutrik-style XLR plugs |
 | Measurement | Not priced, assumed owned: power amplifier, speaker cable (2-conductor, up to 14 AWG zip cord fits the post and the seat groove), stand for the 1 to 2 m check mic | 1 | lot | $0.00 | $0.00 | - |
-| | **Total** | | | | **$1640** | |
+| | **Total** | | | | **$1730** | |
 
 ## Printed parts (PETG, 4 walls, 40 % infill unless noted)
 
@@ -87,6 +91,7 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | base_cable_bushing | 1 | 5 | flange down |
 | arm_cable_clamp | 1 | 9 | as it stands (arm side down) |
 | sensor_board_tray | 1 | 3 | on its back (plate side down) |
+| camera_bracket | 1 | 10 | on its back (plate side down), shelf standing up |
 | phi_tension_block | 1 | 8 | flat, as modelled; 100 % infill |
 | r_belt_clamp | 2 | 15 | flat, arm side down; 6 walls |
 | z_motor_mount | 1 | 27 | upside down: deck on the bed, leg up; 6 walls |
@@ -105,4 +110,4 @@ Generated from the 3D model (`build.py`). Prices are approximate 2026 US budget-
 | centring_gauge_bar | 2 | 21 | on its side, diagonal on the bed |
 | calibration_pointer | 1 | 32 | upright, tip up; 0.12 mm layers |
 | rim_belt_gluing_clamp | 1 | 16 | flange down |
-| **Total filament** | | **831 g** | |
+| **Total filament** | | **841 g** | |
